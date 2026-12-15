@@ -1,0 +1,179 @@
+[
+  {
+    "view": "workflow",
+    "round": 0,
+    "visibleMs": 306,
+    "jsBytes": 25629393,
+    "loadedEditor": true,
+    "longestTaskMs": 246,
+    "blockingMs": 403,
+    "modules": [
+      "index-CUpFOCss.js",
+      "ExperimentWizard-BSPs26Zf.js",
+      "d3-zoom-RJCEXrNT.js",
+      "style-B_YC_tdf.js",
+      "upload-BikeM-HM.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "minus-BoF3YWud.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 0,
+    "visibleMs": 272,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 249,
+    "blockingMs": 398,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "d3-zoom-RJCEXrNT.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "upload-BikeM-HM.js",
+      "minus-BoF3YWud.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 0,
+    "visibleMs": 2262,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 252,
+    "blockingMs": 418,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "d3-zoom-RJCEXrNT.js",
+      "minus-BoF3YWud.js",
+      "upload-BikeM-HM.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "workflow",
+    "round": 1,
+    "visibleMs": 370,
+    "jsBytes": 25629393,
+    "loadedEditor": true,
+    "longestTaskMs": 259,
+    "blockingMs": 425,
+    "modules": [
+      "index-CUpFOCss.js",
+      "ExperimentWizard-BSPs26Zf.js",
+      "style-B_YC_tdf.js",
+      "upload-BikeM-HM.js",
+      "d3-zoom-RJCEXrNT.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "minus-BoF3YWud.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 1,
+    "visibleMs": 264,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 247,
+    "blockingMs": 389,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "upload-BikeM-HM.js",
+      "minus-BoF3YWud.js",
+      "d3-zoom-RJCEXrNT.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 1,
+    "visibleMs": 2300,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 263,
+    "blockingMs": 427,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "minus-BoF3YWud.js",
+      "upload-BikeM-HM.js",
+      "d3-zoom-RJCEXrNT.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "workflow",
+    "round": 2,
+    "visibleMs": 389,
+    "jsBytes": 25629393,
+    "loadedEditor": true,
+    "longestTaskMs": 257,
+    "blockingMs": 413,
+    "modules": [
+      "index-CUpFOCss.js",
+      "ExperimentWizard-BSPs26Zf.js",
+      "style-B_YC_tdf.js",
+      "d3-zoom-RJCEXrNT.js",
+      "upload-BikeM-HM.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "minus-BoF3YWud.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 2,
+    "visibleMs": 287,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 256,
+    "blockingMs": 418,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "d3-zoom-RJCEXrNT.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "minus-BoF3YWud.js",
+      "upload-BikeM-HM.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 2,
+    "visibleMs": 2401,
+    "jsBytes": 25436709,
+    "loadedEditor": true,
+    "longestTaskMs": 272,
+    "blockingMs": 435,
+    "modules": [
+      "index-CUpFOCss.js",
+      "chemistry-bootstrap-Cn8MrNq_.js",
+      "ChemicalEditor-EADRuPwo.js",
+      "upload-BikeM-HM.js",
+      "minus-BoF3YWud.js",
+      "d3-zoom-RJCEXrNT.js",
+      "index.modern-d667fa44-BL0Zna_V.js"
+    ],
+    "failures": []
+  }
+]

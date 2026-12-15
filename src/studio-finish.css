@@ -1,0 +1,375 @@
+/* The work surface: quiet chrome, illuminated active objects and camera controls. */
+html[data-theme='dark'] {
+  --bg: #060b16;
+  --topbar: #0a1020ee;
+  --surface: #0e172bcf;
+  --panel-solid: #0e192e;
+  --field: #081122ae;
+  --line: #96b2de28;
+  --muted: #a1b4d3;
+  --accent: #8c78fa;
+  --accent-text: #c0b5ff;
+  --accent-soft: #867aff20;
+  --online: #5de1d3;
+  --aura-a: #563dc72b;
+  --aura-b: #157b9224;
+}
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(ellipse 48% 52% at 2% 9%, #1a2b575c, transparent),
+    radial-gradient(ellipse 40% 54% at 97% 26%, #46308747, transparent),
+    radial-gradient(ellipse 46% 59% at 48% 98%, #06466336, transparent), var(--bg);
+  background-attachment: fixed;
+}
+html[data-theme] .studio-topbar {
+  min-height: 62px;
+  background: linear-gradient(105deg, #8295ff09, #7b77ec05 46%, #7fcde60b), var(--topbar);
+  border-bottom-color: var(--line);
+  gap: clamp(15px, 4vw, 72px);
+}
+.studio-symbol {
+  filter: drop-shadow(0 2px 9px #806af569);
+  transition: transform 0.55s var(--ease);
+}
+.studio-brand {
+  font-size: 23px;
+  letter-spacing: -1.3px;
+  gap: 9px;
+}
+.studio-brand:hover .studio-symbol {
+  transform: rotate(-22deg) scale(1.1);
+}
+.studio-topbar > .studio-navigation {
+  isolation: isolate;
+  position: relative;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 4px;
+}
+.studio-topbar > .studio-navigation button {
+  border-radius: 9px;
+  min-height: 35px;
+  padding: 0 clamp(13px, 1.55vw, 26px);
+  position: relative;
+  letter-spacing: 0.1px;
+}
+.studio-navigation .navigation-light {
+  display: none;
+}
+.studio-topbar > .studio-navigation .navigation-light {
+  display: block;
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: 9px;
+  background: linear-gradient(116deg, #8470ff40, #7f90ff1d);
+  border: 1px solid #aaa0ff49;
+  box-shadow:
+    0 2px 10px #22175e30,
+    inset 0 1px 0 #ada7fd30;
+  transition: transform 0.37s cubic-bezier(0.2, 0.8, 0.14, 1);
+}
+html[data-theme] .studio-topbar > .studio-navigation button[aria-current]::after {
+  display: none;
+}
+html[data-theme] .studio-topbar > .studio-navigation button[aria-current] {
+  color: var(--ink);
+}
+.studio-navigation button[aria-current] svg {
+  color: var(--accent-text);
+  filter: drop-shadow(0 0 6px #8f7aff77);
+}
+.studio-topbar .inference-history-open,
+.studio-topbar .command-trigger {
+  background: transparent;
+}
+html[data-theme='dark'] .design-grid .surface,
+html[data-theme='dark'] .wf-designer:not(.wf-modal) {
+  background: linear-gradient(145deg, #172441a8, #0c1527d6 64%, #111b37a6), var(--surface);
+  border-color: #91ade133;
+  box-shadow:
+    0 16px 36px #0003,
+    inset 0 1px 0 #cfddff10;
+}
+html[data-theme] .studio-main .button.primary,
+html[data-theme] .studio-main .route-adopt-button:not(.is-adopted),
+html[data-theme] .studio-main .wf-primary,
+html[data-theme] .studio-main .exp-primary {
+  background: linear-gradient(112deg, #795bee, #5d4ee5 57%, #515fe3);
+  box-shadow:
+    inset 0 1px 0 #f2eaff3f,
+    0 4px 16px #674ee633;
+  border-color: #b6acff73;
+  transition:
+    box-shadow 0.22s,
+    filter 0.22s,
+    transform 0.18s;
+}
+html[data-theme] .studio-main :is(.button.primary, .route-adopt-button, .wf-primary, .exp-primary):hover:enabled {
+  filter: brightness(1.12);
+  box-shadow: 0 4px 23px #674ee665;
+  transform: translateY(-1px);
+}
+html[data-theme] .studio-main :is(.button.primary, .route-adopt-button, .wf-primary, .exp-primary):active {
+  transform: translateY(1px) scale(0.988);
+}
+.studio-main .structure-panel-header {
+  gap: 10px 20px;
+  padding: 13px 15px;
+}
+.design-view-options .input-tabs button {
+  font-weight: 525;
+}
+.design-target h1 {
+  font-size: 16px;
+  letter-spacing: 0.15px;
+}
+.design-view-options .design-3d {
+  font-weight: 600;
+}
+.structure-panel:has(.with-spatial) .design-target:before {
+  content: '目标';
+  color: var(--muted);
+  font-size: 12px;
+}
+.structure-panel .structure-status {
+  min-height: 35px;
+}
+.status-indicator.online,
+.settings-source::before {
+  box-shadow: 0 0 9px #52ecd880;
+}
+.design-inspector .card-heading {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.design-inspector .settings-card {
+  gap: 17px;
+}
+html[data-theme] .design-inspector .card-heading > svg {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  border: 1px solid #9981f636;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.design-inspector .card-heading h2 {
+  font-size: 16px;
+}
+.design-inspector .example-tile {
+  padding: 10px 8px;
+  gap: 4px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+.design-inspector .example-tiles {
+  gap: 10px;
+}
+.design-inspector .example-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 18px #735ee51a;
+}
+.design-inspector .example-tile[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 24px #8462ef20,
+    0 0 16px #685dfa1f;
+}
+.design-inspector .example-tile .molecule-view svg {
+  transition: transform 0.35s var(--ease);
+}
+.design-inspector .example-tile:hover .molecule-view svg {
+  transform: scale(1.08);
+}
+.design-inspector .example-tile strong {
+  font-size: 13px;
+}
+.design-inspector .reaction-example {
+  min-height: 40px;
+  background: var(--accent-soft);
+  padding-inline: 12px;
+  border-radius: 9px;
+}
+.design-inspector .depth-slider {
+  background-image: linear-gradient(90deg, #7d6afa, #51d4e8), linear-gradient(var(--line), var(--line));
+}
+.design-inspector .depth-slider::-webkit-slider-thumb {
+  background: #6abbdc;
+  box-shadow:
+    0 0 0 5px #67dbff21,
+    0 0 12px #69ddff66;
+}
+html[data-theme='dark'] .design-inspector .example-tile .molecule-view {
+  background: transparent;
+}
+html[data-theme='dark'] .example-tile .molecule-view [stroke='rgb(0,0,0)'] {
+  stroke: #d6e5ff;
+}
+html[data-theme='dark'] .example-tile .molecule-view [fill='rgb(0,0,0)'] {
+  fill: #d6e5ff;
+}
+html[data-theme='dark'] .example-tile .molecule-view [fill='rgb(255,13,13)'] {
+  fill: #ff908a;
+}
+html[data-theme='dark'] .example-tile .molecule-view [fill='rgb(48,80,248)'] {
+  fill: #8eb7ff;
+}
+@media (min-width: 1131px) {
+  .studio-main .design-bench.with-spatial:not(:has(.custom-sketch .chem-studio--professional)) {
+    grid-template-columns: minmax(0, 1fr) clamp(327px, 26.2vw, 458px);
+    padding: 12px;
+    gap: 16px;
+  }
+  .design-bench.with-spatial:not(:has(.custom-sketch .chem-studio--professional)) > .spatial-stage {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .design-bench.with-spatial:not(:has(.custom-sketch .chem-studio--professional))
+    > :is(#draw-panel, #smiles-panel) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .design-bench.with-spatial .chem-studio--focused .chem-file-actions {
+    justify-content: space-evenly;
+  }
+  .design-bench.with-spatial .chemical-editor-host {
+    min-height: clamp(320px, 100dvh - 478px, 728px);
+  }
+  .design-grid .design-inspector {
+    grid-template-rows: auto 1fr;
+    align-self: stretch;
+  }
+  .design-inspector .example-card-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .design-inspector .example-tiles {
+    flex: 1;
+  }
+  .design-inspector .example-tile {
+    align-content: center;
+  }
+}
+@media (min-width: 1131px) and (max-width: 1350px) {
+  .design-bench.with-spatial .chemical-editor-host {
+    min-height: clamp(300px, 100dvh - 510px, 730px);
+  }
+}
+@media (max-width: 1020px) {
+  .studio-topbar > .studio-navigation button {
+    padding: 0 12px;
+  }
+  html[data-theme] .studio-topbar {
+    gap: 12px;
+  }
+  .studio-main .structure-panel-header {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .design-inspector .example-tile .example-formula {
+    font-size: 10px;
+  }
+  .design-inspector .example-tile .stereo-note {
+    display: block;
+  }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  .studio-topbar > .studio-navigation button { padding-inline: 7px; white-space:nowrap; }
+  .studio-topbar .inference-history-open > span { display:none; }
+}
+@media (min-width:721px) and (max-width:784px){
+  .studio-topbar > .studio-navigation button svg {display:none;}
+}
+@media (max-width: 830px) {
+  .studio-topbar > .studio-navigation button {
+    padding: 0 7px;
+    gap: 5px;
+  }
+  .studio-topbar .studio-brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+}
+@media (max-width: 720px) {
+  .studio-topbar > .studio-navigation {
+    display: none;
+  }
+  html[data-theme] .studio-topbar {
+    gap: 4px;
+    min-height: 54px;
+  }
+  .studio-symbol {
+    width: 28px;
+    height: 28px;
+  }
+  .studio-main .structure-panel-header {
+    gap: 6px 2px;
+    padding: 9px 8px;
+  }
+  .structure-panel:has(.with-spatial) .design-target:before {
+    display: none;
+  }
+  .design-inspector .example-tile .example-formula {
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .studio-symbol {
+    width: 24px;
+    height: 24px;
+  }
+  .studio-topbar .studio-brand {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-editor .design-inspector > section,
+  .route-preview-summary__name,
+  .wf-inspector .wf-selected-hero,
+  .route-selection-footer .route-handoff,
+  .exp-review-overview > button,
+  .wf-validation-results,
+  .studio-drawer {
+    animation: panel-in 0.3s cubic-bezier(0.17, 0.75, 0.22, 1) both;
+  }
+  .view-editor .design-inspector > section:nth-child(2),
+  .exp-review-overview > button:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .exp-review-overview > button:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .exp-review-overview > button:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0.15;
+      translate: 10px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .studio-brand .studio-symbol {
+    animation: brand-in 0.7s ease-out;
+  }
+  @keyframes brand-in {
+    from {
+      opacity: 0.3;
+      transform: rotate(-45deg);
+    }
+  }
+}

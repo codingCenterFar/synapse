@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+ ✓ src/workflow/materials.test.ts (9 tests) 20ms
+ ✓ src/workflow/workflow.test.ts (27 tests) 38ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 64ms
+
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Start at  23:31:18
+   Duration  353ms (transform 147ms, setup 0ms, collect 360ms, tests 122ms, environment 0ms, prepare 114ms)
+

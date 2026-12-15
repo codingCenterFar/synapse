@@ -1,0 +1,882 @@
+{
+  "editor": [
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1238,
+          "width": 1206,
+          "height": 1168,
+          "font": 16,
+          "visibleHeight": 830
+        },
+        "canvas": {
+          "left": 272,
+          "top": 514,
+          "bottom": 994,
+          "width": 817,
+          "height": 480,
+          "font": 14,
+          "visibleHeight": 386
+        },
+        "settings": {
+          "left": 1135,
+          "top": 214,
+          "bottom": 714,
+          "width": 285,
+          "height": 500,
+          "font": 16,
+          "visibleHeight": 500
+        },
+        "strategy": {
+          "left": 1156,
+          "top": 387,
+          "bottom": 429,
+          "width": 243,
+          "height": 42,
+          "font": 14,
+          "visibleHeight": 42
+        },
+        "depth": {
+          "left": 1156,
+          "top": 582,
+          "bottom": 586,
+          "width": 243,
+          "height": 4,
+          "font": 16,
+          "visibleHeight": 4
+        },
+        "examples": {
+          "left": 1135,
+          "top": 731,
+          "bottom": 1122,
+          "width": 285,
+          "height": 391,
+          "font": 16,
+          "visibleHeight": 169
+        },
+        "inference": {
+          "left": 943,
+          "top": 310,
+          "bottom": 354,
+          "width": 155,
+          "height": 44,
+          "font": 13,
+          "visibleHeight": 44
+        },
+        "settingsShortcut": null
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1238,
+          "width": 1046,
+          "height": 1168,
+          "font": 16,
+          "visibleHeight": 730
+        },
+        "canvas": {
+          "left": 272,
+          "top": 514,
+          "bottom": 994,
+          "width": 657,
+          "height": 480,
+          "font": 14,
+          "visibleHeight": 286
+        },
+        "settings": {
+          "left": 975,
+          "top": 214,
+          "bottom": 714,
+          "width": 285,
+          "height": 500,
+          "font": 16,
+          "visibleHeight": 500
+        },
+        "strategy": {
+          "left": 996,
+          "top": 387,
+          "bottom": 429,
+          "width": 243,
+          "height": 42,
+          "font": 14,
+          "visibleHeight": 42
+        },
+        "depth": {
+          "left": 996,
+          "top": 582,
+          "bottom": 586,
+          "width": 243,
+          "height": 4,
+          "font": 16,
+          "visibleHeight": 4
+        },
+        "examples": {
+          "left": 975,
+          "top": 731,
+          "bottom": 1122,
+          "width": 285,
+          "height": 391,
+          "font": 16,
+          "visibleHeight": 69
+        },
+        "inference": {
+          "left": 783,
+          "top": 310,
+          "bottom": 354,
+          "width": 155,
+          "height": 44,
+          "font": 13,
+          "visibleHeight": 44
+        },
+        "settingsShortcut": null
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "elements": {
+        "main": {
+          "left": 201,
+          "top": 66,
+          "bottom": 1817,
+          "width": 567,
+          "height": 1751,
+          "font": 16,
+          "visibleHeight": 958
+        },
+        "canvas": {
+          "left": 234,
+          "top": 549,
+          "bottom": 1029,
+          "width": 492,
+          "height": 480,
+          "font": 14,
+          "visibleHeight": 475
+        },
+        "settings": {
+          "left": 208,
+          "top": 1239,
+          "bottom": 1727,
+          "width": 265,
+          "height": 488,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "strategy": {
+          "left": 227,
+          "top": 1405,
+          "bottom": 1447,
+          "width": 227,
+          "height": 42,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "depth": {
+          "left": 227,
+          "top": 1600,
+          "bottom": 1604,
+          "width": 227,
+          "height": 4,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "examples": {
+          "left": 488,
+          "top": 1239,
+          "bottom": 1727,
+          "width": 265,
+          "height": 488,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "inference": {
+          "left": 580,
+          "top": 289,
+          "bottom": 333,
+          "width": 155,
+          "height": 44,
+          "font": 13,
+          "visibleHeight": 44
+        },
+        "settingsShortcut": null
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "elements": {
+        "main": {
+          "left": 0,
+          "top": 59,
+          "bottom": 2290,
+          "width": 390,
+          "height": 2231,
+          "font": 16,
+          "visibleHeight": 785
+        },
+        "canvas": {
+          "left": 24,
+          "top": 630,
+          "bottom": 1040,
+          "width": 342,
+          "height": 410,
+          "font": 14,
+          "visibleHeight": 214
+        },
+        "settings": {
+          "left": 11,
+          "top": 1277,
+          "bottom": 1767,
+          "width": 368,
+          "height": 490,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "strategy": {
+          "left": 31,
+          "top": 1451,
+          "bottom": 1495,
+          "width": 328,
+          "height": 44,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "depth": {
+          "left": 31,
+          "top": 1656,
+          "bottom": 1660,
+          "width": 328,
+          "height": 4,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "examples": {
+          "left": 11,
+          "top": 1782,
+          "bottom": 2202,
+          "width": 368,
+          "height": 420,
+          "font": 16,
+          "visibleHeight": 0
+        },
+        "inference": {
+          "left": 24,
+          "top": 316,
+          "bottom": 362,
+          "width": 342,
+          "height": 46,
+          "font": 14,
+          "visibleHeight": 46
+        },
+        "settingsShortcut": null
+      }
+    }
+  ],
+  "smiles": [
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "elements": {
+        "input": {
+          "left": 314,
+          "top": 505,
+          "bottom": 570,
+          "width": 759,
+          "height": 65,
+          "font": 13,
+          "visibleHeight": 65
+        },
+        "preview": {
+          "left": 272,
+          "top": 610,
+          "bottom": 900,
+          "width": 817,
+          "height": 290,
+          "font": 16,
+          "visibleHeight": 290
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "elements": {
+        "input": {
+          "left": 314,
+          "top": 505,
+          "bottom": 570,
+          "width": 599,
+          "height": 65,
+          "font": 13,
+          "visibleHeight": 65
+        },
+        "preview": {
+          "left": 272,
+          "top": 610,
+          "bottom": 900,
+          "width": 657,
+          "height": 290,
+          "font": 16,
+          "visibleHeight": 190
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "elements": {
+        "input": {
+          "left": 276,
+          "top": 484,
+          "bottom": 549,
+          "width": 434,
+          "height": 65,
+          "font": 13,
+          "visibleHeight": 65
+        },
+        "preview": {
+          "left": 234,
+          "top": 589,
+          "bottom": 879,
+          "width": 492,
+          "height": 290,
+          "font": 16,
+          "visibleHeight": 290
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "elements": {
+        "input": {
+          "left": 60,
+          "top": 505,
+          "bottom": 605,
+          "width": 292,
+          "height": 100,
+          "font": 16,
+          "visibleHeight": 100
+        },
+        "preview": {
+          "left": 27,
+          "top": 643,
+          "bottom": 913,
+          "width": 336,
+          "height": 270,
+          "font": 16,
+          "visibleHeight": 201
+        }
+      }
+    }
+  ],
+  "routes": [
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1659,
+          "width": 1206,
+          "height": 1589,
+          "font": 16,
+          "visibleHeight": 830
+        },
+        "canvas": {
+          "left": 539,
+          "top": 817,
+          "bottom": 1365,
+          "width": 880,
+          "height": 548,
+          "font": 14,
+          "visibleHeight": 83
+        },
+        "candidates": {
+          "left": 246,
+          "top": 459,
+          "bottom": 1408,
+          "width": 270,
+          "height": 950,
+          "font": 14,
+          "visibleHeight": 441
+        },
+        "candidate": {
+          "left": 259,
+          "top": 704,
+          "bottom": 876,
+          "width": 244,
+          "height": 172,
+          "font": 14,
+          "visibleHeight": 172
+        },
+        "adoption": {
+          "left": 1293,
+          "top": 482,
+          "bottom": 526,
+          "width": 127,
+          "height": 44,
+          "font": 14,
+          "visibleHeight": 44
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1659,
+          "width": 1046,
+          "height": 1589,
+          "font": 16,
+          "visibleHeight": 730
+        },
+        "canvas": {
+          "left": 539,
+          "top": 817,
+          "bottom": 1365,
+          "width": 720,
+          "height": 548,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "candidates": {
+          "left": 246,
+          "top": 459,
+          "bottom": 1408,
+          "width": 270,
+          "height": 950,
+          "font": 14,
+          "visibleHeight": 341
+        },
+        "candidate": {
+          "left": 259,
+          "top": 704,
+          "bottom": 876,
+          "width": 244,
+          "height": 172,
+          "font": 14,
+          "visibleHeight": 96
+        },
+        "adoption": {
+          "left": 1133,
+          "top": 482,
+          "bottom": 526,
+          "width": 127,
+          "height": 44,
+          "font": 14,
+          "visibleHeight": 44
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "elements": {
+        "main": {
+          "left": 201,
+          "top": 66,
+          "bottom": 1845,
+          "width": 567,
+          "height": 1779,
+          "font": 16,
+          "visibleHeight": 958
+        },
+        "canvas": {
+          "left": 443,
+          "top": 934,
+          "bottom": 1482,
+          "width": 308,
+          "height": 548,
+          "font": 14,
+          "visibleHeight": 90
+        },
+        "candidates": {
+          "left": 208,
+          "top": 468,
+          "bottom": 1456,
+          "width": 220,
+          "height": 989,
+          "font": 14,
+          "visibleHeight": 556
+        },
+        "candidate": {
+          "left": 221,
+          "top": 713,
+          "bottom": 898,
+          "width": 194,
+          "height": 185,
+          "font": 14,
+          "visibleHeight": 185
+        },
+        "adoption": {
+          "left": 643,
+          "top": 591,
+          "bottom": 630,
+          "width": 109,
+          "height": 39,
+          "font": 12,
+          "visibleHeight": 39
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "elements": {
+        "main": {
+          "left": 0,
+          "top": 59,
+          "bottom": 2330,
+          "width": 390,
+          "height": 2271,
+          "font": 16,
+          "visibleHeight": 785
+        },
+        "canvas": {
+          "left": 12,
+          "top": 1602,
+          "bottom": 2052,
+          "width": 366,
+          "height": 450,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "candidates": {
+          "left": 11,
+          "top": 505,
+          "bottom": 1213,
+          "width": 368,
+          "height": 708,
+          "font": 14,
+          "visibleHeight": 339
+        },
+        "candidate": {
+          "left": 24,
+          "top": 748,
+          "bottom": 934,
+          "width": 166,
+          "height": 186,
+          "font": 14,
+          "visibleHeight": 96
+        },
+        "adoption": {
+          "left": 276,
+          "top": 1242,
+          "bottom": 1279,
+          "width": 103,
+          "height": 37,
+          "font": 12,
+          "visibleHeight": 0
+        }
+      }
+    }
+  ],
+  "workflow": [
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1221,
+          "width": 1206,
+          "height": 1151,
+          "font": 16,
+          "visibleHeight": 830
+        },
+        "canvas": {
+          "left": 492,
+          "top": 555,
+          "bottom": 1060,
+          "width": 635,
+          "height": 505,
+          "font": 14,
+          "visibleHeight": 345
+        },
+        "inspector": {
+          "left": 1127,
+          "top": 436,
+          "bottom": 1096,
+          "width": 292,
+          "height": 660,
+          "font": 14,
+          "visibleHeight": 465
+        },
+        "fields": {
+          "left": 1128,
+          "top": 488,
+          "bottom": 994,
+          "width": 291,
+          "height": 506,
+          "font": 14,
+          "visibleHeight": 413
+        },
+        "parameter": {
+          "left": 1158,
+          "top": 734,
+          "bottom": 770,
+          "width": 231,
+          "height": 36,
+          "font": 14,
+          "visibleHeight": 36
+        },
+        "label": {
+          "left": 1158,
+          "top": 709,
+          "bottom": 728,
+          "width": 231,
+          "height": 20,
+          "font": 14,
+          "visibleHeight": 20
+        },
+        "check": {
+          "left": 1146,
+          "top": 1041,
+          "bottom": 1079,
+          "width": 255,
+          "height": 38,
+          "font": 14,
+          "visibleHeight": 0
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "elements": {
+        "main": {
+          "left": 234,
+          "top": 70,
+          "bottom": 1221,
+          "width": 1046,
+          "height": 1151,
+          "font": 16,
+          "visibleHeight": 730
+        },
+        "canvas": {
+          "left": 492,
+          "top": 578,
+          "bottom": 1060,
+          "width": 475,
+          "height": 482,
+          "font": 14,
+          "visibleHeight": 222
+        },
+        "inspector": {
+          "left": 967,
+          "top": 436,
+          "bottom": 1096,
+          "width": 292,
+          "height": 660,
+          "font": 14,
+          "visibleHeight": 365
+        },
+        "fields": {
+          "left": 968,
+          "top": 488,
+          "bottom": 994,
+          "width": 291,
+          "height": 506,
+          "font": 14,
+          "visibleHeight": 313
+        },
+        "parameter": {
+          "left": 998,
+          "top": 734,
+          "bottom": 770,
+          "width": 231,
+          "height": 36,
+          "font": 14,
+          "visibleHeight": 36
+        },
+        "label": {
+          "left": 998,
+          "top": 709,
+          "bottom": 728,
+          "width": 231,
+          "height": 20,
+          "font": 14,
+          "visibleHeight": 20
+        },
+        "check": {
+          "left": 986,
+          "top": 1041,
+          "bottom": 1079,
+          "width": 255,
+          "height": 38,
+          "font": 14,
+          "visibleHeight": 0
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "elements": {
+        "main": {
+          "left": 201,
+          "top": 66,
+          "bottom": 1624,
+          "width": 567,
+          "height": 1558,
+          "font": 16,
+          "visibleHeight": 958
+        },
+        "canvas": {
+          "left": 404,
+          "top": 664,
+          "bottom": 1143,
+          "width": 347,
+          "height": 479,
+          "font": 14,
+          "visibleHeight": 360
+        },
+        "inspector": {
+          "left": 209,
+          "top": 1179,
+          "bottom": 1682,
+          "width": 542,
+          "height": 503,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "fields": {
+          "left": 209,
+          "top": 1232,
+          "bottom": 1682,
+          "width": 332,
+          "height": 450,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "parameter": {
+          "left": 235,
+          "top": 1477,
+          "bottom": 1513,
+          "width": 119,
+          "height": 36,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "label": {
+          "left": 235,
+          "top": 1451,
+          "bottom": 1471,
+          "width": 119,
+          "height": 20,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "check": {
+          "left": 556,
+          "top": 1627,
+          "bottom": 1665,
+          "width": 181,
+          "height": 38,
+          "font": 14,
+          "visibleHeight": 0
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "elements": {
+        "main": {
+          "left": 0,
+          "top": 59,
+          "bottom": 1650,
+          "width": 390,
+          "height": 1591,
+          "font": 16,
+          "visibleHeight": 785
+        },
+        "canvas": {
+          "left": 12,
+          "top": 1197,
+          "bottom": 1568,
+          "width": 366,
+          "height": 371,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "inspector": {
+          "left": 12,
+          "top": 1599,
+          "bottom": 2877,
+          "width": 366,
+          "height": 1279,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "fields": {
+          "left": 12,
+          "top": 1652,
+          "bottom": 2775,
+          "width": 366,
+          "height": 1124,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "parameter": {
+          "left": 38,
+          "top": 1896,
+          "bottom": 1933,
+          "width": 314,
+          "height": 36,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "label": {
+          "left": 38,
+          "top": 1871,
+          "bottom": 1890,
+          "width": 314,
+          "height": 20,
+          "font": 14,
+          "visibleHeight": 0
+        },
+        "check": {
+          "left": 26,
+          "top": 2822,
+          "bottom": 2860,
+          "width": 338,
+          "height": 38,
+          "font": 14,
+          "visibleHeight": 0
+        }
+      }
+    }
+  ]
+}

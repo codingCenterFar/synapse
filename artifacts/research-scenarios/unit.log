@@ -1,0 +1,40 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":13.57,"totalMs":13.57,"width":1998,"height":700.5}
+
+ ✓ src/spatial/envelope.test.ts (2 tests) 179ms
+ ✓ src/workflow/workflow.test.ts (27 tests) 57ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 87ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":131.95,"totalMs":131.96,"width":3510,"height":1826}
+
+ ✓ src/routes/stress.test.ts (7 tests) 64ms
+ ✓ src/workflow/materials.test.ts (9 tests) 52ms
+ ✓ src/services/inference.test.ts (13 tests) 658ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  443ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 7ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 7ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 690ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  466ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 5ms
+ ✓ src/scenarios/engine.test.ts (8 tests) 53ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 9ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":1273.89,"totalMs":1273.9,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1551ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  1285ms
+ ✓ src/spatial/conformer.test.ts (4 tests) 8037ms
+   ✓ read-only spatial models > validates the example graph, atom correspondence, added H and stereo uncertainty  7986ms
+
+ Test Files  14 passed (14)
+      Tests  108 passed (108)
+   Start at  00:20:54
+   Duration  8.42s (transform 597ms, setup 0ms, collect 2.78s, tests 11.46s, environment 2ms, prepare 821ms)
+

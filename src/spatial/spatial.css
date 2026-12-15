@@ -1,0 +1,501 @@
+/* A single optical surface. All decorative layers are outside the WebGL bitmap. */
+.spatial-stage {
+  --sky: #101b34;
+  --rim: #313e5c;
+  --instrument: #162440d9;
+  --ice: #79e1d4;
+  --stage-text: #eef4ff;
+  --quiet: #b4c4e1;
+  --tint: #c5bdff;
+  --halo: #80afff22;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 395px;
+  isolation: isolate;
+  border-radius: 14px;
+  border: 1px solid var(--rim);
+  color: var(--stage-text);
+  background:
+    radial-gradient(ellipse at 42% 48%, var(--halo), transparent 65%),
+    radial-gradient(ellipse at 100% 10%, #7950de18, transparent 59%),
+    radial-gradient(ellipse at 4% 100%, #38d4ef0d, transparent 58%), var(--sky);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+  overflow: hidden;
+  container: spatial / inline-size;
+  font-size: 12px;
+  line-height: 1.45;
+}
+[data-theme='light'] .spatial-stage {
+  --sky: #eff4ff;
+  --instrument: #ffffffd9;
+  --rim: #cbd7eb;
+  --ice: #08756b;
+  --tint: #5e43c3;
+  --quiet: #4a5e7d;
+  --stage-text: #1e3054;
+  --halo: #5673ba10;
+}
+.spatial-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, currentColor 0.85px, transparent 0.95px) center / 24px 24px;
+  opacity: 0.13;
+  mask-image: radial-gradient(ellipse at center, #0005, #000 63%, transparent 92%);
+  pointer-events: none;
+  z-index: -1;
+}
+.spatial-heading,
+.spatial-tools,
+.spatial-name,
+.spatial-options,
+.spatial-switch,
+.spatial-stage .spatial-action,
+.spatial-bar,
+.spatial-elements,
+.spatial-elements span,
+.spatial-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.spatial-heading,
+.spatial-bar {
+  justify-content: space-between;
+}
+.spatial-heading {
+  padding: 13px 16px 0;
+}
+.spatial-name {
+  font-size: 14px;
+  letter-spacing: 0.1px;
+}
+.spatial-name strong {
+  font-weight: 560;
+}
+.spatial-name svg {
+  color: var(--tint);
+}
+.spatial-options {
+  padding: 11px 16px 0;
+  flex-wrap: wrap;
+}
+.spatial-basis {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--quiet);
+  margin-left: auto;
+  font-size: 11px;
+}
+.spatial-basis::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 8px #4bd3cb55;
+}
+.spatial-stage .is-warning,
+.spatial-detail .is-warning {
+  color: var(--status-attention);
+}
+.spatial-basis.is-warning::before {
+  background: currentColor;
+}
+.spatial-stage .spatial-action,
+.spatial-stage select,
+.spatial-detail select {
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  min-width: 33px;
+  padding: 4px 9px;
+  color: var(--quiet, var(--muted));
+  background: var(--instrument, var(--field));
+  border: 1px solid var(--rim, var(--line));
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.spatial-stage option,
+.spatial-detail option {
+  background: var(--panel-solid);
+  color: var(--ink);
+}
+.spatial-stage .spatial-action:hover {
+  color: var(--stage-text);
+  background: var(--rim);
+}
+.spatial-stage .spatial-action:active {
+  transform: scale(0.96);
+}
+.spatial-switch {
+  background: var(--instrument);
+  border: 1px solid var(--rim);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.spatial-switch .spatial-action {
+  border-radius: 6px;
+  min-height: 26px;
+  padding: 3px 11px;
+  border-color: transparent;
+  background: transparent;
+}
+.spatial-stage .spatial-action[aria-pressed='true'] {
+  color: var(--tint);
+  border-color: #9286ff55;
+  background: #8874ff25;
+}
+.spatial-options > .spatial-action[aria-pressed='true'] {
+  color: var(--ice);
+  border-color: #3eb6af4a;
+  background: #44cabc12;
+}
+.spatial-orbit {
+  position: relative;
+  flex: 1;
+  min-height: 214px;
+}
+.spatial-orbit canvas,
+.atom-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spatial-orbit canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.spatial-orbit canvas:active {
+  cursor: grabbing;
+}
+html[data-theme] .spatial-orbit canvas:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.spatial-axes,
+.atom-overlay {
+  pointer-events: none;
+}
+.spatial-axes {
+  position: absolute;
+  bottom: 3%;
+  left: 3%;
+  width: 40px;
+  height: 40px;
+  opacity: 0.84;
+}
+.atom-overlay .atom-first {
+  stroke: var(--tint);
+}
+.atom-overlay .atom-second {
+  stroke: var(--ice);
+}
+.atom-overlay circle {
+  fill: none;
+  stroke-width: 1.7;
+}
+.atom-overlay rect {
+  fill: var(--sky);
+}
+.atom-overlay text {
+  font:
+    550 11px Inter,
+    sans-serif;
+  fill: var(--stage-text);
+}
+.atom-overlay .axis-measure {
+  stroke: var(--tint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.spatial-toast {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  color: var(--stage-text);
+  background: var(--instrument);
+  border: 1px solid var(--rim);
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.spatial-caption {
+  justify-content: center;
+  color: var(--quiet);
+  min-height: 33px;
+  flex-wrap: wrap;
+  padding: 2px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.spatial-caption strong {
+  color: var(--ice);
+  font-size: 15px;
+}
+.spatial-caption .spatial-action {
+  min-height: 25px;
+  min-width: 25px;
+  padding: 3px;
+}
+.spatial-bar {
+  justify-content: center;
+  padding: 8px 12px 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.spatial-bar .spatial-tools {
+  border: 1px solid var(--rim);
+  background: var(--instrument);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+  box-shadow: 0 5px 16px #07112612;
+}
+.spatial-bar .spatial-action {
+  background: transparent;
+  border-color: transparent;
+  padding: 5px;
+}
+.spatial-bar i {
+  width: 1px;
+  height: 15px;
+  background: var(--rim);
+  margin: 0 4px;
+}
+.spatial-bar select {
+  height: 40px;
+  max-width: 100%;
+}
+.spatial-elements {
+  border-top: 1px solid var(--rim);
+  padding: 10px 15px;
+  gap: 7px 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.spatial-elements span {
+  gap: 6px;
+}
+.spatial-elements b {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.spatial-elements i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #879cc44d,
+    inset 1px 2px 2px #ffffff47,
+    inset -1px -2px 2px #0f172930;
+}
+.spatial-fallback {
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  text-align: center;
+}
+.spatial-fallback strong {
+  font-size: 16px;
+}
+.spatial-fallback p {
+  color: var(--quiet);
+  max-width: 280px;
+  line-height: 1.7;
+}
+.spatial-fallback .molecule-view {
+  background: #f8fbff;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.spatial-fallback .molecule-view svg {
+  max-width: 100%;
+}
+.spatial-loader {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  color: var(--tint);
+  border-radius: 50%;
+  border: 1px solid #9484ff55;
+  box-shadow:
+    inset 0 0 30px #8972ff21,
+    0 0 35px #8972ff29;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spatial-loader svg {
+    animation: spin 2.6s linear infinite;
+  }
+  .spatial-orbit canvas {
+    animation: conformer-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @keyframes conformer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+html[data-theme] .ui-modal.spatial-modal {
+  width: min(1290px, 95vw);
+  padding: 18px;
+}
+.spatial-modal .ui-modal-heading {
+  margin-bottom: 13px;
+}
+.spatial-expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 20px;
+}
+.spatial-expanded .spatial-stage {
+  height: clamp(450px, 75dvh, 930px);
+}
+.spatial-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 5px;
+}
+.spatial-detail h3 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.spatial-detail p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.spatial-detail .molecule-view {
+  display: grid;
+  place-items: center;
+  background: #f7faff;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.spatial-detail .molecule-view svg {
+  width: 100%;
+  height: 100%;
+}
+.spatial-detail circle[data-atom] {
+  cursor: crosshair;
+  pointer-events: all;
+}
+.spatial-detail circle[data-picked='0'],
+.spatial-detail circle[data-picked='1'],
+.spatial-detail circle[data-atom]:hover {
+  fill: #7863fd22;
+  stroke: #7059df;
+  stroke-width: 1.6px;
+  opacity: 1;
+}
+.spatial-detail circle[data-picked='1'] {
+  fill: #13b9a322;
+  stroke: #008c77;
+}
+.spatial-metric {
+  display: grid;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.spatial-metric strong {
+  font-size: 14px;
+}
+.spatial-metric select {
+  width: 100%;
+  font-size: 13px;
+}
+.spatial-metric output {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+@container spatial (max-width:390px) {
+  .spatial-bar {
+    gap: 5px;
+    padding-inline: 5px;
+    padding-bottom: 10px;
+  }
+  .spatial-bar .spatial-action {
+    min-width: 29px;
+  }
+  .spatial-bar select {
+    padding-inline: 3px;
+  }
+  .spatial-options {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .spatial-heading {
+    padding: 10px 10px 0;
+  }
+  .spatial-axes {
+    width: 30px;
+    bottom: 0;
+  }
+  .spatial-elements {
+    padding: 7px;
+  }
+}
+@media (max-width: 800px) {
+  .spatial-expanded {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .spatial-expanded .spatial-stage {
+    height: auto;
+    min-height: min(530px, 67vh);
+  }
+  .spatial-detail {
+    gap: 12px;
+    align-items: stretch;
+  }
+  .spatial-detail .molecule-view {
+    align-self: center;
+  }
+  html[data-theme] .ui-modal.spatial-modal {
+    padding: 11px;
+    max-width: calc(100vw - 12px);
+  }
+}
+@media (pointer: coarse) {
+  .spatial-stage .spatial-action,
+  .spatial-stage select,
+  .spatial-detail select {
+    min-height: 44px;
+    min-width: 40px;
+  }
+  .spatial-stage select,
+  .spatial-detail select {
+    font-size: 16px;
+  }
+  .spatial-bar i {
+    margin-inline: 0;
+  }
+  .spatial-bar .spatial-tools {
+    gap: 1px;
+  }
+}

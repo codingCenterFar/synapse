@@ -1,0 +1,77 @@
+.inference-history-open {
+  flex-shrink: 0;
+}
+.history-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0 12px;
+  color: var(--muted);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.history-search input {
+  min-width: 0;
+  min-height: var(--studio-control);
+  width: 100%;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+}
+.inference-history-record[data-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.ui-modal.inference-history-dialog {
+  width: min(640px, calc(100% - 28px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.inference-history-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.inference-history-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.inference-history-record-text {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.inference-history-record-text strong {
+  font-size: 15px;
+}
+.inference-history-record-text > span { color: var(--muted); font-size: 12px; }
+.inference-history-record-button {
+  flex: none;
+}
+.inference-history-empty,
+.inference-history-message {
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.inference-history-message {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+@media (max-width: 480px) {
+  .history-search input { font-size: 16px; }
+  .inference-history-record {
+    align-items: start;
+    flex-direction: column;
+  }
+}

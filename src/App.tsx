@@ -1,0 +1,156 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { GitBranch, LoaderCircle } from 'lucide-react';
+import { InferenceProgress } from './components/InferenceProgress';
+import { MoleculeDesigner } from './components/MoleculeDesigner';
+import { currentView, StudioHeader, type View } from './components/StudioHeader';
+import { useWorkspace } from './store/useWorkspace';
+import { routeLinkFor } from './workflow/route-link';
+import type { MoleculeInput } from './types';
+import type { Session } from './scenarios/sources';
+import type { Target } from './scenarios/engine';
+import type { OpenScenario } from './assistant/actions';
+import {useAssistant} from './assistant/bridge';
+import './assistant/entry.css';
+
+const RouteExplorer = lazy(() => import('./components/RouteExplorer'));
+const RouteHandoff = lazy(() => import('./components/RouteHandoff'));
+const ExperimentWizard = lazy(() => import('./components/ExperimentWizard'));
+const ScenarioStudio = lazy(() => import('./scenarios/ScenarioStudio'));
+const AssistantDock = lazy(()=>import('./assistant/AssistantDock'));
+
+function PanelLoading() {
+  return <div className="panel-loading" role="status"><LoaderCircle size={22} className="spin"/>正在准备工作区…</div>;
+}
+
+interface RouteStageProps {
+  navigate: (next: View) => void;
+  sourceRoute?: string;
+  onExplore: (id:string)=>void;
+}
+
+function RouteStage({ navigate, sourceRoute, onExplore }: RouteStageProps) {
+  const result = useWorkspace(state => state.result);
+  const batch = useWorkspace(state => state.history.find(item => item.id === state.activeBatchId));
+  const selectedId = useWorkspace(state => state.selectedRouteId);
+  const selectRoute = useWorkspace(state => state.selectRoute);
+  const loading = useWorkspace(state => state.step === 'loading');
+  const back = () => navigate('editor');
+
+  if (loading) return <InferenceProgress onCancel={back}/>;
+  if (!result) {
+    return <section className="empty-workspace surface">
+      <GitBranch size={32}/>
+      <h2>还没有候选路线</h2>
+      <p>先绘制目标分子或输入 SMILES，完成推理后在这里比较路线。</p>
+      <button className="button primary" onClick={back}>定义目标分子</button>
+    </section>;
+  }
+
+  const selected = result.routes.find(route => route.id === selectedId);
+  const link = selected && batch ? routeLinkFor(selected, batch) : null;
+  return <RouteExplorer
+    key={batch?.id}
+    result={result}
+    batchId={batch?.id??''}
+    createExperiment={async()=>{
+      if(!link||!batch)return '请先采用一条路线。';
+      const {useWorkflow}=await import('./workflow/store');
+      const current=useWorkspace.getState();
+      if(current.activeBatchId!==batch.id||current.selectedRouteId!==link.routeId)return '批次或路线已变化，请重新确认。';
+      const message=useWorkflow.getState().createDraft(link);
+      if(!message)navigate('workflow');
+      return message;
+    }}
+    sourceRoute={sourceRoute}
+    strategy={batch?.options.strategy}
+    selectedRouteId={selectedId}
+    onSelect={selectRoute}
+    onBack={back}
+    onExplore={batch ? ()=>onExplore(batch.id) : undefined}
+    handoff={link && <Suspense fallback={<span role="status">正在读取实验草稿…</span>}>
+      <RouteHandoff key={link.routeId} route={link} onOpen={() => navigate('workflow')}/>
+    </Suspense>}
+  />;
+}
+
+export default function App() {
+  const [view, setView] = useState(currentView);
+  const [sourceRoute,setSourceRoute] = useState<string>();
+  const research = useRef<Session>();
+  const dockOpen = useAssistant(s=>s.open);
+  const launched = useAssistant(s=>s.launch>0);
+  // Once opened, preserve the canvas, its selection and its native undo history across views.
+  const [editorOpened, setEditorOpened] = useState(view === 'editor');
+  const main = useRef<HTMLElement>(null);
+  const historyMessage = useWorkspace(state => state.historyMessage);
+
+  const changeView = useCallback((next: View) => {
+    const store = useWorkspace.getState();
+    if (next !== 'routes') setSourceRoute(undefined);
+    if (next === 'editor') {
+      setEditorOpened(true);
+      if (!store.error) store.backToEditor();
+    } else if (next !== 'routes' && store.step === 'loading') {
+      store.cancelInference();
+    }
+    setView(next);
+  }, []);
+
+  const navigate = useCallback((next: View) => {
+    changeView(next);
+    if (currentView() !== next) location.hash = next;
+  }, [changeView]);
+
+  useEffect(() => {
+    const onHistoryChange = () => changeView(currentView());
+    window.addEventListener('hashchange', onHistoryChange);
+    return () => window.removeEventListener('hashchange', onHistoryChange);
+  }, [changeView]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  const infer = useCallback(async (input: MoleculeInput) => {
+    navigate('routes');
+    await useWorkspace.getState().runInference(input);
+    if (currentView() === 'routes' && useWorkspace.getState().error) navigate('editor');
+  }, [navigate]);
+
+  const returnFromExperiment = (preview?:string) => {
+    setSourceRoute(preview);
+    navigate(useWorkspace.getState().result ? 'routes' : 'editor');
+  };
+  const exploreBatch:OpenScenario = (id,rules,focus)=>{
+    research.current={ids:['batch:'+id],rules,focus};
+    navigate('strategy');
+  };
+  const previewCandidate = (target:Target,routeId:string) => {
+    const store = useWorkspace.getState();
+    if (target.origin === 'examples') store.openExample(target.id.slice('preset:'.length));
+    else store.openBatch(target.id.slice('batch:'.length));
+    setSourceRoute(routeId);
+    navigate('routes');
+  };
+
+  return <div className={'studio-shell'+(dockOpen?' with-assistant':'')}>
+    <a href="#studio-main" className="skip-link" onClick={event => {
+      event.preventDefault();
+      main.current?.focus();
+    }}>跳到工作区</a>
+    <StudioHeader view={view} navigate={navigate}/>
+    <main id="studio-main" ref={main} tabIndex={-1} className={`studio-main view-${view}`}>
+      {view !== 'workflow' && historyMessage && <p className="studio-storage-status" role="status">{historyMessage}</p>}
+      {editorOpened && <MoleculeDesigner active={view === 'editor'} onInfer={infer}/>}
+      <Suspense fallback={<PanelLoading/>}>
+        {view === 'routes' && <RouteStage navigate={navigate} sourceRoute={sourceRoute} onExplore={exploreBatch}/>}
+        {view === 'workflow' && <ExperimentWizard onBack={returnFromExperiment}/>}
+        {view === 'strategy' && <ScenarioStudio session={research} onPreview={previewCandidate}/>}
+      </Suspense>
+    </main>
+    {launched&&<Suspense fallback={<div className="agent-boot" role="status">正在打开研究助理…</div>}>
+      <AssistantDock view={view} navigate={navigate} explore={exploreBatch}/>
+    </Suspense>}
+  </div>;
+}

@@ -1,0 +1,401 @@
+/* The drawing editor and the spatial observer share a single structure revision. */
+.design-view-options {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  align-items: center;
+}
+.design-3d {
+  min-height: 39px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.design-3d[aria-pressed='true'] {
+  color: var(--online);
+  border-color: color-mix(in srgb, var(--online) 35%, transparent);
+  background: color-mix(in srgb, var(--online) 8%, transparent);
+}
+.design-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.design-bench.with-spatial {
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  padding: 12px;
+  gap: 14px;
+}
+.design-bench > * {
+  min-width: 0;
+}
+.design-bench.with-spatial .chem-studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.design-bench.with-spatial .chem-canvas-wrap {
+  margin: 0;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+}
+.design-bench.with-spatial .chemical-editor-host {
+  min-height: clamp(320px, 100dvh - 495px, 635px);
+  height: auto;
+}
+.design-bench.with-spatial .chem-modebar {
+  padding: 0 0 9px;
+  border-bottom: none;
+}
+.design-bench.with-spatial .chem-toolbox {
+  padding: 0 0 10px;
+}
+.design-bench.with-spatial .chem-feedback {
+  padding: 7px 3px 0;
+  min-height: 26px;
+  font-size: 11px;
+}
+.design-bench.with-spatial .chem-bottom-tools {
+  padding-inline: 0;
+}
+.design-bench.with-spatial .chem-current-tool {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.design-bench.with-spatial #smiles-panel .smiles-studio {
+  height: 100%;
+  padding: 0;
+  grid-template-rows: auto minmax(88px, auto) auto 1fr;
+}
+.design-bench.with-spatial .live-structure {
+  min-height: clamp(278px, 100dvh - 476px, 610px);
+  overflow: hidden;
+}
+.design-bench.with-spatial .live-structure .molecule-view svg {
+  width: 100%;
+}
+.design-bench.with-spatial:has(.custom-sketch .chem-studio--professional) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.design-bench.with-spatial:has(.custom-sketch .chem-studio--professional) .spatial-stage {
+  min-height: 480px;
+}
+.design-bench.with-spatial .chem-studio--professional .chemical-editor-host {
+  height: clamp(440px, 100dvh - 310px, 820px);
+}
+.design-bench.with-spatial > .spatial-stage {
+  animation: stage-arrive 0.22s ease-out;
+}
+.design-bench.with-spatial .chem-mode-description {
+  display: none;
+}
+.design-bench.with-spatial .chem-file-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+.design-bench.with-spatial .chem-file-actions .chem-text-action {
+  width: auto;
+  min-width: 32px;
+}
+.design-bench.with-spatial .chem-history-view {
+  justify-content: space-evenly;
+}
+.design-bench.with-spatial .chem-current-tool > span:last-child {
+  font-size: 11px;
+}
+html[data-theme] .design-grid .surface {
+  background: linear-gradient(148deg, color-mix(in srgb, var(--surface) 93%, #988bfa 7%), var(--surface) 36%);
+}
+html[data-theme='dark'] .design-bench.with-spatial .chem-canvas-wrap {
+  background:
+    radial-gradient(circle, #acbbdd82 0.85px, transparent 1px) center/22px 22px,
+    linear-gradient(130deg, #f7faff, #edf3ff);
+}
+@container sketch (min-width:365px) {
+  .design-bench.with-spatial .chem-toolbox .chem-tools-capsule {
+    display: flex;
+    justify-content: space-between;
+  }
+  .design-bench.with-spatial .chem-toolbox .chem-tools-capsule button {
+    min-width: 0;
+  }
+}
+@container sketch (min-width:390px) {
+  .design-bench.with-spatial .chem-text-action > span {
+    display: inline;
+  }
+}
+@media (max-width: 1130px) {
+  .design-bench.with-spatial {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  .design-bench.with-spatial > .spatial-stage {
+    grid-row: 1;
+    min-height: clamp(410px, 50dvh, 560px);
+  }
+  .design-bench.with-spatial .chemical-editor-host {
+    min-height: 355px;
+  }
+  .structure-panel-header {
+    gap: 8px 12px;
+  }
+}
+@media (max-width: 920px) {
+  .design-3d {
+    padding-inline: 6px;
+  }
+  .design-view-options {
+    gap: 4px;
+  }
+  .design-bench.with-spatial .chem-file-actions .chem-text-action {
+    width: 36px;
+  }
+  .design-bench.with-spatial .chem-text-action > span {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 857px) {
+  .design-grid .structure-panel-header {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .design-grid .design-target {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+}
+@media (max-width: 720px) {
+  .design-bench.with-spatial {
+    padding: 7px;
+    gap: 11px;
+  }
+  .design-3d {
+    min-height: 44px;
+  }
+  .design-view-options .input-tabs button {
+    padding-inline: 6px;
+  }
+  .design-bench.with-spatial > .spatial-stage {
+    min-height: clamp(435px, 58dvh, 535px);
+  }
+  .design-bench.with-spatial .chem-file-actions .chem-text-action {
+    width: 44px;
+  }
+}
+@media (max-width: 440px) {
+  .design-view-options .input-tabs button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .design-view-options button[role='tab'] svg,
+  .design-settings-shortcut svg {
+    display: none;
+  }
+  .design-action-bar .design-settings-shortcut {
+    padding-inline: 6px;
+  }
+  .design-3d {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .design-grid .structure-panel-header {
+    gap: 6px 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes stage-arrive {
+    from {
+      opacity: 0.15;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .studio-navigation button[aria-current]::after {
+    transform-origin: center;
+    animation: nav-in 0.21s ease-out;
+  }
+  @keyframes nav-in {
+    from {
+      transform: scaleX(0.15);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .design-stage,
+  .route-explorer,
+  .exp-wizard,
+  .exp-review,
+  .exp-basic-layout,
+  .route-node-inspector,
+  .wf-selected-hero {
+    animation: stage-arrive 0.19s ease-out;
+  }
+  .example-tile,
+  .route-candidate-card,
+  .chem-tool,
+  .button,
+  .wf-button,
+  .route-adopt-button,
+  .exp-button {
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s,
+      transform 0.15s;
+  }
+  .example-tile:hover,
+  .route-candidate-card:hover,
+  .button.primary:hover {
+    transform: translateY(-1px);
+  }
+  .example-tile:active,
+  .route-candidate-card:active,
+  .chem-tool:active,
+  .button:active,
+  .wf-button:active,
+  .route-adopt-button:active,
+  .exp-button:active {
+    transform: scale(0.978);
+  }
+  .example-selected,
+  .route-adopted-label,
+  .wf-save-status span {
+    animation: nav-in 0.18s ease-out;
+  }
+}
+.design-view-options button {
+  white-space: nowrap;
+}
+@media (max-width: 365px) {
+  .design-view-options .input-tabs {
+    padding: 1px;
+    gap: 1px;
+  }
+  .design-view-options .input-tabs button {
+    padding-inline: 3px;
+  }
+  .design-view-options .design-3d svg {
+    display: none;
+  }
+  .design-view-options .design-3d {
+    padding-inline: 6px;
+  }
+}
+/* The lens shows only the confirmed target while the service is pending. */
+html[data-theme] .inference-stage {
+  background: radial-gradient(ellipse at 50% 37%, #816beb25, transparent 56%), var(--surface);
+  min-height: clamp(405px, 78dvh, 780px);
+}
+.inference-lens {
+  display: grid;
+  place-items: center;
+  width: min(286px, 100%);
+  aspect-ratio: 1;
+  position: relative;
+}
+.inference-lens::before,
+.inference-lens::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid var(--line);
+  border-top-color: var(--accent-text);
+  box-shadow:
+    0 0 40px #7f6dff12,
+    inset 0 0 32px #8174ef16;
+}
+.inference-lens::after {
+  inset: 0;
+  border-top-color: var(--line);
+  border-bottom-color: var(--online);
+}
+.inference-lens .inference-target {
+  width: 89%;
+  height: 89%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+}
+.inference-lens .molecule-view {
+  background: #f7faff;
+  border-radius: 12px;
+  max-width: 85%;
+}
+.inference-lens svg {
+  max-width: 100%;
+}
+.inference-lens .route-3d-thumbnail {
+  width: 100%;
+  height: auto;
+}
+.inference-stage .inference-progress {
+  max-width: 100%;
+}
+.stereo-note {
+  font-size: 10px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inference-lens::before {
+    animation: spin 2.5s linear infinite;
+  }
+  .inference-lens::after {
+    animation: spin 3.5s linear infinite reverse;
+  }
+  .inference-target {
+    animation: stage-arrive 0.25s ease-out;
+  }
+  .wf-toast,
+  .exp-toast,
+  .wf-field-error,
+  .wf-inline-notice {
+    animation: notice-in 0.17s ease-out;
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .exp-material-status {
+    transition:
+      color 0.18s,
+      background-color 0.18s;
+  }
+  .exp-material-card:focus-within .exp-material-result {
+    background: var(--accent-soft);
+  }
+}
+@media (max-width: 1130px) {
+  .design-bench.with-spatial:has(#smiles-panel:not([hidden])) > .spatial-stage {
+    grid-row: auto;
+  }
+  .design-bench.with-spatial #smiles-panel .live-structure {
+    min-height: 147px;
+  }
+  .design-bench.with-spatial #smiles-panel .live-structure > .molecule-view {
+    height: 147px !important;
+  }
+}

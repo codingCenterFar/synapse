@@ -1,0 +1,34 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+ ✓ src/routes/stress.test.ts (7 tests) 53ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":8.96,"totalMs":8.96,"width":1998,"height":700.5}
+
+ ✓ src/workflow/materials.test.ts (9 tests) 63ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":134.42,"totalMs":134.42,"width":3510,"height":1826}
+
+ ✓ src/workflow/workflow.test.ts (26 tests) 40ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 88ms
+ ✓ src/routes/graph-utils.test.ts (9 tests) 7ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 566ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  424ms
+ ✓ src/services/inference.test.ts (13 tests) 629ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  440ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 2ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":823.29,"totalMs":823.29,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1036ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  828ms
+
+ Test Files  9 passed (9)
+      Tests  88 passed (88)
+   Start at  22:19:04
+   Duration  1.39s (transform 581ms, setup 0ms, collect 1.86s, tests 2.49s, environment 1ms, prepare 540ms)
+

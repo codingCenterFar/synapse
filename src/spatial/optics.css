@@ -1,0 +1,278 @@
+.spatial-stage.optics {
+  --ice: #74eee7;
+  --tint: #c7beff;
+  --quiet: #b5c9e7;
+  --stage-text: #f2f8ff;
+  --rim: #859dd938;
+  --instrument: #101f3980;
+  --sky: #09152c;
+  background:
+    radial-gradient(ellipse at 43% 39%, #3578b12e, transparent 47%),
+    radial-gradient(ellipse at 28% 70%, #11e2d717, transparent 52%),
+    radial-gradient(ellipse at 85% 51%, #754bf737, transparent 58%),
+    linear-gradient(137deg, #0d2038, #091427 46%, #0d1027);
+  box-shadow:
+    inset 0 1px 0 #b6dde724,
+    inset 0 0 48px #02112757;
+}
+html[data-theme='light'] .spatial-stage.optics {
+  --ice: #007678;
+  --tint: #583ebe;
+  --quiet: #455b79;
+  --stage-text: #1d3557;
+  --rim: #9cb5de55;
+  --instrument: #ffffff90;
+  --sky: #f3f7ff;
+  background:
+    radial-gradient(ellipse at 20% 58%, #85eceb3d, transparent 48%),
+    radial-gradient(ellipse at 85% 50%, #c2baff60, transparent 60%), #f3f7ff;
+  box-shadow: inset 0 0 46px #6776b10e;
+}
+.optics::before {
+  opacity: 0.14;
+  background: radial-gradient(circle, #7c9cc4 1px, transparent 1.25px) center / 23px 23px;
+}
+.spatial-orbit {
+  isolation: isolate;
+}
+.optics .spatial-orbit canvas {
+  filter: drop-shadow(0 16px 19px #01031040);
+}
+.optics .spatial-heading {
+  padding: 17px 18px 0;
+  gap: 12px;
+}
+.optics .spatial-name {
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.optics .spatial-name strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.view-glyph {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #877cfd44;
+  border-radius: 10px;
+  background: #8873ff1e;
+}
+.view-glyph svg {
+  color: var(--tint);
+}
+.view-formula {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: 0.3px;
+}
+.optics .spatial-options {
+  padding: 15px 18px 0;
+}
+.optics .spatial-heading .spatial-tools {
+  flex-shrink: 0;
+}
+.optics .spatial-action {
+  box-shadow: inset 0 1px 0 #acbbff0d;
+}
+.optics .spatial-switch .spatial-action[aria-pressed='true'] {
+  background: #7560e9;
+  color: white;
+  border-color: #9687fe;
+  box-shadow: 0 2px 12px #5741e247;
+}
+.optics .spatial-basis {
+  font-size: 12px;
+}
+.optics .spatial-name .view-glyph {
+  flex-shrink: 0;
+}
+.view-reticle {
+  position: absolute;
+  inset: -3% 0;
+  width: 100%;
+  height: 106%;
+  z-index: -1;
+  pointer-events: none;
+  color: #8ed9ef;
+  opacity: 0.25;
+}
+.dial-markers {
+  opacity: 0.88;
+  transform-origin: center;
+}
+html[data-theme='light'] .view-reticle {
+  color: #4f80b7;
+  opacity: 0.32;
+}
+.optics .spatial-orbit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 49% 53%, #43ccd413, transparent 58%);
+}
+.optics .spatial-bar {
+  padding: 6px 14px 12px;
+}
+.optics .spatial-bar .spatial-tools {
+  border-radius: 30px;
+  padding: 5px;
+  background: var(--instrument);
+  box-shadow:
+    inset 0 1px 1px #e4efff13,
+    0 5px 21px #010b2117;
+}
+.optics .spatial-bar .spatial-action {
+  min-height: 34px;
+  min-width: 35px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.optics .spatial-bar .spatial-action:hover {
+  background: var(--rim);
+  color: var(--stage-text);
+  transform: translateY(-1px);
+}
+.optics .spatial-bar select {
+  border-radius: 22px;
+  padding: 6px 11px;
+  height: 45px;
+}
+.optics .spatial-elements {
+  gap: 12px;
+  background: linear-gradient(90deg, transparent, #465fa515, transparent);
+  padding: 7px 12px;
+}
+.spatial-elements button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  font:
+    500 12px Inter,
+    system-ui;
+  background: transparent;
+  color: var(--stage-text);
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  min-height: 30px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.spatial-elements button:hover,
+.spatial-elements button[aria-pressed='true'] {
+  background: #6998e924;
+  border-color: #9dbeff57;
+}
+.optics .spatial-elements i {
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    inset 2px 2px 3px #ffffff85,
+    inset -2px -2px 3px #0c173559,
+    0 0 0 1px #959bb34a;
+}
+.optics .spatial-elements b {
+  font-size: 12px;
+}
+.atom-hover {
+  position: absolute;
+  pointer-events: none;
+  transform: translateX(-50%);
+  padding: 4px 11px;
+  color: var(--stage-text);
+  background: var(--sky);
+  border: 1px solid var(--ice);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px #08101e20;
+  font:
+    550 12px/1.4 Inter,
+    system-ui;
+}
+.atom-overlay circle.atom-lit {
+  stroke: var(--ice);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 3px #32e8ff70);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial-markers {
+    animation: dial-calibrate 1.4s cubic-bezier(0.14, 0.79, 0.2, 1) both;
+  }
+  .optics .spatial-orbit:active .dial-markers {
+    opacity: 1;
+  }
+  .atom-overlay .atom-lit {
+    animation: pick-mark 0.22s ease-out;
+  }
+  @keyframes dial-calibrate {
+    from {
+      transform: rotate(-27deg) scale(0.94);
+      opacity: 0;
+    }
+  }
+  @keyframes pick-mark {
+    from {
+      stroke-dasharray: 0 480;
+    }
+    to {
+      stroke-dasharray: 480 0;
+    }
+  }
+}
+@container spatial (max-width:420px) {
+  .optics .spatial-heading,
+  .optics .spatial-options {
+    padding: 10px 10px 0;
+  }
+  .optics .spatial-heading {
+    gap: 5px;
+  }
+  .optics .spatial-name {
+    gap: 6px;
+  }
+  .optics .spatial-name strong {
+    font-size: 15px;
+  }
+  .optics .view-glyph {
+    display: none;
+  }
+  .optics .spatial-basis {
+    font-size: 11px;
+  }
+  .optics .spatial-options button {
+    padding-inline: 6px;
+  }
+  .optics .spatial-bar {
+    gap: 6px;
+    padding-inline: 5px;
+    padding-block: 3px 9px;
+  }
+  .optics .spatial-bar .spatial-action {
+    min-width: 29px;
+  }
+  .optics .spatial-bar select {
+    padding-inline: 5px;
+  }
+  .optics .spatial-elements {
+    padding: 3px 6px;
+    gap: 3px;
+  }
+  .optics .spatial-caption {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .optics .spatial-bar .spatial-action,
+  .spatial-elements button {
+    min-height: 42px;
+    min-width: 40px;
+  }
+}

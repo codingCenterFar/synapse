@@ -1,0 +1,152 @@
+[
+  {
+    "view": "workflow",
+    "round": 0,
+    "visibleMs": 155,
+    "jsBytes": 1705966,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "ExperimentWizard-DuLbKDlO.js",
+      "RouteHandoff-NaLcSZMu.js",
+      "style-BeTs4h3l.js",
+      "d3-zoom-bWgK521Z.js",
+      "upload-ChSMatPl.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 0,
+    "visibleMs": 115,
+    "jsBytes": 1404526,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 0,
+    "visibleMs": 2277,
+    "jsBytes": 25394083,
+    "loadedEditor": true,
+    "longestTaskMs": 241,
+    "blockingMs": 416,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "chemistry-bootstrap-B1FWf914.js",
+      "ChemicalEditor-RwBHbfKu.js",
+      "upload-ChSMatPl.js",
+      "d3-zoom-bWgK521Z.js",
+      "minus-Bz1I--K6.js",
+      "index.modern-d667fa44-C8kr3YoW.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "workflow",
+    "round": 1,
+    "visibleMs": 219,
+    "jsBytes": 1705966,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "ExperimentWizard-DuLbKDlO.js",
+      "RouteHandoff-NaLcSZMu.js",
+      "style-BeTs4h3l.js",
+      "d3-zoom-bWgK521Z.js",
+      "upload-ChSMatPl.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 1,
+    "visibleMs": 108,
+    "jsBytes": 1404526,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 1,
+    "visibleMs": 2281,
+    "jsBytes": 25394083,
+    "loadedEditor": true,
+    "longestTaskMs": 250,
+    "blockingMs": 418,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "chemistry-bootstrap-B1FWf914.js",
+      "ChemicalEditor-RwBHbfKu.js",
+      "upload-ChSMatPl.js",
+      "d3-zoom-bWgK521Z.js",
+      "minus-Bz1I--K6.js",
+      "index.modern-d667fa44-C8kr3YoW.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "workflow",
+    "round": 2,
+    "visibleMs": 231,
+    "jsBytes": 1705966,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "ExperimentWizard-DuLbKDlO.js",
+      "RouteHandoff-NaLcSZMu.js",
+      "style-BeTs4h3l.js",
+      "upload-ChSMatPl.js",
+      "d3-zoom-bWgK521Z.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "routes",
+    "round": 2,
+    "visibleMs": 115,
+    "jsBytes": 1404526,
+    "loadedEditor": false,
+    "longestTaskMs": 0,
+    "blockingMs": 0,
+    "modules": [
+      "index-aUUB3SuF.js"
+    ],
+    "failures": []
+  },
+  {
+    "view": "editor",
+    "round": 2,
+    "visibleMs": 2322,
+    "jsBytes": 25394083,
+    "loadedEditor": true,
+    "longestTaskMs": 252,
+    "blockingMs": 451,
+    "modules": [
+      "index-aUUB3SuF.js",
+      "chemistry-bootstrap-B1FWf914.js",
+      "ChemicalEditor-RwBHbfKu.js",
+      "minus-Bz1I--K6.js",
+      "upload-ChSMatPl.js",
+      "d3-zoom-bWgK521Z.js",
+      "index.modern-d667fa44-C8kr3YoW.js"
+    ],
+    "failures": []
+  }
+]

@@ -1,0 +1,142 @@
+.chem-studio {
+  --chem-line: var(--line);
+  --chem-muted: var(--muted);
+  --chem-accent: var(--accent);
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  font-size: var(--studio-text);
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.custom-sketch { container: sketch / inline-size; }
+.chem-modebar, .chem-toolbox, .chem-file-actions, .chem-mode-description, .chem-bottom-tools,
+.chem-fragment-tools, .chem-history-view, .chem-current-tool, .chem-tools-capsule, .chem-atoms-capsule {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chem-modebar, .chem-bottom-tools, .chem-toolbox { padding: 6px 12px; justify-content: space-between; }
+.chem-modebar { border-bottom: 1px solid var(--line); }
+.chem-mode-description { gap: 7px; }
+.chem-mode-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; }
+.chem-mode-description strong, .chem-text-action, .chem-mode-toggle, .chem-fragment-button, .chem-control-label { font-size: 12px; }
+.chem-text-action, .chem-mode-toggle, .chem-fragment-button, .chem-tool, .chem-icon-action {
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 8px;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  white-space: nowrap;
+}
+.chem-tool, .chem-icon-action { width: 34px; padding: 0; }
+.chem-file-input { display: none; }
+.chem-tool-divider, .chem-action-divider { display: inline-block; width: 1px; height: 17px; flex-shrink: 0; background: var(--line); margin: 0 4px; }
+.chem-studio .chem-toolbox { flex-wrap: wrap; gap: 8px; }
+.chem-studio :is(.chem-tools-capsule, .chem-atoms-capsule) { gap: 1px; padding: 3px; }
+.chem-atom { font-size: 14px; line-height: 1; font-weight: 650; }
+.chem-atom--N { color: #246cc4; }
+.chem-atom--O { color: #bc3543; }
+.chem-atom--S { color: #8a6413; }
+.chem-atom--F, .chem-atom--Cl { color: #24774f; }
+.chem-atom--C { color: #363c51; }
+
+.chem-canvas-wrap { position: relative; min-width: 0; margin: 0 10px; }
+.chemical-editor-host {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: clamp(375px, 100dvh - 324px, 820px);
+  --color-button-primary-active: var(--chem-accent);
+  --color-button-primary-hover: #554bd7;
+  --color-button-group-active: var(--chem-accent);
+  --color-icon-hover: var(--chem-accent);
+  --color-icon-activeMenu: var(--chem-accent);
+  --color-input-border-hover: #9b91f4;
+  --outline-selected-color: var(--chem-accent);
+}
+.chemical-editor-host:focus-visible { outline: 2px solid #a99ffc; outline-offset: -3px; border-radius: 8px; }
+.chemical-editor-host > div { height: 100%; }
+.chemical-editor-host [class*="Editor-module_editor"] { background: transparent; }
+.chemical-editor-host button { letter-spacing: normal; }
+
+/* Ketcher 3.11 has four native toolbar regions. Only the focused view replaces them. */
+.chem-studio--focused .chemical-editor-host :is([class*="App-module_top__"], [class*="App-module_left__"], [class*="App-module_right__"], [class*="App-module_bottom__"]) { display: none !important; }
+.chem-studio--focused .chemical-editor-host [class*="App-module_app__"] {
+  grid-template-areas: "canvas" !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+.chem-studio--focused .chemical-editor-host [class*="App-module_canvas__"] { grid-column: 1; grid-row: 1; min-width: 0; }
+.chem-studio--professional .chemical-editor-host { min-width: 560px; }
+.chem-studio--professional .chemical-editor-host [class*="TopToolbar-module"] { box-shadow: none; }
+.chem-studio--professional .chemical-editor-host [class*="App-module_top"] { border-bottom: 1px solid var(--chem-line); }
+.chem-studio.is-busy .chemical-editor-host { pointer-events: none; }
+.chem-canvas-busy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  background: white;
+  color: #5342bd;
+  border-radius: 9px;
+  z-index: 50;
+  pointer-events: none;
+}
+.chem-bottom-tools { gap: 8px; flex-wrap: wrap; }
+.chem-zoom-value { min-width: 40px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.chem-feedback { padding: 5px 14px; border-top: 1px solid var(--line); font-size: 12px; }
+.chem-current-tool { gap: 8px; min-width: 0; }
+.chem-current-tool strong { font-weight: 550; overflow-wrap: anywhere; }
+.chem-current-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.chem-inline-error { display: flex; padding: 8px 12px; align-items: center; justify-content: space-between; }
+.chem-inline-error button { display: grid; place-items: center; width: 36px; height: 36px; color: inherit; background: none; border: 0; }
+
+@container sketch (min-width: 830px) {
+  .chem-studio--focused { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .chem-studio--focused > * { grid-column: 1 / -1; }
+  .chem-studio--focused .chem-modebar { grid-column: 2; grid-row: 1; padding-left: 0; border-bottom: 0; }
+  .chem-studio--focused .chem-mode-description { display: none; }
+  .chem-studio--focused .chem-toolbox { grid-column: 1; grid-row: 1; justify-content: flex-start; gap: 12px; padding-block: 9px; }
+  .chemical-editor-host { height: clamp(380px, 100dvh - 302px, 820px); }
+}
+
+@container sketch (max-width: 935px) {
+  .chem-text-action > span { display: none; }
+  .chem-text-action { width: 34px; }
+}
+@container sketch (max-width: 650px) {
+  .chem-control-label { display: none; }
+  .chem-bottom-tools { justify-content: center; }
+  .chem-fragment-tools, .chem-history-view { width: 100%; justify-content: center; }
+  .chem-fragment-button { flex: 1; }
+  .chem-toolbox > div { justify-content: space-between; flex: 1 1 100%; }
+  .chem-tool { flex: 1; }
+  .chemical-editor-host { height: clamp(330px, 52dvh, 600px); }
+}
+@container sketch (max-width: 460px) {
+  .chem-mode-description, .chem-tool-divider, .chem-history-view .chem-action-divider { display: none; }
+  .chem-modebar, .chem-toolbox, .chem-bottom-tools { padding: 5px 7px; }
+  .chem-file-actions { width: 100%; justify-content: space-between; }
+  .chem-history-view { gap: 1px; }
+  .chem-history-view .chem-icon-action { flex: 1; max-width: 48px; }
+  .chem-control-label, .chem-mode-toggle > svg:last-child { display: none; }
+  .chem-fragment-button { padding: 4px; }
+  .chem-toolbox .chem-tools-capsule { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chem-tool { width: 100%; }
+  .chem-canvas-wrap { margin-inline: 7px; }
+  .chem-feedback { padding-inline: 9px; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .chem-studio :is(.chem-tool, .chem-mode-toggle, .chem-text-action, .chem-icon-action, .chem-fragment-button) { min-height: 44px; }
+  .chem-text-action, .chem-icon-action { width: 44px; }
+}

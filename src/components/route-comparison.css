@@ -1,0 +1,66 @@
+.ui-modal.route-compare-dialog {
+  width: min(720px, calc(100% - 24px));
+  padding: clamp(12px, 2vw, 20px);
+}
+.route-compare-table-wrap {
+  margin-top: 10px;
+}
+.route-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--ink);
+  font-size: var(--studio-text,13px);
+}
+.route-compare-table th,
+.route-compare-table td {
+  border: 1px solid var(--line);
+  padding: clamp(5px, 1vw, 8px);
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.route-compare-table th:first-child {
+  width: 25%;
+}
+.route-compare-table small {
+  display: block;
+  margin-top: 2px;
+}
+.route-compare-table ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 12px;
+}
+.route-compare-notes {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: var(--studio-text,13px);
+}
+.route-compare-notes h3,
+.route-compare-notes p {
+  margin: 0 0 5px;
+}
+.route-compare-table thead th {
+  background: var(--field);
+}
+.route-compare-table td[data-different="true"] {
+  background: var(--accent-soft);
+}
+.route-compare-table td {
+  font-variant-numeric: tabular-nums;
+}
+.route-compare-table small {
+  color: var(--muted);
+}
+.route-compare-table .route-comparison-shared {
+  color: var(--ink);
+}
+.route-compare-table details {
+  margin-top: 5px;
+}
+.route-compare-table summary {
+  color: var(--ink);
+  cursor: pointer;
+}

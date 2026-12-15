@@ -1,0 +1,43 @@
+{
+  "name": "synapse-retrosynthesis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assistant:setup": "npm ci --prefix server --ignore-scripts --no-audit --no-fund && node server/setup.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run src",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^1.1.4",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-tooltip": "^1.2.8",
+    "@xyflow/react": "^12.9.0",
+    "ketcher-core": "3.11.0",
+    "ketcher-react": "3.11.0",
+    "ketcher-standalone": "3.11.0",
+    "lucide-react": "^0.468.0",
+    "openchemlib": "9.26.0",
+    "process": "^0.11.10",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.153.0",
+    "zustand": "4.5.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/dagre": "^0.7.52",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/three": "0.153.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "~5.7.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.0"
+  }
+}

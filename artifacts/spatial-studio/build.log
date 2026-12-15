@@ -1,0 +1,52 @@
+
+> synapse-retrosynthesis@0.1.0 build
+> tsc -b && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 3428 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.92 kB │ gzip:     0.59 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2        10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2         11.23 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2          18.75 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2             19.00 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2      25.96 kB
+dist/assets/layout.worker-Bgion3_z.js                          43.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2             48.26 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2         85.07 kB
+dist/assets/conformer.worker-lfFyTJic.js                    1,101.01 kB
+dist/assets/resources-D5ymtJwZ.json                         1,351.96 kB │ gzip:   470.95 kB
+dist/assets/RouteHandoff-D59cEOxM.css                           1.20 kB │ gzip:     0.50 kB
+dist/assets/SpatialViewer-CYNTY-_v.css                          8.29 kB │ gzip:     2.54 kB
+dist/assets/style-BnuhLJ6X.css                                 15.87 kB │ gzip:     2.67 kB
+dist/assets/RouteExplorer-B4ZbzXHA.css                         37.92 kB │ gzip:     7.84 kB
+dist/assets/index-7Pr74RZ9.css                                 62.67 kB │ gzip:    12.95 kB
+dist/assets/ExperimentWizard-BMiPAUZm.css                      65.17 kB │ gzip:    12.67 kB
+dist/assets/ChemicalEditor-CELxr3qi.css                       187.58 kB │ gzip:    29.71 kB
+dist/assets/arrow-right-CsWsWwum.js                             0.33 kB │ gzip:     0.27 kB
+dist/assets/plus-B3OokZ4K.js                                    0.70 kB │ gzip:     0.36 kB
+dist/assets/minus-ZRZDyWi0.js                                   0.74 kB │ gzip:     0.36 kB
+dist/assets/Thumbnail-DlAs5xwp.js                               0.89 kB │ gzip:     0.62 kB
+dist/assets/rotate-ccw-Bl2R6M0O.js                              1.04 kB │ gzip:     0.43 kB
+dist/assets/upload-D1yZDl7L.js                                  1.56 kB │ gzip:     0.56 kB
+dist/assets/chemistry-bootstrap-DCYCbuw0.js                     2.53 kB │ gzip:     1.11 kB
+dist/assets/renderer-Bwfxb3jc.js                               10.86 kB │ gzip:     5.01 kB
+dist/assets/SpatialViewer-CqC2wU1_.js                          14.03 kB │ gzip:     6.11 kB
+dist/assets/layout-C1lYIS0V.js                                 43.72 kB │ gzip:    16.02 kB
+dist/assets/RouteHandoff-_gGSm8zW.js                           45.85 kB │ gzip:    15.41 kB
+dist/assets/RouteExplorer-CGhk4OpW.js                          47.55 kB │ gzip:    16.44 kB
+dist/assets/d3-zoom-C-bSys6F.js                                56.47 kB │ gzip:    19.13 kB
+dist/assets/ExperimentWizard-DLtRlHQY.js                       69.92 kB │ gzip:    22.60 kB
+dist/assets/style-DLZ9u-Yx.js                                 134.80 kB │ gzip:    43.25 kB
+dist/assets/index.modern-d667fa44-DStdE8_0.js                 394.71 kB │ gzip:   120.23 kB
+dist/assets/index.modern-Co2hKNWa.js                        1,239.65 kB │ gzip:   337.74 kB
+dist/assets/index-CBNyn218.js                               1,406.99 kB │ gzip:   444.16 kB
+dist/assets/ChemicalEditor-CEDPcEym.js                     23,532.85 kB │ gzip: 6,945.62 kB
+
+(!) Some chunks are larger than 1800 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.30s

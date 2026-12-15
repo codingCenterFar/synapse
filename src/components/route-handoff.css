@@ -1,0 +1,68 @@
+.route-handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.route-selection-footer > .route-handoff {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.route-preview-workspace > .route-selection-footer {
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 740px) {
+  .route-preview-workspace .route-handoff-actions { width: 100%; }
+  .route-preview-workspace .route-handoff-actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+}
+
+.route-handoff-dialog .route-handoff-drafts {
+  display: grid;
+  gap: 12px;
+  max-height: 50dvh;
+  overflow: auto;
+  list-style: none;
+  padding: 0;
+}
+
+.route-handoff-drafts > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.route-handoff-drafts > li span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.route-provenance {
+  margin-block: 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.route-provenance summary { cursor: pointer; }
+.route-provenance dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+.route-provenance dt { color: var(--muted); }
+.route-provenance dd { margin: 0; }

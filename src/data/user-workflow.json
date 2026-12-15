@@ -1,0 +1,547 @@
+{
+  "data": [
+    {
+      "id": "node-1785738265763",
+      "data": {
+        "id": 37,
+        "code": "ACT-CPP-Parameters",
+        "name": "过柱",
+        "type": "CPP-Parameters",
+        "label": "过柱",
+        "preset": {
+          "id": 41,
+          "name": "过柱",
+          "object_id": 37,
+          "properties": [
+            {
+              "name": null,
+              "properties": [
+                {
+                  "id": 211,
+                  "key": "speed",
+                  "name": "进样流速",
+                  "value": 12,
+                  "category": "FLOAT",
+                  "required": false,
+                  "meta_data": {
+                    "unit": "ml/min"
+                  },
+                  "preset_id": 41,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 212,
+                  "key": "dosage",
+                  "name": "进样量",
+                  "value": 15,
+                  "category": "FLOAT",
+                  "required": false,
+                  "meta_data": {
+                    "unit": "ml"
+                  },
+                  "preset_id": 41,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 213,
+                  "key": "method",
+                  "name": "过柱方法",
+                  "value": "Adh-gm-28759",
+                  "category": "ENUM",
+                  "required": false,
+                  "meta_data": {
+                    "options": [
+                      {
+                        "label": "ltc-6688",
+                        "value": "ltc-6688"
+                      },
+                      {
+                        "label": "ADH-GM-23208",
+                        "value": "ADH-GM-23208"
+                      },
+                      {
+                        "label": "Adh-gm-28759",
+                        "value": "Adh-gm-28759"
+                      }
+                    ]
+                  },
+                  "preset_id": 41,
+                  "validator": [],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "content_type_id": 50
+        },
+        "category": "submodule",
+        "attributes": {},
+        "parentNode": null,
+        "description": null,
+        "hasChildren": false,
+        "module_node": {
+          "id": 2,
+          "code": "NOD-CPP",
+          "icon": null,
+          "name": "过柱纯化平台",
+          "color": "#013a93",
+          "attributes": {},
+          "created_at": "2025-08-21 21:06:56",
+          "is_deleted": false,
+          "description": null,
+          "created_by_id": 1
+        },
+        "expandParent": true,
+        "moduleNodeId": 2,
+        "module_node_id": 2
+      },
+      "type": "child",
+      "label": "过柱",
+      "style": {
+        "width": "150px",
+        "border": "1px solid #52C41A",
+        "zIndex": 1000,
+        "padding": "8px 15px",
+        "minHeight": "40px",
+        "textAlign": "center",
+        "borderRadius": "4px",
+        "backgroundColor": "rgba(82, 196, 26, 0.1)"
+      },
+      "events": {},
+      "dragging": false,
+      "isParent": false,
+      "position": {
+        "x": 75,
+        "y": 94
+      },
+      "resizing": false,
+      "selected": false,
+      "draggable": true,
+      "dimensions": {
+        "width": 150,
+        "height": 40
+      },
+      "parentNode": "node-1785738263174",
+      "initialized": false,
+      "handleBounds": {
+        "source": [
+          {
+            "x": 70,
+            "y": 34.28472900390625,
+            "id": null,
+            "type": "source",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1785738265763",
+            "position": "bottom"
+          }
+        ],
+        "target": [
+          {
+            "x": 70,
+            "y": -4.111114501953125,
+            "id": null,
+            "type": "target",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1785738265763",
+            "position": "top"
+          }
+        ]
+      },
+      "moduleNodeId": 2,
+      "sourcePosition": "bottom",
+      "targetPosition": "top",
+      "computedPosition": {
+        "x": 420,
+        "y": 255,
+        "z": 1001
+      }
+    },
+    {
+      "id": "node-1794447994766",
+      "data": {
+        "id": 14,
+        "code": "ACT-SLP-Filter",
+        "name": "过滤",
+        "type": "SLP-Filter",
+        "label": "过滤",
+        "preset": {
+          "id": 18,
+          "name": "过滤",
+          "object_id": 14,
+          "properties": [
+            {
+              "name": null,
+              "properties": [
+                {
+                  "id": 107,
+                  "key": "timespan",
+                  "name": "时长",
+                  "value": 5,
+                  "category": "FLOAT",
+                  "required": true,
+                  "meta_data": {
+                    "unit": "min"
+                  },
+                  "preset_id": 18,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 108,
+                  "key": "filter_material",
+                  "name": "滤膜",
+                  "value": {
+                    "code": "MI251106000003",
+                    "name": "6*6滤膜"
+                  },
+                  "category": "OBJECT",
+                  "required": true,
+                  "meta_data": {
+                    "model": "material.MaterialInfo",
+                    "schema": [
+                      {
+                        "key": "name",
+                        "name": "物料名称",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      },
+                      {
+                        "key": "code",
+                        "name": "物料代码",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      }
+                    ],
+                    "tag_id": 13,
+                    "max_length": 255
+                  },
+                  "preset_id": 18,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 301,
+                  "key": "clean_material",
+                  "name": "清洗剂",
+                  "value": {
+                    "code": "MI251119000003",
+                    "name": "水"
+                  },
+                  "category": "OBJECT",
+                  "required": true,
+                  "meta_data": {
+                    "model": "material.MaterialInfo",
+                    "schema": [
+                      {
+                        "key": "name",
+                        "name": "物料名称",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      },
+                      {
+                        "key": "code",
+                        "name": "物料代码",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      }
+                    ],
+                    "tag_id": 12,
+                    "max_length": 255
+                  },
+                  "preset_id": 18,
+                  "validator": [],
+                  "description": ""
+                }
+              ]
+            }
+          ],
+          "content_type_id": 50
+        },
+        "category": "submodule",
+        "attributes": {},
+        "parentNode": null,
+        "description": null,
+        "hasChildren": false,
+        "module_node": {
+          "id": 3,
+          "code": "NOD-SLP",
+          "icon": null,
+          "name": "固液提纯平台",
+          "color": "#013a93",
+          "attributes": {},
+          "created_at": "2025-08-21 21:06:56",
+          "is_deleted": false,
+          "description": null,
+          "created_by_id": 1
+        },
+        "expandParent": true,
+        "moduleNodeId": 3,
+        "module_node_id": 3
+      },
+      "type": "child",
+      "label": "过滤",
+      "style": {
+        "width": "150px",
+        "border": "1px solid #2F541B",
+        "zIndex": 1000,
+        "padding": "8px 15px",
+        "minHeight": "40px",
+        "textAlign": "center",
+        "borderRadius": "4px",
+        "backgroundColor": "rgba(47, 84, 27, 0.1)"
+      },
+      "events": {},
+      "dragging": false,
+      "isParent": false,
+      "position": {
+        "x": 65,
+        "y": 87.29609255245703
+      },
+      "resizing": false,
+      "selected": false,
+      "draggable": true,
+      "dimensions": {
+        "width": 150,
+        "height": 40
+      },
+      "parentNode": "node-1794447976748",
+      "initialized": false,
+      "handleBounds": {
+        "source": [
+          {
+            "x": 70,
+            "y": 34.28472900390625,
+            "id": null,
+            "type": "source",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1794447994766",
+            "position": "bottom"
+          }
+        ],
+        "target": [
+          {
+            "x": 70,
+            "y": -4.11114501953125,
+            "id": null,
+            "type": "target",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1794447994766",
+            "position": "top"
+          }
+        ]
+      },
+      "moduleNodeId": 3,
+      "sourcePosition": "bottom",
+      "targetPosition": "top",
+      "computedPosition": {
+        "x": 362.789349362504,
+        "y": 609.6371715893459,
+        "z": 1001
+      }
+    },
+    {
+      "id": "node-1794448061956",
+      "data": {
+        "id": 19,
+        "code": "ACT-SLP-Drying",
+        "name": "干燥实验",
+        "type": "SLP-Drying",
+        "label": "干燥实验",
+        "preset": {
+          "id": 23,
+          "name": "干燥实验",
+          "object_id": 19,
+          "properties": [
+            {
+              "name": null,
+              "properties": [
+                {
+                  "id": 129,
+                  "key": "desiccant",
+                  "name": "干燥剂",
+                  "value": {
+                    "code": "MI251000000004",
+                    "name": "无水硫酸钙"
+                  },
+                  "category": "OBJECT",
+                  "required": true,
+                  "meta_data": {
+                    "model": "material.MaterialInfo",
+                    "schema": [
+                      {
+                        "key": "name",
+                        "name": "物料名称",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      },
+                      {
+                        "key": "code",
+                        "name": "物料代码",
+                        "category": "STRING",
+                        "required": true,
+                        "meta_data": {
+                          "max_length": 255
+                        }
+                      }
+                    ],
+                    "tag_id": 55
+                  },
+                  "preset_id": 23,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 130,
+                  "key": "desiccant_qty",
+                  "name": "干燥剂用量",
+                  "value": 5,
+                  "category": "FLOAT",
+                  "required": true,
+                  "meta_data": {
+                    "unit": "g",
+                    "quantity_for": "desiccant"
+                  },
+                  "preset_id": 23,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 131,
+                  "key": "timespan",
+                  "name": "震荡时间",
+                  "value": 2,
+                  "category": "FLOAT",
+                  "required": true,
+                  "meta_data": {
+                    "unit": "min"
+                  },
+                  "preset_id": 23,
+                  "validator": [],
+                  "description": null
+                },
+                {
+                  "id": 132,
+                  "key": "speed",
+                  "name": "震荡速度",
+                  "value": 30,
+                  "category": "FLOAT",
+                  "required": true,
+                  "meta_data": {
+                    "unit": "rpm"
+                  },
+                  "preset_id": 23,
+                  "validator": [],
+                  "description": null
+                }
+              ]
+            }
+          ],
+          "content_type_id": 50
+        },
+        "category": "submodule",
+        "attributes": {},
+        "parentNode": null,
+        "description": null,
+        "hasChildren": false,
+        "module_node": {
+          "id": 3,
+          "code": "NOD-SLP",
+          "icon": null,
+          "name": "固液提纯平台",
+          "color": "#013a93",
+          "attributes": {},
+          "created_at": "2025-08-21 21:06:56",
+          "is_deleted": false,
+          "description": null,
+          "created_by_id": 1
+        },
+        "expandParent": true,
+        "moduleNodeId": 3,
+        "module_node_id": 3
+      },
+      "type": "child",
+      "label": "干燥实验",
+      "style": {
+        "width": "150px",
+        "border": "1px solid #2F541B",
+        "zIndex": 1000,
+        "padding": "8px 15px",
+        "minHeight": "40px",
+        "textAlign": "center",
+        "borderRadius": "4px",
+        "backgroundColor": "rgba(47, 84, 27, 0.1)"
+      },
+      "events": {},
+      "dragging": false,
+      "isParent": false,
+      "position": {
+        "x": 64.5533932404465,
+        "y": 186.44820494497176
+      },
+      "resizing": false,
+      "selected": true,
+      "draggable": true,
+      "dimensions": {
+        "width": 150,
+        "height": 40
+      },
+      "parentNode": "node-1794447976748",
+      "initialized": false,
+      "handleBounds": {
+        "source": [
+          {
+            "x": 70,
+            "y": 34.28472900390625,
+            "id": null,
+            "type": "source",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1794448061956",
+            "position": "bottom"
+          }
+        ],
+        "target": [
+          {
+            "x": 70,
+            "y": -4.111083984375,
+            "id": null,
+            "type": "target",
+            "width": 10,
+            "height": 10,
+            "nodeId": "node-1794448061956",
+            "position": "top"
+          }
+        ]
+      },
+      "moduleNodeId": 3,
+      "sourcePosition": "bottom",
+      "targetPosition": "top",
+      "computedPosition": {
+        "x": 362.34274260295047,
+        "y": 708.7892839818606,
+        "z": 2001
+      }
+    }
+  ]
+}

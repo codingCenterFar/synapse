@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }, testInfo) =>{await page.addInitScript(()=>{if(!sessionStorage.getItem('test-initialized')){localStorage.clear();sessionStorage.setItem('test-initialized','yes');}});});
+const select = async(page:any,label:string,option:string)=>{await page.getByRole('combobox',{name:label,exact:true}).click();await page.getByRole('option',{name:option,exact:true}).click();};
+
+test('v2 custom chemistry tools draw, undo, redo and preserve chemical input', async ({ page }, testInfo) =>{
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/#editor');await expect(page.getByText('编辑器就绪',{exact:true})).toBeVisible({timeout:60000});
+ await page.screenshot({path: testInfo.outputPath('v2-editor.png'),fullPage:true});
+ await page.getByRole('button',{name:'清空画布',exact:true}).click();
+ await page.getByRole('button',{name:'添加苯环',exact:true}).click();
+ await expect(page.locator('.structure-status')).toContainText('6 个原子 · 6 个键');
+ await page.getByRole('button',{name:'撤销绘图',exact:true}).click();
+ await expect(page.locator('.structure-status')).toContainText('尚未定义结构');
+ await page.getByRole('button',{name:'重做绘图',exact:true}).click();
+ await expect(page.locator('.structure-status')).toContainText('6 个原子 · 6 个键');
+ await page.getByRole('button',{name:'添加苯环',exact:true}).click();
+ await expect(page.locator('.structure-status')).toContainText('12 个原子 · 12 个键');
+ await page.getByRole('button',{name:'撤销绘图',exact:true}).click();
+ await expect(page.locator('.structure-status')).toContainText('6 个原子 · 6 个键');
+ await page.getByRole('button',{name:'绘图工具：氧原子',exact:true}).click();
+ const canvas=page.locator('[class*="StructEditor-module_canvas__"]').first();
+ await canvas.click({position:{x:110,y:110}});
+ await expect(page.locator('.structure-status')).toContainText('7 个原子 · 6 个键');
+ await page.getByRole('button',{name:'撤销绘图',exact:true}).click();
+ await page.getByRole('tab',{name:'SMILES',exact:true}).click();
+ await expect(page.getByLabel('SMILES / Reaction SMILES',{exact:true})).toHaveValue(/c1ccccc1|C1=CC=CC=C1/);
+ await page.getByRole('tab',{name:'画布绘制',exact:true}).click();
+ await page.getByRole('button',{name:'打开完整专业工具'}).click();
+ await expect(page.getByRole('button',{name:'切换到常用工具'})).toBeVisible();
+ await page.getByRole('button',{name:'切换到常用工具'}).click();
+ await page.getByRole('button',{name:'开始逆合成推理'}).click();
+ await expect(page.getByText('正在探索合成空间',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'取消并返回编辑'}).click();
+ await expect(page.getByRole('button',{name:'开始逆合成推理'})).toBeEnabled();
+ await page.getByRole('button',{name:'清空画布',exact:true}).click();
+ await page.getByRole('button',{name:'绘图工具：碳原子',exact:true}).click();
+ const bounds=await canvas.boundingBox();expect(bounds).not.toBeNull();
+ await canvas.click({position:{x:bounds!.width*.25,y:180}});
+ await page.getByRole('button',{name:'绘图工具：氧原子',exact:true}).click();
+ await canvas.click({position:{x:bounds!.width*.75,y:180}});
+ await page.getByRole('button',{name:'绘图工具：反应箭头',exact:true}).click();
+ await page.mouse.move(bounds!.x+bounds!.width*.4,bounds!.y+180);await page.mouse.down();await page.mouse.move(bounds!.x+bounds!.width*.6,bounds!.y+180,{steps:12});await page.mouse.up();
+ await page.getByRole('tab',{name:'SMILES',exact:true}).click();
+ await expect(page.getByLabel('SMILES / Reaction SMILES',{exact:true})).toHaveValue(/C.*>.*O/);
+ expect(errors).toEqual([]);
+});
+
+test('v2 reaction input, route adoption and real workflow continuation',async ({ page }, testInfo) =>{
+ await page.goto('/#editor');await expect(page.getByText('编辑器就绪',{exact:true})).toBeVisible({timeout:60000});
+ await page.getByRole('tab',{name:'SMILES',exact:true}).click();
+ await page.getByLabel('SMILES / Reaction SMILES',{exact:true}).fill('CC(=O)OC(C)=O.Oc1ccccc1C(=O)O>>CC(=O)Oc1ccccc1C(=O)O');
+ await page.getByRole('tab',{name:'画布绘制',exact:true}).click();
+ await page.getByRole('button',{name:'开始逆合成推理'}).click();
+ await expect(page.locator('.route-candidate-card')).toHaveCount(3);
+ await page.locator('.route-candidate-card').nth(2).click();
+ await page.getByRole('button',{name:'采用此路线'}).click();
+ await page.screenshot({path: testInfo.outputPath('v2-routes.png'),fullPage:true});
+ await page.getByRole('button',{name:'为该路线新建实验',exact:true}).click();
+ await expect(page.getByRole('region',{name:'实验流程设计器'})).toBeVisible();
+ await expect(page.locator('.wf-route-context')).toContainText('阿司匹林');
+ await page.getByRole('button',{name:'应用用户示例'}).click();
+ await expect(page.locator('.wf-canvas .react-flow__node')).toHaveCount(5);
+ await expect(page.locator('.wf-group-node')).toHaveCount(2);
+ await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(0);
+ await expect(page.locator('.wf-inline-notice').last()).toContainText('连线');
+});
+
+test('v2 UI selects, dialogs, validation and mobile layout',async ({ page }, testInfo) =>{
+ await page.goto('/#editor');
+ await page.getByRole('tab',{name:'SMILES',exact:true}).click();
+ const input=page.getByLabel('SMILES / Reaction SMILES',{exact:true});
+ await input.fill('invalid molecule');await page.getByRole('button',{name:'开始逆合成推理'}).click();await expect(page.locator('.error-banner')).toBeVisible();
+ await input.fill('CCO');await page.getByRole('button',{name:'开始逆合成推理'}).click();await expect(page.locator('.error-banner')).toContainText('演示');
+ await page.getByRole('combobox',{name:'路线推荐策略'}).focus();await page.keyboard.press('Enter');await expect(page.getByRole('listbox')).toBeVisible();await expect(page.getByRole('option',{name:'综合平衡',exact:true})).toBeFocused();await page.keyboard.press('End');await expect(page.getByRole('option',{name:'优先原料可得性',exact:true})).toBeFocused();await page.keyboard.press('Enter');
+ await expect(page.getByRole('combobox',{name:'路线推荐策略'})).not.toHaveText('综合平衡');
+ await page.getByRole('button',{name:'打开使用指南'}).click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog').getByRole('button',{name:'关闭对话框'})).toBeFocused();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path: testInfo.outputPath('v2-mobile.png'),fullPage:true});
+ await page.getByRole('button',{name:'打开导航'}).click();await page.getByRole('navigation',{name:'主导航'}).getByRole('button',{name:'实验编排'}).click();
+ await expect(page.getByRole('region',{name:'实验流程设计器'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -1,0 +1,39 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":5.97,"totalMs":5.98,"width":1998,"height":700.5}
+
+ ✓ src/spatial/envelope.test.ts (2 tests) 91ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":125.26,"totalMs":125.26,"width":3510,"height":1826}
+
+ ✓ src/workflow/workflow.test.ts (27 tests) 61ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 68ms
+ ✓ src/routes/stress.test.ts (7 tests) 57ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 8ms
+ ✓ src/workflow/materials.test.ts (9 tests) 46ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 5ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 576ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  397ms
+ ✓ src/services/inference.test.ts (13 tests) 692ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  382ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 4ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 2ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":1063.19,"totalMs":1063.19,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1243ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  1069ms
+ ✓ src/spatial/conformer.test.ts (4 tests) 7402ms
+   ✓ read-only spatial models > validates the example graph, atom correspondence, added H and stereo uncertainty  7352ms
+
+ Test Files  13 passed (13)
+      Tests  100 passed (100)
+   Start at  19:49:44
+   Duration  7.86s (transform 672ms, setup 0ms, collect 2.19s, tests 10.26s, environment 2ms, prepare 723ms)
+

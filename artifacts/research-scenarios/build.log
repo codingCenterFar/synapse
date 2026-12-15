@@ -1,0 +1,68 @@
+
+> synapse-retrosynthesis@0.1.0 build
+> tsc -b && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 3445 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.92 kB │ gzip:     0.59 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2        10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2         11.23 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2          18.75 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2             19.00 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2      25.96 kB
+dist/assets/layout.worker-Bgion3_z.js                          43.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2             48.26 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2         85.07 kB
+dist/assets/conformer.worker-lfFyTJic.js                    1,101.01 kB
+dist/assets/resources-D5ymtJwZ.json                         1,351.96 kB │ gzip:   470.95 kB
+dist/assets/RouteHandoff-D59cEOxM.css                           1.20 kB │ gzip:     0.50 kB
+dist/assets/SpatialViewer-DTt8AJNO.css                         13.27 kB │ gzip:     3.73 kB
+dist/assets/style-BnuhLJ6X.css                                 15.87 kB │ gzip:     2.67 kB
+dist/assets/RouteExplorer-BQ1wSPxM.css                         18.65 kB │ gzip:     4.15 kB
+dist/assets/RouteGraph-DkG1OKXd.css                            23.12 kB │ gzip:     5.33 kB
+dist/assets/ScenarioStudio-KmJpndkZ.css                        25.70 kB │ gzip:     6.34 kB
+dist/assets/index-BGGXahcx.css                                 71.00 kB │ gzip:    14.75 kB
+dist/assets/ExperimentWizard-CH3_U3-V.css                      83.01 kB │ gzip:    16.29 kB
+dist/assets/ChemicalEditor-CELxr3qi.css                       187.58 kB │ gzip:    29.71 kB
+dist/assets/arrow-right-TUA6jjVb.js                             0.33 kB │ gzip:     0.27 kB
+dist/assets/rotate-ccw-DlliuuYL.js                              0.37 kB │ gzip:     0.28 kB
+dist/assets/pause-BGOND0nh.js                                   0.38 kB │ gzip:     0.27 kB
+dist/assets/mouse-pointer-2-AMAGOlSd.js                         0.42 kB │ gzip:     0.32 kB
+dist/assets/eye-CQG4c0FX.js                                     0.42 kB │ gzip:     0.30 kB
+dist/assets/download-CPlGaMD9.js                                0.43 kB │ gzip:     0.32 kB
+dist/assets/orbit-CkGjcp7V.js                                   0.51 kB │ gzip:     0.33 kB
+dist/assets/info-DdHF0iTb.js                                    0.67 kB │ gzip:     0.31 kB
+dist/assets/expand-C4xNfJsZ.js                                  0.72 kB │ gzip:     0.36 kB
+dist/assets/upload-C2t8eyGx.js                                  0.75 kB │ gzip:     0.39 kB
+dist/assets/sliders-horizontal-Rqb9HXYY.js                      0.75 kB │ gzip:     0.37 kB
+dist/assets/undo-2-AoGoaDj2.js                                  0.85 kB │ gzip:     0.41 kB
+dist/assets/Thumbnail-B3THZMHp.js                               0.89 kB │ gzip:     0.62 kB
+dist/assets/plus-DePut9pu.js                                    1.02 kB │ gzip:     0.39 kB
+dist/assets/InspectMolecule-b1prBV05.js                         1.75 kB │ gzip:     0.99 kB
+dist/assets/chemistry-bootstrap-DiETvcVm.js                     2.60 kB │ gzip:     1.15 kB
+dist/assets/RouteHandoff-WeEMETja.js                            4.56 kB │ gzip:     1.93 kB
+dist/assets/scene-CbcCpEk4.js                                  15.31 kB │ gzip:     6.98 kB
+dist/assets/renderer-DpY9fR_s.js                               15.48 kB │ gzip:     6.91 kB
+dist/assets/SpatialViewer-DEcwbIgc.js                          16.26 kB │ gzip:     7.15 kB
+dist/assets/RouteExplorer-D_-o2ofH.js                          23.86 kB │ gzip:     8.69 kB
+dist/assets/RouteGraph-CrrCvLpc.js                             26.73 kB │ gzip:    10.09 kB
+dist/assets/store-u3E3fR98.js                                  41.35 kB │ gzip:    13.96 kB
+dist/assets/ScenarioStudio-CcC2h5bX.js                         42.30 kB │ gzip:    15.12 kB
+dist/assets/layout-WOeX-W1r.js                                 43.72 kB │ gzip:    16.02 kB
+dist/assets/d3-zoom-C-bSys6F.js                                56.47 kB │ gzip:    19.13 kB
+dist/assets/ExperimentWizard-4wd9sAj_.js                       80.68 kB │ gzip:    26.03 kB
+dist/assets/style-CxkCXD4D.js                                 132.88 kB │ gzip:    42.49 kB
+dist/assets/index.modern-d667fa44-TPmCz2Fr.js                 394.78 kB │ gzip:   120.27 kB
+dist/assets/index.modern-BpZAe3Ax.js                          598.37 kB │ gzip:   173.41 kB
+dist/assets/three.module-CDauB8VY.js                          640.19 kB │ gzip:   164.15 kB
+dist/assets/index-DvpjpNet.js                               1,410.11 kB │ gzip:   445.50 kB
+dist/assets/ChemicalEditor-Wc5aZ7bt.js                     23,533.02 kB │ gzip: 6,945.67 kB
+
+(!) Some chunks are larger than 1800 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.91s

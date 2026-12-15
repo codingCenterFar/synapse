@@ -1,0 +1,494 @@
+{
+  "registerMs": 25.400000002235174,
+  "results": [
+    {
+      "name": "阿司匹林",
+      "generated": true,
+      "atoms": 21,
+      "bonds": 21,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 708.4,
+      "positions": [
+        [
+          "C",
+          -4.61,
+          -0.628,
+          1.263
+        ],
+        [
+          "C",
+          -3.296,
+          -0.166,
+          1.891
+        ],
+        [
+          "O",
+          -3.128,
+          -0.274,
+          3.09
+        ],
+        [
+          "O",
+          -2.328,
+          0.358,
+          1.105
+        ],
+        [
+          "C",
+          -1.227,
+          0.724,
+          1.764
+        ],
+        [
+          "C",
+          -1.064,
+          0.588,
+          3.14
+        ],
+        [
+          "C",
+          0.117,
+          0.963,
+          3.79
+        ],
+        [
+          "C",
+          1.171,
+          1.488,
+          3.048
+        ],
+        [
+          "C",
+          1.025,
+          1.624,
+          1.661
+        ],
+        [
+          "C",
+          -0.165,
+          1.242,
+          1.032
+        ],
+        [
+          "C",
+          -0.271,
+          1.42,
+          -0.426
+        ],
+        [
+          "O",
+          -1.295,
+          1.095,
+          -0.989
+        ],
+        [
+          "O",
+          0.774,
+          1.945,
+          -1.128
+        ],
+        [
+          "H",
+          -5.429,
+          -0.301,
+          1.863
+        ],
+        [
+          "H",
+          -4.619,
+          -1.694,
+          1.193
+        ],
+        [
+          "H",
+          -4.697,
+          -0.208,
+          0.284
+        ],
+        [
+          "H",
+          -1.744,
+          0.227,
+          3.718
+        ],
+        [
+          "H",
+          0.181,
+          0.856,
+          4.732
+        ],
+        [
+          "H",
+          1.983,
+          1.751,
+          3.479
+        ],
+        [
+          "H",
+          1.757,
+          1.984,
+          1.173
+        ],
+        [
+          "H",
+          0.577,
+          2.008,
+          -2.065
+        ]
+      ],
+      "links": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          4,
+          5,
+          2
+        ],
+        [
+          5,
+          6,
+          1
+        ],
+        [
+          6,
+          7,
+          2
+        ],
+        [
+          7,
+          8,
+          1
+        ],
+        [
+          8,
+          9,
+          2
+        ],
+        [
+          4,
+          9,
+          1
+        ],
+        [
+          9,
+          10,
+          1
+        ],
+        [
+          10,
+          11,
+          2
+        ],
+        [
+          10,
+          12,
+          1
+        ],
+        [
+          0,
+          13,
+          1
+        ],
+        [
+          0,
+          14,
+          1
+        ],
+        [
+          0,
+          15,
+          1
+        ],
+        [
+          5,
+          16,
+          1
+        ],
+        [
+          6,
+          17,
+          1
+        ],
+        [
+          7,
+          18,
+          1
+        ],
+        [
+          8,
+          19,
+          1
+        ],
+        [
+          12,
+          20,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "苯",
+      "generated": true,
+      "atoms": 12,
+      "bonds": 12,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 4.2
+    },
+    {
+      "name": "对乙酰氨基酚",
+      "generated": true,
+      "atoms": 20,
+      "bonds": 20,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 442.3
+    },
+    {
+      "name": "布洛芬",
+      "generated": true,
+      "atoms": 33,
+      "bonds": 33,
+      "is3D": true,
+      "unknownAtoms": [
+        8
+      ],
+      "unknownBonds": [],
+      "sameId": false,
+      "preserveSource": true,
+      "ms": 814.1
+    },
+    {
+      "name": "水杨酸",
+      "generated": true,
+      "atoms": 16,
+      "bonds": 16,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 221.6
+    },
+    {
+      "name": "乙酸酐",
+      "generated": true,
+      "atoms": 13,
+      "bonds": 12,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 65.9
+    },
+    {
+      "name": "苯酚",
+      "generated": true,
+      "atoms": 13,
+      "bonds": 13,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 2.6
+    },
+    {
+      "name": "二氧化碳",
+      "generated": true,
+      "atoms": 3,
+      "bonds": 2,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 2.2
+    },
+    {
+      "name": "乙酸",
+      "generated": true,
+      "atoms": 8,
+      "bonds": 7,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 2.1
+    },
+    {
+      "name": "环己烷",
+      "generated": true,
+      "atoms": 18,
+      "bonds": 18,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 3.5
+    },
+    {
+      "name": "苯甲酸",
+      "generated": true,
+      "atoms": 15,
+      "bonds": 15,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 215.5
+    },
+    {
+      "name": "环己醇",
+      "generated": true,
+      "atoms": 19,
+      "bonds": 19,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 4
+    },
+    {
+      "name": "环己烯",
+      "generated": true,
+      "atoms": 16,
+      "bonds": 16,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 3.1
+    },
+    {
+      "name": "对氨基苯酚",
+      "generated": true,
+      "atoms": 15,
+      "bonds": 15,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 3.6
+    },
+    {
+      "name": "对硝基苯酚",
+      "generated": true,
+      "atoms": 15,
+      "bonds": 15,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 359.8
+    },
+    {
+      "name": "1-(4-异丁基苯基)乙醇",
+      "generated": true,
+      "atoms": 31,
+      "bonds": 31,
+      "is3D": true,
+      "unknownAtoms": [
+        1
+      ],
+      "unknownBonds": [],
+      "sameId": false,
+      "preserveSource": true,
+      "ms": 548.5
+    },
+    {
+      "name": "一氧化碳",
+      "generated": true,
+      "atoms": 2,
+      "bonds": 1,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 1.7
+    },
+    {
+      "name": "对异丁基苯乙酮",
+      "generated": true,
+      "atoms": 29,
+      "bonds": 29,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 552.1
+    },
+    {
+      "name": "异丁基苯",
+      "generated": true,
+      "atoms": 24,
+      "bonds": 24,
+      "is3D": true,
+      "unknownAtoms": [],
+      "unknownBonds": [],
+      "sameId": true,
+      "preserveSource": true,
+      "ms": 326.8
+    }
+  ],
+  "totalWorkerMs": 4368,
+  "browser": "158.0.8127.108",
+  "nTargets": 4,
+  "nRoutes": 12,
+  "uniqueInputs": 19,
+  "resourcesBytes": 1351963,
+  "errors": [],
+  "blocked": [],
+  "webgl": {
+    "webgl": true,
+    "init": true,
+    "loaded": "Dynamic mol molecule",
+    "atoms": 21,
+    "bonds": 21,
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 880,
+      "height": 520
+    },
+    "changedAfterDrag": true
+  }
+}

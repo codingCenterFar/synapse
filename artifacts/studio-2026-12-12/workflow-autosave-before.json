@@ -1,0 +1,140 @@
+{
+  "node": "v24.4.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "storage": "Synchronous in-memory Storage. The flat-copy scenario also flattens and copies the saved string at the storage boundary. No browser disk latency.",
+  "results": [
+    {
+      "draftCount": 1,
+      "operationCount": 12,
+      "edit": "metadata",
+      "flatCopy": false,
+      "storedBytes": 47867,
+      "activeDraftBytes": 47783,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 0.355,
+        "p95": 0.429
+      },
+      "stringifyMs": {
+        "median": 0.239,
+        "p95": 0.282
+      },
+      "encodeMs": {
+        "median": 0.103,
+        "p95": 0.112
+      }
+    },
+    {
+      "draftCount": 8,
+      "operationCount": 75,
+      "edit": "metadata",
+      "flatCopy": false,
+      "storedBytes": 2359416,
+      "activeDraftBytes": 294948,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 7.697,
+        "p95": 8.655
+      },
+      "stringifyMs": {
+        "median": 7.006,
+        "p95": 7.975
+      },
+      "encodeMs": {
+        "median": 0.637,
+        "p95": 0.672
+      }
+    },
+    {
+      "draftCount": 8,
+      "operationCount": 75,
+      "edit": "parameter",
+      "flatCopy": false,
+      "storedBytes": 2359381,
+      "activeDraftBytes": 294913,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 7.687,
+        "p95": 8.933
+      },
+      "stringifyMs": {
+        "median": 6.98,
+        "p95": 8.235
+      },
+      "encodeMs": {
+        "median": 0.637,
+        "p95": 0.686
+      }
+    },
+    {
+      "draftCount": 1,
+      "operationCount": 225,
+      "edit": "metadata",
+      "flatCopy": false,
+      "storedBytes": 883632,
+      "activeDraftBytes": 883548,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 6.295,
+        "p95": 6.604
+      },
+      "stringifyMs": {
+        "median": 4.336,
+        "p95": 4.63
+      },
+      "encodeMs": {
+        "median": 1.91,
+        "p95": 2.001
+      }
+    },
+    {
+      "draftCount": 1,
+      "operationCount": 225,
+      "edit": "parameter",
+      "flatCopy": false,
+      "storedBytes": 883597,
+      "activeDraftBytes": 883513,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 6.242,
+        "p95": 6.543
+      },
+      "stringifyMs": {
+        "median": 4.286,
+        "p95": 4.522
+      },
+      "encodeMs": {
+        "median": 1.904,
+        "p95": 1.988
+      }
+    },
+    {
+      "draftCount": 8,
+      "operationCount": 75,
+      "edit": "parameter",
+      "flatCopy": true,
+      "storedBytes": 2359381,
+      "activeDraftBytes": 294913,
+      "samples": 100,
+      "writesPerEdit": 1,
+      "latencyMs": {
+        "median": 16.787,
+        "p95": 19.431
+      },
+      "stringifyMs": {
+        "median": 7.175,
+        "p95": 8.668
+      },
+      "encodeMs": {
+        "median": 0.64,
+        "p95": 0.722
+      }
+    }
+  ]
+}

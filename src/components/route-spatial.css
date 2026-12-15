@@ -1,0 +1,442 @@
+.route-spatial-bar,
+.route-step-tools,
+.route-structure-tools,
+.route-spatial-bar button,
+.inspect-molecule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.route-spatial-bar {
+  padding: 5px 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+}
+.route-step-tools {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.route-step-tools span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+  color: var(--ink);
+}
+.route-step-tools button {
+  flex-shrink: 0;
+}
+.route-spatial-bar button,
+.inspect-molecule {
+  min-height: 32px;
+  justify-content: center;
+  padding: 5px 9px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.route-spatial-bar button[aria-pressed='true'],
+.route-spatial-bar button:hover:enabled,
+.inspect-molecule:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.route-spatial-bar .inspect-molecule {
+  color: var(--accent-text);
+}
+.route-3d-thumbnail {
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+  pointer-events: none;
+}
+html[data-theme='dark'] .route-molecule:has(.route-3d-thumbnail) {
+  background: radial-gradient(ellipse at 50% 45%, #293c5c, #14203a 85%);
+  border-color: #415476;
+}
+html[data-theme='dark'] .route-molecule:has(.route-3d-thumbnail) .route-molecule__name {
+  color: #eef4ff;
+}
+html[data-theme='dark'] .route-molecule--intermediate:has(.route-3d-thumbnail) .route-molecule__topline {
+  color: #dbd2fe;
+  background: #383363;
+}
+html[data-theme='dark'] .route-molecule--starting:has(.route-3d-thumbnail) .route-molecule__topline {
+  color: #96f0dd;
+  background: #153b43;
+}
+html[data-theme='dark'] .route-molecule--target:has(.route-3d-thumbnail) {
+  border-color: #9786fe;
+  box-shadow: 0 4px 26px #7755ee29;
+}
+html[data-theme] .route-graph-canvas {
+  background: radial-gradient(ellipse at 55% 42%, #7c73ed12, transparent 68%), var(--canvas);
+}
+.route-graph-canvas .react-flow__node,
+.route-graph-canvas .react-flow__edge {
+  transition: opacity 0.21s;
+}
+.route-graph-canvas .step-muted {
+  opacity: 0.38;
+}
+.route-graph-canvas .step-muted:hover,
+.route-graph-canvas .step-muted:focus-visible {
+  opacity: 1;
+}
+html[data-theme] .route-graph-canvas .step-participant .route-molecule {
+  border-color: var(--online);
+  box-shadow:
+    0 0 0 2px var(--online),
+    0 0 22px #4fdcc028;
+}
+html[data-theme] .route-graph-canvas .step-edge .react-flow__edge-path {
+  stroke: var(--online);
+  stroke-width: 2.8;
+}
+html[data-theme] .route-graph-canvas .route-molecule.is-selected {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 22px #9274ff38;
+}
+.route-preview-workspace .route-selection-footer {
+  min-height: 54px;
+}
+.route-selection-footer > .route-handoff {
+  max-width: 100%;
+}
+.structure-delta {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 6px 12px;
+}
+.structure-delta h3,
+.structure-delta p {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 14px;
+}
+.structure-delta p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.role-change {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 5px;
+}
+.role-change .molecule-view {
+  border-radius: 6px;
+  background: #f8fbff;
+  flex-shrink: 0;
+}
+.role-change strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.role-change span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.role-change b {
+  color: var(--online);
+  font-weight: 550;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-3d-thumbnail,
+  .role-change {
+    animation: stage-arrive 0.26s ease-out;
+  }
+  .route-graph-panel[data-small='true'] .route-molecule {
+    animation: branch-in 0.24s ease-out both;
+  }
+  .route-graph-panel .react-flow__node .route-molecule--starting {
+    animation-delay: 0.1s;
+  }
+  .step-edge .react-flow__edge-path {
+    animation: link-reveal 0.52s ease-out;
+  }
+  @keyframes link-reveal {
+    0% {
+      stroke-dasharray: 0 1600;
+    }
+    100% {
+      stroke-dasharray: 1600 0;
+    }
+  }
+  @keyframes branch-in {
+    from {
+      opacity: 0;
+      transform: translateX(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+}
+@media (max-width: 740px), (pointer: coarse) {
+  .route-spatial-bar button,
+  .inspect-molecule {
+    min-height: 44px;
+  }
+  .route-structure-tools {
+    flex-wrap: wrap;
+  }
+  .route-spatial-bar {
+    padding: 4px 6px;
+  }
+  .route-step-tools span {
+    max-width: 118px;
+  }
+  .route-step-tools {
+    gap: 4px;
+  }
+  .route-spatial-bar button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 480px) {
+  .route-spatial-bar .inspect-molecule svg {
+    display: none;
+  }
+  .route-structure-tools {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .route-spatial-bar button {
+    font-size: 11px;
+  }
+  .route-spatial-bar .route-structure-tools {
+    flex: 0 1 auto;
+  }
+}
+html[data-theme='dark'] .route-molecule:has(.route-3d-thumbnail) .route-molecule__topline > span {
+  color: inherit;
+}
+html[data-theme='dark'] .route-molecule--target:has(.route-3d-thumbnail) .route-molecule__topline > span {
+  color: #fff;
+}
+html[data-theme] .route-preview-workspace > .route-selection-footer {
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  min-height: 54px;
+}
+html[data-theme] .route-preview-workspace > .route-selection-footer .route-handoff-actions {
+  max-width: 100%;
+}
+.route-candidates .route-candidate-items {
+  scroll-padding-inline: 4px;
+}
+@media (max-width: 740px) {
+  html[data-theme] .route-preview-workspace > .route-selection-footer {
+    min-height: 58px;
+  }
+}
+.route-spatial-bar .alignment-status {
+  font-size: 12px;
+  color: var(--online);
+}
+@media (max-width: 740px) {
+  .route-spatial-bar .alignment-status {
+    order: 3;
+    width: 100%;
+  }
+}
+.step-explainer {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: linear-gradient(105deg, #30d7d318, #7065ff18);
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  max-height: 100px;
+  overflow: auto;
+}
+.step-explainer > strong {
+  color: var(--online);
+}
+.step-explainer i {
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  left: 0;
+  right: 0;
+  transform-origin: left;
+}
+.route-tracer {
+  color: var(--online);
+  filter: drop-shadow(0 0 4px #3ee8db);
+  pointer-events: none;
+}
+.route-tracer circle {
+  opacity: 0;
+}
+.route-step-tools {
+  flex-wrap: wrap;
+}
+.route-spatial-bar .route-step-tools .tour-toggle {
+  color: var(--online);
+  border-color: #3ccabc57;
+  background: #29b69e0a;
+}
+.route-spatial-bar .route-step-tools .tour-toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+html[data-theme='dark'] .route-graph-canvas {
+  background:
+    radial-gradient(ellipse at 77% 45%, #583d9c36, transparent 54%),
+    radial-gradient(ellipse at 18% 65%, #1e5d7044, transparent 52%), #081324;
+}
+html[data-theme='dark'] .route-molecule:has(.route-3d-thumbnail) {
+  box-shadow:
+    0 12px 28px #030b2070,
+    inset 0 1px 1px #c0cfff15;
+}
+html[data-theme] .route-graph-canvas .route-molecule:hover {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 4px 26px #7755ee36;
+}
+html[data-theme] .route-graph-canvas .route-molecule__name {
+  font-size: 15px;
+}
+html[data-theme] .route-molecule__topline > span {
+  font-size: 13px;
+}
+html[data-theme] .route-preview-workspace .route-selection-footer {
+  background: linear-gradient(105deg, #8a8bff12, transparent), var(--field);
+}
+html[data-theme] .route-preview-workspace .route-selection-footer:has(.is-adopted) {
+  border-color: #3dc6b258;
+  background: linear-gradient(105deg, #3cdcc018, transparent), var(--field);
+}
+html[data-theme] .route-explorer .route-candidate-card.is-previewed {
+  border-color: var(--accent);
+  background: linear-gradient(130deg, #9988ff2b, #5349e818);
+}
+.route-candidate-card.is-previewed .route-preview-label {
+  color: var(--accent-text);
+}
+html[data-theme] .route-explorer .route-preview-metrics {
+  background: var(--field);
+}
+html[data-theme] .route-preview-metrics > div > strong {
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] .route-candidate-card {
+  transition:
+    transform 0.16s,
+    background 0.2s,
+    border-color 0.2s;
+}
+html[data-theme] .route-candidate-card:hover:not(.is-previewed) {
+  transform: translateX(2px);
+}
+@media (min-width: 1080px) {
+  .route-preview-workspace .route-preview-summary__name > h3 {
+    font-size: 19px;
+  }
+  .route-preview-workspace .route-preview-summary__name > p {
+    line-height: 1.55;
+  }
+  .route-graph-panel:not(.route-graph-panel--expanded) .route-graph-canvas {
+    height: clamp(385px, calc(100dvh - 469px), 690px);
+  }
+  .route-graph-panel:not(.route-graph-panel--expanded) .route-graph-toolbar {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-tracer circle {
+    animation: trace-reaction 1.15s linear 2;
+  }
+  @keyframes trace-reaction {
+    0% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  .step-explainer {
+    animation: panel-in 0.24s var(--ease);
+  }
+  .step-explainer i.is-playing {
+    background: linear-gradient(90deg, #796cf6, #54e7d4);
+    animation: trace-progress 2.9s linear;
+  }
+  @keyframes trace-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .route-preview-metrics > div {
+    animation: stage-arrive 0.26s ease-out both;
+  }
+  .route-preview-metrics > div:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .route-preview-metrics > div:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .route-preview-metrics > div:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .route-graph-canvas .step-participant .route-3d-thumbnail {
+    animation: participant 0.46s ease-out;
+  }
+  @keyframes participant {
+    from {
+      transform: scale(0.93);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+  }
+}
+.route-explorer .route-preview-summary__actions .graph-jump {
+  display: none;
+}
+@media (max-width: 740px) {
+  .route-explorer .route-preview-summary__actions .graph-jump {
+    display: inline-flex;
+    margin-right: auto;
+    min-height: 44px;
+  }
+  .route-explorer .route-graph-panel {
+    scroll-margin-top: 8px;
+  }
+  .route-explorer .route-preview-summary__actions {
+    flex-wrap: wrap;
+  }
+}

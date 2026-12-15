@@ -1,0 +1,603 @@
+{
+  "browser": "158.0.8127.108",
+  "address": "http://127.0.0.1:5173",
+  "errors": [],
+  "measurements": [
+    {
+      "width": 1440,
+      "height": 900,
+      "command": "没有匹配的工作区",
+      "direct": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "直接乙酰化路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "100%",
+        "target": [
+          915,
+          449,
+          196,
+          174
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 3,
+        "svgInNodes": 3
+      },
+      "convergent": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "68%",
+        "target": [
+          1003,
+          476,
+          134,
+          119
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 6
+      },
+      "focus": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "68%",
+        "target": [
+          1003,
+          476,
+          134,
+          119
+        ],
+        "selected": "水杨酸\n中间体",
+        "inspector": [
+          299,
+          765,
+          1121,
+          64
+        ],
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 6
+      },
+      "collapsed": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          346,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "100%",
+        "target": [
+          1069,
+          489,
+          196,
+          174
+        ],
+        "selected": "水杨酸\n中间体",
+        "inspector": [
+          299,
+          805,
+          1121,
+          64
+        ],
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 4,
+        "svgInNodes": 4
+      },
+      "custom": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "概览",
+        "orientation": "纵向",
+        "zoom": "100%",
+        "target": [
+          772,
+          645,
+          174,
+          62
+        ],
+        "selected": "水杨酸\n中间体",
+        "inspector": [
+          299,
+          765,
+          1121,
+          64
+        ],
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 0
+      },
+      "switched": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "芳环羧化路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "83%",
+        "target": [
+          1033,
+          507,
+          163,
+          144
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 5,
+        "svgInNodes": 5
+      },
+      "backToBranch": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "68%",
+        "target": [
+          1003,
+          476,
+          134,
+          119
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          326,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 6
+      },
+      "beforeAdopt": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（2/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "68%",
+        "target": [
+          1003,
+          476,
+          134,
+          119
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          401,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 6
+      },
+      "afterAdopt": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          369,
+          1121,
+          459
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "已采用：双分支汇聚路线",
+        "handoff": [
+          1134,
+          223,
+          276,
+          36
+        ],
+        "compare": "比较路线（2/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "68%",
+        "target": [
+          1003,
+          539,
+          134,
+          119
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          401,
+          264,
+          188
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 6
+      },
+      "handoff": "流程还没有节点\n\n从平台与操作列表添加节点，或应用模板。\n\n应用用户示例\n浏览模板",
+      "shortage": "按手动录入量，建议补齐 6 g。仅为差额提示，未创建采购或设备任务。",
+      "refFocused": true,
+      "afterReturn": {
+        "filter": "3全部物料",
+        "shortage": "按手动录入量，建议补齐 8 g。仅为差额提示，未创建采购或设备任务。",
+        "sourceExpanded": false
+      },
+      "fromWorkflow": {
+        "scrollY": 0,
+        "graph": [
+          299,
+          306,
+          1121,
+          459
+        ],
+        "preview": "直接乙酰化路线",
+        "adopted": "已采用：双分支汇聚路线",
+        "handoff": [
+          1134,
+          861,
+          276,
+          36
+        ],
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "100%",
+        "target": [
+          915,
+          449,
+          196,
+          174
+        ],
+        "inspector": null,
+        "candidates": [
+          20,
+          326,
+          264,
+          190
+        ],
+        "reactFlowNodes": 3,
+        "svgInNodes": 3
+      },
+      "cssAnimationStarts": [
+        [
+          "spin",
+          "svg"
+        ],
+        [
+          "progress",
+          "SPAN"
+        ],
+        [
+          "spin",
+          "svg"
+        ],
+        [
+          "fade-in",
+          "DIV"
+        ],
+        [
+          "fade-in",
+          "DIV"
+        ],
+        [
+          "spin",
+          "svg"
+        ]
+      ],
+      "reducedZoom": {
+        "reduce": true,
+        "uniqueTransforms": 11,
+        "start": "translate(278.5px, 8.5px) scale(1)",
+        "end": "translate(222.108px, -35.7px) scale(1.2)"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "direct": {
+        "scrollY": 0,
+        "graph": [
+          11,
+          671,
+          368,
+          405
+        ],
+        "preview": "直接乙酰化路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "64%",
+        "target": [
+          232,
+          818,
+          126,
+          112
+        ],
+        "inspector": null,
+        "candidates": [
+          11,
+          299,
+          368,
+          87
+        ],
+        "reactFlowNodes": 3,
+        "svgInNodes": 3
+      },
+      "convergent": {
+        "scrollY": 0,
+        "graph": [
+          11,
+          691,
+          368,
+          405
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "40%",
+        "target": [
+          280,
+          858,
+          78,
+          69
+        ],
+        "inspector": null,
+        "candidates": [
+          11,
+          299,
+          368,
+          87
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 0
+      },
+      "beforeAdopt": {
+        "scrollY": 0,
+        "graph": [
+          11,
+          766,
+          368,
+          405
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "预览路线后，点击「采用此路线」",
+        "handoff": null,
+        "compare": "比较路线（2/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "40%",
+        "target": [
+          280,
+          933,
+          78,
+          69
+        ],
+        "inspector": null,
+        "candidates": [
+          11,
+          374,
+          368,
+          87
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 0
+      },
+      "afterAdopt": {
+        "scrollY": 0,
+        "graph": [
+          11,
+          871,
+          368,
+          405
+        ],
+        "preview": "双分支汇聚路线",
+        "adopted": "已采用：双分支汇聚路线",
+        "handoff": [
+          21,
+          640,
+          348,
+          44
+        ],
+        "compare": "比较路线（2/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "40%",
+        "target": [
+          280,
+          1038,
+          78,
+          69
+        ],
+        "inspector": null,
+        "candidates": [
+          11,
+          374,
+          368,
+          87
+        ],
+        "reactFlowNodes": 6,
+        "svgInNodes": 0
+      },
+      "handoff": "流程还没有节点\n\n从平台与操作列表添加节点，或应用模板。\n\n应用用户示例\n浏览模板",
+      "shortage": "按手动录入量，建议补齐 6 g。仅为差额提示，未创建采购或设备任务。",
+      "refFocused": true,
+      "afterReturn": {
+        "filter": "3全部物料",
+        "shortage": "按手动录入量，建议补齐 8 g。仅为差额提示，未创建采购或设备任务。",
+        "sourceExpanded": false
+      },
+      "fromWorkflow": {
+        "scrollY": 0,
+        "graph": [
+          11,
+          671,
+          368,
+          405
+        ],
+        "preview": "直接乙酰化路线",
+        "adopted": "已采用：双分支汇聚路线",
+        "handoff": [
+          93,
+          1214,
+          276,
+          44
+        ],
+        "compare": "比较路线（0/2）",
+        "mode": "结构",
+        "orientation": "横向",
+        "zoom": "64%",
+        "target": [
+          232,
+          818,
+          126,
+          112
+        ],
+        "inspector": null,
+        "candidates": [
+          11,
+          299,
+          368,
+          87
+        ],
+        "reactFlowNodes": 3,
+        "svgInNodes": 3
+      },
+      "cssAnimationStarts": [
+        [
+          "spin",
+          "svg"
+        ],
+        [
+          "progress",
+          "SPAN"
+        ],
+        [
+          "spin",
+          "svg"
+        ],
+        [
+          "route-spin",
+          "svg"
+        ],
+        [
+          "fade-in",
+          "DIV"
+        ],
+        [
+          "fade-in",
+          "DIV"
+        ],
+        [
+          "spin",
+          "svg"
+        ]
+      ],
+      "reducedZoom": {
+        "reduce": true,
+        "uniqueTransforms": 11,
+        "start": "translate(3.71429px, 60.4286px) scale(0.642857)",
+        "end": "translate(-32.3429px, 32.0033px) scale(0.771429)"
+      }
+    }
+  ]
+}

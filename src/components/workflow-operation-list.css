@@ -1,0 +1,32 @@
+.wf-operation-list { display: none; }
+
+@container workflow (max-width: 535px) {
+  .wf-operation-list {
+    display: grid;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+  }
+  .wf-operation-list[data-empty="true"] { display: none; }
+
+  .wf-operation-list h2 { margin: 0; color: var(--ink); font-size: var(--studio-text, 13px); }
+  .wf-operation-list ul { display: grid; gap: 6px; margin: 0; padding: 2px; list-style: none; max-height: 190px; overflow: auto; }
+  .wf-operation-list button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--studio-touch-target, 44px);
+    padding: 8px 12px;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .wf-operation-list button[aria-pressed="true"] { border-color: var(--accent-text); background: var(--accent-soft); }
+  .wf-operation-list button svg { flex-shrink: 0; }
+}

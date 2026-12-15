@@ -1,0 +1,36 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+ ✓ src/routes/stress.test.ts (7 tests) 60ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":6.24,"totalMs":6.24,"width":1998,"height":700.5}
+
+ ✓ src/workflow/materials.test.ts (9 tests) 20ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":111.47,"totalMs":111.47,"width":3510,"height":1826}
+
+ ✓ src/workflow/workflow.test.ts (27 tests) 51ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 68ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 7ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 12ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 521ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  340ms
+ ✓ src/services/inference.test.ts (13 tests) 616ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  393ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 5ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 2ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":976.88,"totalMs":976.88,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1168ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  984ms
+
+ Test Files  11 passed (11)
+      Tests  94 passed (94)
+   Start at  23:46:44
+   Duration  1.52s (transform 583ms, setup 0ms, collect 2.06s, tests 2.53s, environment 1ms, prepare 790ms)
+

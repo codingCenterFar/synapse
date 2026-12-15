@@ -1,0 +1,330 @@
+{
+  "browser": "158.0.8127.108",
+  "errors": [],
+  "sizes": [
+    {
+      "screen": "editor",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollY": 0,
+      "stage": [
+        19,
+        325,
+        282,
+        214
+      ],
+      "go": [
+        183,
+        128,
+        118,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 360,
+      "scrollWidth": 360,
+      "scrollY": 0,
+      "stage": [
+        19,
+        304,
+        322,
+        214
+      ],
+      "go": [
+        223,
+        128,
+        118,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollY": 0,
+      "stage": [
+        19,
+        308,
+        352,
+        214
+      ],
+      "go": [
+        243,
+        132,
+        128,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 430,
+      "scrollWidth": 430,
+      "scrollY": 0,
+      "stage": [
+        19,
+        308,
+        392,
+        226
+      ],
+      "go": [
+        283,
+        132,
+        128,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollY": 0,
+      "stage": [
+        24,
+        337,
+        478,
+        214
+      ],
+      "go": [
+        377,
+        146,
+        126,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 820,
+      "scrollWidth": 820,
+      "scrollY": 0,
+      "stage": [
+        24,
+        337,
+        530,
+        214
+      ],
+      "go": [
+        429,
+        146,
+        126,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "scrollY": 0,
+      "stage": [
+        26,
+        293,
+        730,
+        214
+      ],
+      "go": [
+        609,
+        94,
+        143,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 1200,
+      "scrollWidth": 1200,
+      "scrollY": 0,
+      "stage": [
+        30,
+        295,
+        518,
+        398
+      ],
+      "go": [
+        746,
+        94,
+        143,
+        44
+      ]
+    },
+    {
+      "screen": "editor",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollY": 0,
+      "stage": [
+        33,
+        295,
+        649,
+        385
+      ],
+      "go": [
+        931,
+        94,
+        143,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollY": 0,
+      "stage": [
+        11,
+        487,
+        298,
+        198
+      ],
+      "go": [
+        47,
+        744,
+        80,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 360,
+      "scrollWidth": 360,
+      "scrollY": 0,
+      "stage": [
+        11,
+        489,
+        338,
+        198
+      ],
+      "go": [
+        52,
+        745,
+        105,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollY": 0,
+      "stage": [
+        11,
+        489,
+        368,
+        198
+      ],
+      "go": [
+        67,
+        745,
+        105,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 430,
+      "scrollWidth": 430,
+      "scrollY": 0,
+      "stage": [
+        11,
+        489,
+        408,
+        198
+      ],
+      "go": [
+        87,
+        745,
+        105,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollY": 0,
+      "stage": [
+        13,
+        458,
+        423,
+        259
+      ],
+      "go": [
+        96,
+        775,
+        105,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 820,
+      "scrollWidth": 820,
+      "scrollY": 0,
+      "stage": [
+        13,
+        458,
+        453,
+        259
+      ],
+      "go": [
+        111,
+        775,
+        105,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "scrollY": 0,
+      "stage": [
+        189,
+        420,
+        532,
+        223
+      ],
+      "go": [
+        299,
+        709,
+        123,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 1200,
+      "scrollWidth": 1200,
+      "scrollY": 0,
+      "stage": [
+        217,
+        319,
+        686,
+        297
+      ],
+      "go": [
+        405,
+        682,
+        123,
+        44
+      ]
+    },
+    {
+      "screen": "workflow",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollY": 0,
+      "stage": [
+        258,
+        319,
+        826,
+        297
+      ],
+      "go": [
+        516,
+        682,
+        123,
+        44
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test';
+test('glass visual preview at desktop',async ({ page }, testInfo) =>{
+ await page.goto('/#editor');await expect(page.getByText('编辑器就绪',{exact:true})).toBeVisible({timeout:60000});
+ await page.screenshot({path: testInfo.outputPath('glass-editor-dark.png'),fullPage:true});
+ await page.getByRole('button',{name:'切换为浅色玻璃态'}).click();
+ await page.screenshot({path: testInfo.outputPath('glass-editor-light.png'),fullPage:true});
+ await page.getByRole('button',{name:'切换为深色玻璃态'}).click();
+ await page.setViewportSize({width:768,height:1024});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path: testInfo.outputPath('glass-tablet.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path: testInfo.outputPath('glass-mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:1100});
+ await page.getByRole('navigation',{name:'主导航'}).getByRole('button',{name:'实验编排'}).click();
+ await expect(page.locator('.wf-designer')).toBeVisible();
+ await page.getByRole('button',{name:'浏览模板',exact:true}).click();
+ await page.locator('.wf-template-card').filter({hasText:'参考图 · 纯化流程'}).click();
+ await page.getByRole('button',{name:'应用模板',exact:true}).click();
+ await expect(page.locator('.wf-canvas .react-flow__node')).toHaveCount(7);
+ await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(4);
+ await page.locator('.wf-canvas .react-flow__controls-fitview').click();
+ await page.waitForTimeout(400);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.screenshot({path: testInfo.outputPath('glass-workflow-hierarchy.png'),fullPage:true});
+});
