@@ -23,6 +23,7 @@ test('separate route experiments, cancelled and confirmed relink, and batch iden
   await page.getByRole('textbox', { name: '流程名称', exact: true }).fill('阿司匹林实验 A');
   await expect(page.locator('.wf-route-context')).toContainText('阿司匹林');
   await page.getByRole('button', { name: '应用用户示例' }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   const drying = page.locator('.wf-canvas .wf-node').filter({ hasText: '干燥实验' });
   await drying.click();
   await page.getByRole('combobox', { name: '关联反应', exact: true }).click();
@@ -52,6 +53,7 @@ test('separate route experiments, cancelled and confirmed relink, and batch iden
   await expect(page.locator('.wf-route-context')).toContainText('阿司匹林');
   await page.reload();
   await expect(page.locator('.wf-route-context')).toContainText('阿司匹林');
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await drying.click();
   await expect(page.getByRole('combobox', { name: '关联反应', exact: true })).toContainText(/^1\./);
 

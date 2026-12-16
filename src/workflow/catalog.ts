@@ -1,18 +1,24 @@
 import userWorkflow from '../data/user-workflow.json';
-import { emptyWorkflow, importWorkflow, operationFromRaw } from './adapter';
+import { emptyWorkflow, importWorkflow, REVIEW_PLATFORM_CODE, REVIEW_PLATFORM_ID } from './adapter';
+import { manualOperations } from './operation-definitions';
 import type { WorkflowDocument, WorkflowNode, WorkflowOperation, WorkflowPlatform } from './types';
 
 export const PLATFORMS: WorkflowPlatform[] = [
   { id: 2, code: 'NOD-CPP', name: '过柱纯化平台', shortName: '过柱纯化', group: '分离与纯化', description: '已接入过柱操作定义' },
-  { id: 3, code: 'NOD-SLP', name: '固液提纯平台', shortName: '固液提纯', group: '分离与纯化', description: '已接入过滤、干燥操作定义' },
-  { id: 4, code: 'NOD-REP', name: '旋蒸预留平台', shortName: '旋蒸', group: '分离与纯化', description: '预留平台，暂无操作定义', reserved: true },
-  { id: 5, code: 'NOD-FRP', name: '四釜反应平台', shortName: '四釜反应', group: '反应与配液', description: '平台占位，等待操作定义' },
+  { id: 3, code: 'NOD-SLP', name: '固液提纯平台', shortName: '固液提纯', group: '分离与纯化', description: '支持过滤、干燥、淬灭与萃取' },
+  { id: 4, code: 'NOD-REP', name: '旋蒸平台', shortName: '旋蒸', group: '分离与纯化', description: '支持旋蒸任务' },
+  { id: 5, code: 'NOD-FRP', name: '四釜反应平台', shortName: '四釜反应', group: '反应与配液', description: '支持液体加料、固体加料与反应' },
   { id: 6, code: 'NOD-HTRP', name: '高通量反应平台', shortName: '高通量反应', group: '反应与配液', description: '平台占位，等待操作定义' },
   { id: 7, code: 'NOD-DP', name: '精馏平台', shortName: '精馏', group: '分离与纯化', description: '平台占位，等待操作定义' },
   { id: 8, code: 'NOD-VSP', name: '西林瓶配液平台', shortName: '西林瓶配液', group: '反应与配液', description: '平台占位，等待操作定义' },
 ];
-export const OPERATIONS: WorkflowOperation[] = userWorkflow.data.map(operationFromRaw);
-export const platformById = (id: number) => PLATFORMS.find((item) => item.id === id)!;
+export const OPERATIONS: WorkflowOperation[] = manualOperations;
+// A route review can be opened by id but is not equipment in the library.
+const review: WorkflowPlatform = {
+  id: REVIEW_PLATFORM_ID, code: REVIEW_PLATFORM_CODE, name: '路线评审', shortName: '路线评审',
+  group: '研究记录', description: '用于核对模型预测的结构与反应关系，不连接设备。',
+};
+export const platformById = (id: number) => id === REVIEW_PLATFORM_ID ? review : PLATFORMS.find((item) => item.id === id)!;
 
 export function createOperationNode(code: string, position: { x: number; y: number }): WorkflowNode {
   const operation = OPERATIONS.find((item) => item.code === code);

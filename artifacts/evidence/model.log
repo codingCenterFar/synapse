@@ -1,0 +1,6 @@
+
+> synapse-retrosynthesis@0.1.0 evidence:verify
+> node server/setup-evidence.mjs --verify
+
+DOI records: 193
+USPTO_Condition · RxnKNN 1.0 537714 rows, SHA-256 OK

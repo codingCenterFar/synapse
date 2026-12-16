@@ -1,0 +1,26 @@
+{
+  "rows": 512,
+  "seed": 1642,
+  "excluding": [
+    "same patent",
+    "identical participant sets"
+  ],
+  "scope": "diagnostic sample of indexed data, not independent experimental validation",
+  "roles": {
+    "solvent": {
+      "labeled": 510,
+      "emitted": 363,
+      "matched": 158
+    },
+    "reagent": {
+      "labeled": 375,
+      "emitted": 201,
+      "matched": 98
+    },
+    "catalyst": {
+      "labeled": 70,
+      "emitted": 50,
+      "matched": 39
+    }
+  }
+}

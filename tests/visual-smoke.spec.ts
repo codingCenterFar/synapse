@@ -17,6 +17,7 @@ test('glass visual preview at desktop',async ({ page }, testInfo) =>{
  await page.getByRole('button',{name:'浏览模板',exact:true}).click();
  await page.locator('.wf-template-card').filter({hasText:'参考图 · 纯化流程'}).click();
  await page.getByRole('button',{name:'应用模板',exact:true}).click();
+ await page.getByRole('button',{name:'流程图',exact:true}).click();
  await expect(page.locator('.wf-canvas .react-flow__node')).toHaveCount(7);
  await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(4);
  await page.locator('.wf-canvas .react-flow__controls-fitview').click();

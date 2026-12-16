@@ -3,10 +3,11 @@ import { EXAMPLES } from '../data/examples';
 import { DEMO_ROUTES } from '../data/routes';
 import { inferRoutes, isDemoMode } from '../services/inference';
 import type { InferenceOptions, InferenceResult, MoleculeInput } from '../types';
-import { loadHistory, readStoredBatch, saveBatch, saveLastOpened, type HistoryStorage, type InferenceBatch } from './inference-history';
+import { HISTORY_PREFIX, loadHistory, readStoredBatch, saveBatch, saveLastOpened, type HistoryStorage, type InferenceBatch } from './inference-history';
 
 export interface WorkspaceState {
   step: 'editor' | 'loading' | 'results';
+  inferenceSource?:'local'|'demo'|'remote';
   input: MoleculeInput;
   options: InferenceOptions;
   result: InferenceResult | null;
@@ -17,12 +18,13 @@ export interface WorkspaceState {
   historyMessage: string | null;
   setInput: (input: MoleculeInput) => void;
   setOptions: (options: Partial<InferenceOptions>) => void;
-  runInference: (input: MoleculeInput) => Promise<void>;
+  runInference: (input: MoleculeInput, source?:'local'|'demo'|'remote') => Promise<void>;
   cancelInference: () => void;
   backToEditor: () => void;
   selectRoute: (id: string) => void;
   openBatch: (id: string) => void;
   openExample: (exampleId:string) => void;
+  retainMission: (result: InferenceResult, routeId: string, options: InferenceOptions, saveDraft?: (batch: InferenceBatch) => void) => string;
   clearError: () => void;
 }
 
@@ -30,7 +32,11 @@ const defaultInput: MoleculeInput = { smiles: EXAMPLES[0].smiles, name: EXAMPLES
 const defaultOptions: InferenceOptions = { maxRoutes: 3, maxSteps: 6, strategy: 'balanced' };
 const unavailableMessage = '本次候选结果超过可用存储容量或未能写入浏览器。';
 
-export function createWorkspaceStore(storage?: HistoryStorage) {
+// Preserve the old demo keys and keep the API namespace distinct even for identical result IDs.
+export const missionBatchId = (resultId: string, source: InferenceResult['source'] = 'demo') =>
+  source === 'api' ? resultId + '-mission-api' : resultId.replace(/^demo-/, '') + '-mission';
+
+export function createWorkspaceStore(storage?: HistoryStorage & Partial<Pick<Storage, 'removeItem'>>) {
   const { history, message } = loadHistory(storage);
   const initialBatch = history.reduce<InferenceBatch | null>((latest, batch) =>
     batch.result && (!latest || (batch.lastOpenedAt ?? 0) > (latest.lastOpenedAt ?? 0)) ? batch : latest, null);
@@ -90,19 +96,19 @@ export function createWorkspaceStore(storage?: HistoryStorage) {
         set({ input, step: 'editor', error: null });
       },
       setOptions: (options) => set((state) => ({ options: { ...state.options, ...options } })),
-      runInference: async (input) => {
+      runInference: async (input,source) => {
         cancelActiveRequest();
         const controller = new AbortController();
         const batch: InferenceBatch = {
-          id: crypto.randomUUID(), input: { ...input }, options: { ...get().options }, source: isDemoMode() ? 'demo' : 'api',
+          id: crypto.randomUUID(), input: { ...input }, options: { ...get().options }, source: source==='demo'||(!source&&isDemoMode()) ? 'demo' : 'api',
           startedAt: timestamp(), finishedAt: null, status: 'running', result: null, adoptedRouteId: null, adoptedAt: null,
           error: null, lastOpenedAt: null,
         };
         const request = { batch, controller };
         activeRequest = request;
-        updateBatch(batch, { input, step: 'loading', error: null });
+        updateBatch(batch, { input, step: 'loading', inferenceSource:source??(isDemoMode()?'demo':'remote'), error: null });
         try {
-          const result = await inferRoutes(input, batch.options, { signal: controller.signal });
+          const result = await inferRoutes(input, batch.options, { signal: controller.signal, source });
           if (activeRequest !== request) return;
           activeRequest = null;
           updateBatch({
@@ -146,6 +152,42 @@ export function createWorkspaceStore(storage?: HistoryStorage) {
         const batch:InferenceBatch={id,input,options:{...defaultOptions},result,source:'demo',status:'succeeded',
           startedAt:at,finishedAt:at,adoptedRouteId:null,adoptedAt:null,lastOpenedAt:markOpened(),error:null};
         updateBatch(batch,{activeBatchId:id,selectedRouteId:null,result,step:'results',error:null},true);
+      },
+      // A completed assistant run already has an inference ID, settings and a confirmed
+      // choice. Preserve those instead of reopening an atlas preset or touching the editor.
+      retainMission: (evidence, routeId, options, saveDraft) => {
+        if (activeRequest || get().step === 'loading') throw new Error('当前推理尚未结束，请稍后保留。');
+        if (!storage) throw new Error('本地存储不可用，无法保留任务。');
+        if (!['demo', 'api'].includes(evidence.source) || !evidence.routes.some(route => route.id === routeId)) {
+          throw new Error('研究任务的结果来源或选定路线无效。');
+        }
+        const result = structuredClone(evidence);
+        const id = missionBatchId(result.id, result.source);
+        const key = HISTORY_PREFIX + id;
+        const batch: InferenceBatch = {
+          id, result, input: result.input, options: { ...options }, source: result.source, status: 'succeeded',
+          startedAt: result.createdAt, finishedAt: result.createdAt, adoptedRouteId: routeId,
+          adoptedAt: timestamp(), lastOpenedAt: markOpened(), error: null,
+        };
+        let occupied: boolean;
+        try { occupied = storage.getItem(key) !== null; }
+        catch { throw new Error('本地推理历史暂不可读，请稍后重试。'); }
+        if (occupied || get().history.some(item => item.id === id)) throw new Error('此任务已保留，请从推理历史打开。');
+        try { saveBatch(storage, batch); }
+        catch { throw new Error('本地存储空间不足或不可用，未保留任务。'); }
+        try { saveDraft?.(batch); }
+        catch (error) {
+          // Revert only this new key, never an adoption that another tab has updated.
+          try {
+            if (!storage.removeItem || storage.getItem(key) !== JSON.stringify(batch)) throw new Error();
+            storage.removeItem(key);
+          } catch { throw new Error('新批次已写入但草稿未保存，请从推理历史检查该批次。'); }
+          throw error;
+        }
+        set(state => ({
+          activeBatchId: id, result, selectedRouteId: routeId, step: 'results', error: null, history: [batch, ...state.history],
+        }));
+        return id;
       },
       openBatch: (id) => {
         const current = get().history.find((record) => record.id === id);

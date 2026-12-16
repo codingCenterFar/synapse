@@ -359,7 +359,7 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
   const canvasRef = useRef<HTMLDivElement>(null);
   const pendingLocate = useRef<string | null>(null);
   const manuallyFramed = useRef(false);
-  const { fitView, getNode, getViewport, setCenter, setViewport } = useReactFlow();
+  const { fitView, getViewport, setCenter, setViewport } = useReactFlow();
 
   const projected = useMemo(() => projectRouteGraph(route, { focusId: focus.id, focus: focus.mode, collapsed }), [route, focus, collapsed]);
   const aligned = focus.mode==='all' && !collapsed.size && direction==='LR' && density==='structure' ? alignment : undefined;
@@ -376,6 +376,17 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
     const positions = Object.fromEntries([...aligned.positions].map(([id,key])=>[id,originalLayout.positions[key]]));
     return {...originalLayout,positions};
   },[aligned,originalLayout]);
+  // Only use the coordinates of the layout that has actually reached the
+  // viewport. Search often completes between the worker reply and the two
+  // animation frames React Flow needs to mount a large graph.
+  const paintedLayout = useRef<typeof layout>(null);
+  const locateInLayout = useCallback((id: string) => {
+    const position = layout?.positions[id];
+    if (!layout || !position) return;
+    manuallyFramed.current = true;
+    void setCenter(position.x + layout.nodeWidth / 2, position.y + layout.nodeHeight / 2,
+      { zoom: 1, duration: duration(250) });
+  }, [layout, setCenter]);
   const selectNode = useCallback((id: string | null) => {
     setLocalSelectedId(id);
     onNodeSelect?.(id);
@@ -400,12 +411,13 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
   const reframe = useCallback(() => {
     manuallyFramed.current = false;
     if (fitAligned()) return;
-    void fitView({ padding: 0.14, duration: duration(200), maxZoom: 1 });
+    return fitView({ padding: 0.14, duration: duration(200), maxZoom: 1 });
   }, [fitView,fitAligned]);
   useExpandedView(expanded, panelRef, closeExpanded);
 
   useEffect(() => { if (measurement) onMeasurement?.(measurement); }, [measurement, onMeasurement]);
   useEffect(() => {
+    paintedLayout.current = null;
     if (!layout) return;
     setNodes(projected.nodes.map((node) => ({
       id: node.id, type: 'molecule',
@@ -415,24 +427,25 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
       ariaLabel: `${kindLabels[node.kind]}：${node.name}`,
     })));
     let paint = 0;
+    let cancelled = false;
     const mounted = requestAnimationFrame(() => {
-      paint = requestAnimationFrame(() => {
+      paint = requestAnimationFrame(async () => {
+        if (!pendingLocate.current) await reframe();
+        if (cancelled) return;
+        paintedLayout.current = layout;
         const locate = pendingLocate.current;
         pendingLocate.current = null;
-        if (locate && layout.positions[locate]) {
-          const { x, y } = layout.positions[locate];
-          markManual();
-          void setCenter(x + layout.nodeWidth / 2, y + layout.nodeHeight / 2, { zoom: 1, duration: duration(250) });
-        } else reframe();
+        if (locate) locateInLayout(locate);
       });
     });
     return () => {
+      cancelled = true;
       cancelAnimationFrame(mounted);
       cancelAnimationFrame(paint);
     };
     // Selection changes only update selected flags so they cannot reset the camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, projected, density, direction, collapsed, setNodes, markManual, reframe, setCenter]);
+  }, [layout, projected, density, direction, collapsed, setNodes, locateInLayout, reframe]);
 
   useEffect(() => {
     setNodes((current) => current.map((node) => node.selected === (node.id === selected)
@@ -467,10 +480,9 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
     selectNode(id);
     setQuery('');
     setSearchOpen(false);
-    const node = layout ? getNode(id) : undefined;
-    if (node) {
-      markManual();
-      void setCenter(node.position.x + (node.width ?? 196) / 2, node.position.y + (node.height ?? 174) / 2, { zoom: 1, duration: duration(250) });
+    if (layout?.positions[id]) {
+      if (paintedLayout.current === layout) locateInLayout(id);
+      else pendingLocate.current = id;
     } else {
       pendingLocate.current = id;
       setFocus({ mode: 'all', id: null });

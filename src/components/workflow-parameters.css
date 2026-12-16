@@ -1,0 +1,21 @@
+.wf-parameters .wf-number-list {
+  padding: 6px 9px 9px;
+}
+.wf-number-list .wf-field.wf-number-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.wf-number-row input {
+  min-width: 0;
+  flex: 1;
+}
+.wf-number-row .wf-icon-button {
+  flex: none;
+}
+.wf-parameters .wf-field-help {
+  display: block;
+  margin-block: 4px;
+  color: var(--muted);
+}

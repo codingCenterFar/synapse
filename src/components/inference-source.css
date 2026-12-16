@@ -1,0 +1,150 @@
+/* The assistant dock and inspector both resize the panel independently of the viewport. */
+.design-grid > .structure-panel {
+  container: design-workspace / inline-size;
+}
+
+.design-run-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}
+.design-run-tools > .button {
+  white-space: nowrap;
+}
+html[data-theme] .design-run-tools .design-source {
+  width: auto;
+  min-width: 109px;
+  min-height: max(38px, var(--studio-control));
+  gap: 7px;
+  padding: 6px 10px;
+  font-weight: 550;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.design-source > svg {
+  color: var(--accent-text);
+}
+.design-source[data-source='local'] > svg,
+.design-source[data-source='remote'] > svg {
+  color: var(--online);
+}
+.design-source-menu {
+  width: min(280px, calc(100vw - 24px));
+}
+.design-source-menu [role='group'] > :first-child {
+  display: block;
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.design-source-menu .ui-select-item {
+  min-height: 52px;
+  gap: 6px;
+}
+.design-source-menu .ui-select-item small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.design-action-bar .design-research-launch {
+  gap: 7px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--online) 43%, var(--line));
+  border-radius: 9px;
+  background: linear-gradient(112deg, #30caba1c, #6d70ee14);
+  box-shadow: inset 0 1px #d3fdf715;
+}
+.design-research-launch > svg {
+  color: var(--online);
+}
+.design-research-launch > small {
+  padding-left: 7px;
+  border-left: 1px solid color-mix(in srgb, var(--online) 38%, transparent);
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--online);
+}
+.design-action-bar .design-research-launch:hover:enabled {
+  border-color: var(--online);
+  background-color: #40c8b713;
+  box-shadow: 0 0 18px #42dfce16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .design-research-launch > svg { transition: transform .4s var(--ease); }
+  .design-research-launch:hover:enabled > svg { transform: translateX(2px); }
+}
+@container design-workspace (max-width: 1030px) {
+  .design-grid .design-run-tools,
+  .design-grid .design-action-bar { gap: 6px; }
+  .design-grid .design-run-tools > .button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .design-grid .design-target { gap: 2px 6px; }
+  .design-grid .design-target h1 { font-size: 14px; }
+  .design-grid .design-target span { font-size: 11px; }
+  .design-grid .structure-panel .design-target::before { display: none; }
+}
+@container design-workspace (max-width: 874px) {
+  .design-grid .structure-panel .structure-panel-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'tabs name settings'
+      'run run run';
+    gap: 9px 12px;
+    padding: 10px;
+  }
+  .design-grid .structure-panel-header .design-action-bar { display: contents; }
+  .design-grid .design-view-options { grid-area: tabs; }
+  .design-grid .design-action-bar .design-settings-shortcut { grid-area: settings; justify-self: end; }
+  .design-grid .design-target {
+    grid-area: name;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .design-grid .design-run-tools {
+    grid-area: run;
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .design-grid .design-run-tools .design-source { margin-right: auto; }
+}
+@container design-workspace (max-width: 480px) {
+  .design-grid .structure-panel .structure-panel-header {
+    grid-template-columns: minmax(0, 1fr) minmax(113px, 36%);
+    grid-template-areas:
+      'tabs settings'
+      'name source'
+      'infer research';
+    gap: 6px;
+    padding: 8px;
+  }
+  .design-grid .design-run-tools { display: contents; }
+  .design-grid .design-target { justify-self: start; }
+  html[data-theme] .design-grid .design-run-tools .design-source {
+    grid-area: source;
+    gap: 3px;
+    padding-inline: 7px;
+    width: 100%;
+    min-height: 42px;
+  }
+  .design-grid .design-run-tools .infer-button { grid-area: infer; }
+  .design-grid .design-run-tools .design-research-launch { grid-area: research; }
+  .design-grid .design-run-tools > .button {
+    padding-inline: 4px;
+    min-height: 44px;
+    gap: 4px;
+  }
+  .design-research-launch > small {
+    padding-left: 4px;
+  }
+  .design-grid .design-run-tools .design-research-launch { font-size: 12px; }
+  .design-research-launch > svg:not(.spin) { display: none; }
+}

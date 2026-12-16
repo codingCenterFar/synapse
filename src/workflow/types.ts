@@ -56,12 +56,32 @@ export interface WorkflowNode {
   height?: number;
   style?: { width: number; height: number };
   data: WorkflowNodeData;
+  /** Native envelope only. The grouped preset lives in data.sourceData. */
+  accsNode?: {
+    order: number;
+    envelope: Record<string, unknown>;
+    layout: { x: number; y: number; width?: number; height?: number };
+  };
 }
-export interface WorkflowEdge { id: string; source: string; target: string; }
+export interface WorkflowEdge {
+  id: string;
+  source: string;
+  target: string;
+  accsEdge?: Record<string, unknown>;
+}
+export interface AccsExperiment {
+  id: number;
+  code: string;
+  version: number;
+  status: string;
+  categoryId?: number;
+  tags: string[];
+}
 export interface WorkflowRouteProvenance {
   batchId: string;
   resultId: string;
   source: 'demo' | 'api';
+  routeProvider?: 'local' | 'intranet' | 'remote';
   createdAt: string;
   adoptedAt: string;
   options: InferenceOptions;
@@ -84,6 +104,7 @@ export interface WorkflowDocument {
   route?: WorkflowRouteLink;
   notices: string[];
   updatedAt: string;
+  accs?: AccsExperiment;
 }
 export interface WorkflowIssue {
   severity: 'error' | 'warning';

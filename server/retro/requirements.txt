@@ -1,0 +1,4 @@
+numpy==1.26.4
+onnxruntime==1.22.1
+rdkit==2025.3.6
+rdchiral==1.1.0

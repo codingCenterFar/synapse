@@ -1,0 +1,11 @@
+{
+  "health": {
+    "available": true,
+    "model": "Qwen3 1.7B",
+    "local": true
+  },
+  "foreignOrigin": 403,
+  "wrongType": 415,
+  "invalidBody": 400,
+  "modelAsset": 403
+}

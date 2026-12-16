@@ -1,0 +1,18 @@
+
+> synapse-retrosynthesis@0.1.0 retro:setup
+> node server/setup-retro.mjs
+
+Using Python 3.12.11 environment at: .retro
+Checked 4 packages in 36ms
+SHA-256 OK: model.onnx, uspto_filter_model.onnx, uspto_templates.csv.gz, n1-stock.txt, n5-stock.txt
+PaRoutes reference structures: 20342 46c970b73564c77b6d98a88ebdcbfe093ea98b545c2992d5dbee69d3c9497206
+
+> synapse-retrosynthesis@0.1.0 retro:verify
+> node server/setup-retro.mjs --verify
+
+SHA-256 OK: model.onnx, uspto_filter_model.onnx, uspto_templates.csv.gz, n1-stock.txt, n5-stock.txt
+/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/server/.retro/lib/python3.12/site-packages/rdchiral/bonds.py:45: SyntaxWarning: invalid escape sequence '\ '
+  \      /
+/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/server/.retro/lib/python3.12/site-packages/rdchiral/bonds.py:351: SyntaxWarning: invalid escape sequence '\B'
+  where the chirality is inverted (like C=C/O >> C=C\Br), but let's not
+42554 templates / 20342 canonical stock structures

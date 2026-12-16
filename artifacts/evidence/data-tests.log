@@ -1,0 +1,25 @@
+✔ the runtime uses only the packaged file and shares reads across parallel calls (9.468958ms)
+✔ local title matches reorder only the requested topic, without changing default recommendations (0.780458ms)
+✔ a topic accepts up to twelve validated papers, independent of the two-result UI limit (0.243208ms)
+✔ queries must be complete authorized topic labels, with no arbitrary text or paths (0.123417ms)
+✔ a local replacement is picked up immediately, can omit topics, and cannot be mutated by callers (0.281583ms)
+✔ missing or malformed local files are unavailable, never stale or silently empty (3.552291ms)
+✔ a cancelled subscriber does not abort a shared lookup for another subscriber (0.839167ms)
+✔ catalog validation rejects malformed provenance, topic mismatch, duplicate DOI and hostile links (0.679417ms)
+✔ importing the build tool has no side effects and only matching journal metadata survives selection (2.27225ms)
+✔ full update and rollback preserve existing documents and refresh only the original checksum roster (147.398625ms)
+✔ catalog-only imports never alter indexed data; a second import replaces exactly one backup (50.875875ms)
+✔ invalid DOI and JSON are refused even when their manifest hashes are recomputed (19.169667ms)
+✔ rejects unknown versions, traversal, duplicate filenames, extra executables and bad hashes (48.450125ms)
+✔ refuses linked files, directory aliases and hard-linked installation targets (23.208958ms)
+✔ rejects altered model revision, broken internal index checksum or object array format (46.582375ms)
+✔ a busy loopback port blocks changes (12.874084ms)
+✔ failure after the first replacement restores both data and checksums, then permits a retry (111.978583ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.175417

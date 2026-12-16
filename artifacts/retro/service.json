@@ -1,0 +1,13 @@
+{
+  "hello": {
+    "available": true,
+    "name": "AiZynthFinder USPTO ONNX",
+    "stock": "PaRoutes v2 n1 + n5",
+    "local": true
+  },
+  "foreignOrigin": 403,
+  "invalidBody": 400,
+  "mixture": 422,
+  "oversize": 400,
+  "asset": 403
+}

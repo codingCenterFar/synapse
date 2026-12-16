@@ -44,6 +44,7 @@ test('export a linked experiment, restore it in a fresh browser and keep it on i
   await page.locator('.wf-template-card').filter({ hasText: '参考图 · 纯化流程' }).click();
   await page.getByRole('button', { name: '应用模板', exact: true }).click();
   await expect(workflowName(page)).toHaveValue('阿司匹林交接草稿');
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await page.locator('.wf-canvas .wf-node').filter({ hasText: '干燥实验' }).click();
   await page.getByRole('spinbutton', { name: '干燥剂用量', exact: true }).fill('8');
   await page.getByRole('button', { name: '下一步：物料核对', exact: true }).click();
@@ -70,6 +71,7 @@ test('export a linked experiment, restore it in a fresh browser and keep it on i
     await importDraft(fresh, path);
     await expect(workflowName(fresh)).toHaveValue('阿司匹林交接草稿');
     await expect(fresh.locator('.wf-route-context')).toContainText(aspirin.name);
+    await fresh.getByRole('button', { name: '流程图', exact: true }).click();
     await expect(fresh.locator('.wf-canvas .react-flow__node')).toHaveCount(7);
     await expect(fresh.locator('.wf-canvas .react-flow__edge')).toHaveCount(4);
     await steps(fresh).getByRole('button', { name: /物料核对与补料建议/ }).click();

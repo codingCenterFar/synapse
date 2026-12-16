@@ -190,6 +190,7 @@ test('3D route graph, role changes, adoption and the platform map retain data', 
   await expect(page.locator('.spatial-detail h3')).toHaveText('阿司匹林');
   await page.keyboard.press('Escape');
   await button(page, '应用用户示例').click();
+  await button(page, '流程图').click();
   await button(page, '平台空间').click();
   await expect(page.locator('.lab-island')).toHaveCount(2);
   await expect(page.locator('.apparatus')).toHaveCount(3);

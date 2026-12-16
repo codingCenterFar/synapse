@@ -60,6 +60,7 @@ test('v2 reaction input, route adoption and real workflow continuation',async ({
  await expect(page.getByRole('region',{name:'实验流程设计器'})).toBeVisible();
  await expect(page.locator('.wf-route-context')).toContainText('阿司匹林');
  await page.getByRole('button',{name:'应用用户示例'}).click();
+ await page.getByRole('button',{name:'流程图',exact:true}).click();
  await expect(page.locator('.wf-canvas .react-flow__node')).toHaveCount(5);
  await expect(page.locator('.wf-group-node')).toHaveCount(2);
  await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(0);
@@ -71,7 +72,10 @@ test('v2 UI selects, dialogs, validation and mobile layout',async ({ page }, tes
  await page.getByRole('tab',{name:'SMILES',exact:true}).click();
  const input=page.getByLabel('SMILES / Reaction SMILES',{exact:true});
  await input.fill('invalid molecule');await page.getByRole('button',{name:'开始逆合成推理'}).click();await expect(page.locator('.error-banner')).toBeVisible();
- await input.fill('CCO');await page.getByRole('button',{name:'开始逆合成推理'}).click();await expect(page.locator('.error-banner')).toContainText('演示');
+ await input.fill('CCO');
+ await expect(page.getByRole('combobox',{name:'推理来源'})).toContainText('自动 · 本机');
+ await select(page,'推理来源','仅演示');
+ await page.getByRole('button',{name:'开始逆合成推理'}).click();await expect(page.locator('.error-banner')).toContainText('演示');
  await page.getByRole('combobox',{name:'路线推荐策略'}).focus();await page.keyboard.press('Enter');await expect(page.getByRole('listbox')).toBeVisible();await expect(page.getByRole('option',{name:'综合平衡',exact:true})).toBeFocused();await page.keyboard.press('End');await expect(page.getByRole('option',{name:'优先原料可得性',exact:true})).toBeFocused();await page.keyboard.press('Enter');
  await expect(page.getByRole('combobox',{name:'路线推荐策略'})).not.toHaveText('综合平衡');
  await page.getByRole('button',{name:'打开使用指南'}).click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByRole('dialog').getByRole('button',{name:'关闭对话框'})).toBeFocused();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);

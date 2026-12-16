@@ -1,0 +1,11 @@
+
+> synapse-retrosynthesis@0.1.0 intranet:pack
+> node server/pack.mjs
+
+正在组装 Windows x64 离线目录，共 3898 个文件。
+离线包已在构建机完成静态校验。/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/offline/Synapse-Windows-x64
+SHA-256 · 3898 个文件 · 2592766926 字节。请在目标 Windows 机器上运行 verify.cmd。
+正在核对 Windows x64 离线包，请稍候…
+SHA-256 通过，共 3898 个文件，2592766926 字节。
+完成 export full 10 个文件 2026-12-16T13:19:37.708Z
+完成 export catalog 1 个文件 2026-12-16T13:19:37.961Z

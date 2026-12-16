@@ -1,0 +1,13 @@
+/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/server/.retro/lib/python3.12/site-packages/rdchiral/bonds.py:45: SyntaxWarning: invalid escape sequence '\ '
+  \      /
+/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/server/.retro/lib/python3.12/site-packages/rdchiral/bonds.py:351: SyntaxWarning: invalid escape sequence '\B'
+  where the chirality is inverted (like C=C/O >> C=C\Br), but let's not
+test_equivalent_smiles_keep_order_without_persisting_target (__main__.TestPredictor.test_equivalent_smiles_keep_order_without_persisting_target) ... ok
+test_graph_identity_and_evidence (__main__.TestPredictor.test_graph_identity_and_evidence) ... ok
+test_no_exact_stock_is_not_a_solved_route (__main__.TestPredictor.test_no_exact_stock_is_not_a_solved_route) ... ok
+test_unmatched_and_invalid_inputs (__main__.TestPredictor.test_unmatched_and_invalid_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.541s
+
+OK

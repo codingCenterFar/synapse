@@ -92,7 +92,7 @@ describe('workflow validation', () => {
 
   it('marks platform-only frameworks and blank documents as unfinished drafts', () => {
     expect(PLATFORMS).toHaveLength(7);
-    expect(OPERATIONS.map((item) => item.platformId)).toEqual([2, 3, 3]);
+    expect(OPERATIONS.map((item) => item.platformId)).toEqual([2, 3, 3, 5, 5, 5, 3, 3, 4]);
     expect(validateWorkflow(builtinTemplate('basic')).filter((issue) => issue.code === 'placeholder')).toHaveLength(4);
     expect(validateWorkflow(builtinTemplate('blank'))[0].code).toBe('empty');
   });

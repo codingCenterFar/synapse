@@ -1,20 +1,24 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Background, BackgroundVariant, Controls, Handle, MarkerType, MiniMap, NodeResizer, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useNodesState, useReactFlow, type Node, type NodeProps } from '@xyflow/react';
 import { useShallow } from 'zustand/react/shallow';
-import { AlertCircle, ArrowLeft, Beaker, Check, CheckCircle2, ChevronDown, ChevronRight, Copy, Download, FileJson, FlaskConical, FolderOpen, GitBranch, GripVertical, LayoutGrid, Link2, LoaderCircle, PanelRightClose, Plus, Redo2, Save, Search, Settings2, ShieldCheck, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Atom, Beaker, Check, CheckCircle2, ChevronDown, ChevronRight, Copy, Download, FileJson, FlaskConical, FolderOpen, GitBranch, GripVertical, LayoutGrid, Link2, LoaderCircle, PanelRightClose, Plus, Redo2, Save, Search, Settings2, ShieldCheck, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { Trace } from '../enterprise/Trace';
+import {SavedEvidence} from '../evidence/Desk';
 import { useWorkflow } from '../workflow/store';
 import { BUILTIN_TEMPLATES, OPERATIONS, PLATFORMS, builtinTemplate, platformById } from '../workflow/catalog';
-import { serializeWorkflow } from '../workflow/adapter';
+import { REVIEW_PLATFORM_ID, REVIEW_OPERATION_CODE, serializeWorkflow } from '../workflow/adapter';
 import { readExperimentImport } from '../workflow/experiment-package';
-import { isIntegerField, isNumericField } from '../workflow/material-fields';
+import { WorkflowParameters, parameterId } from './WorkflowParameters';
 import { connectionError, validateWorkflow } from '../workflow/validation';
-import type { PropertySchema, WorkflowDocument, WorkflowIssue, WorkflowNode, WorkflowNodeData } from '../workflow/types';
+import type { WorkflowDocument, WorkflowIssue, WorkflowNode, WorkflowNodeData } from '../workflow/types';
 import { SelectField } from './ui/SelectField';
 import { Modal } from './ui/Modal';
 import { WorkflowOperationList } from './WorkflowOperationList';
 import { InspectMolecule } from '../spatial/InspectMolecule';
 import {AskHere} from '../assistant/Trigger';
-import { LabView, LabStart, LabGuide } from '../lab/LabView';
+import { LabView } from '../lab/LabView';
+import { GalleryIndex, LabStart, LabGuide } from '../lab/Gallery';
+import { labProjection, positionFromLab, readLabView, rememberLabView } from '../lab/workbench';
 import PlatformSpace,{Apparatus} from './PlatformSpace';
 import { arrangeWorkflow } from './workflow-layout';
 import '@xyflow/react/dist/style.css';
@@ -46,10 +50,12 @@ function platformChildren(nodes: WorkflowNode[]) {
 
 function WorkflowPlatformCard({ id, data, selected }: Pick<NodeProps<FlowNode>, 'id' | 'data' | 'selected'>) {
   const { count, width, height } = useWorkflow(useShallow((state) => platformChildren(state.document.nodes).get(id) ?? emptyPlatform));
+  const review = data.platformId === REVIEW_PLATFORM_ID;
   return <div className={`wf-group-node tone-${data.platformId} ${selected ? 'is-selected' : ''}`}>
     <NodeResizer isVisible={selected} minWidth={width} minHeight={height} onResizeEnd={(_, size) => useWorkflow.getState().resizePlatform(id, size)}/>
-    <div className="wf-group-title"><span><FlaskConical size={16}/><strong>{data.operationName}</strong></span><small>{count} 个操作</small></div>
-    {!count && <div className="wf-group-empty"><Plus size={23}/><span>添加此平台的操作</span><small>{OPERATIONS.some((operation) => operation.platformId === data.platformId) ? '从操作库拖入，或在配置面板添加' : '等待操作定义'}</small></div>}
+    <div className="wf-group-title"><span>{review?<Atom size={16}/>:<FlaskConical size={16}/>}<strong>{data.operationName}</strong></span><small>{count} {review?'项评审':'个操作'}</small></div>
+    {!count && (review ? <div className="wf-group-empty"><Atom size={23}/>暂无评审节点</div> :
+      <div className="wf-group-empty"><Plus size={23}/><span>添加此平台的操作</span><small>{OPERATIONS.some((operation) => operation.platformId === data.platformId) ? '从操作库拖入，或在配置面板添加' : '等待操作定义'}</small></div>)}
     <div className="wf-group-label">{data.operationCode}</div>
   </div>;
 }
@@ -61,19 +67,22 @@ const nodeTypes = { workflow: memo(function WorkflowNodeCard({ id, data, selecte
     <span className="wf-boundary-dot"/><strong>{data.operationName}</strong>
     {data.kind === 'start' && <Handle type="source" position={Position.Bottom} aria-label="开始节点输出"/>}
   </div>;
-  return <div className={`wf-node ${selected ? 'is-selected' : ''}`}>
+  const review = data.operationCode === REVIEW_OPERATION_CODE;
+  const status = data.parameters.reviewStatus;
+  const checked = typeof data.parameters.confirmation === 'string' && data.parameters.confirmation.trim();
+  const reviewState = status === 'checked' ? (checked ? '记录已核对' : '待补依据') : status === 'revise' ? '需补充资料' : '待核对';
+  return <div className={`wf-node ${selected ? 'is-selected' : ''}`} data-review={review || undefined}>
     <Handle type="target" position={Position.Top} isConnectable aria-label="输入连接点"/>
-    <div className="wf-node-platform"><span><FlaskConical size={12}/>{platformById(data.platformId)?.shortName ?? '未知平台'}</span><span className="wf-node-dot"/></div>
-    <div className="wf-node-title"><span className="wf-node-icon"><Apparatus small code={data.operationCode}/></span><strong>{data.operationName}</strong></div>
-    <div className="wf-node-meta"><span>{data.fields.length} 项参数</span>{data.reactionId && <span><Link2 size={12}/>已关联反应</span>}</div>
+    <div className="wf-node-platform"><span>{review?<Atom size={12}/>:<FlaskConical size={12}/>}{platformById(data.platformId)?.shortName ?? '未知平台'}</span><span className="wf-node-dot"/></div>
+    <div className="wf-node-title"><span className="wf-node-icon">{review?<GitBranch size={18}/>:<Apparatus small code={data.operationCode}/>}</span><strong title={data.operationName}>{data.operationName}</strong></div>
+    <div className="wf-node-meta"><span>{review ? reviewState : data.fields.length+' 项参数'}</span>{data.reactionId && <span><Link2 size={12}/>已关联反应</span>}</div>
     <Handle type="source" position={Position.Bottom} isConnectable aria-label="输出连接点"/>
   </div>;
 }) };
 
 export interface ParameterTarget { nodeId: string; field?: string; }
-export interface WorkflowDesignerProps { onBack: () => void; focusRequest?: ParameterTarget; active?: boolean; }
+export interface WorkflowDesignerProps { scene: boolean; setScene:(scene:boolean)=>void; onBack: () => void; focusRequest?: ParameterTarget; active?: boolean; }
 
-const parameterId = (nodeId: string, path: string) => `wf-param-${encodeURIComponent(JSON.stringify([nodeId, path]))}`;
 
 function focusParameter(target: ParameterTarget, heading: HTMLHeadingElement | null) {
   const field = target.field ? document.getElementById(parameterId(target.nodeId, target.field)) : null;
@@ -86,7 +95,7 @@ export const WorkflowDesigner = memo(function WorkflowDesigner(props: WorkflowDe
   return <ReactFlowProvider><WorkflowWorkspace {...props}/></ReactFlowProvider>;
 });
 
-function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesignerProps) {
+function WorkflowWorkspace({ onBack, scene, setScene, focusRequest, active = true }: WorkflowDesignerProps) {
   const snapshot = useWorkflow(useShallow((state) => ({
     id: state.document.id, name: state.document.name, nodes: state.document.nodes, edges: state.document.edges,
     route: state.document.route, notices: state.document.notices, selectedNodeId: state.selectedNodeId, selectedEdgeId: state.selectedEdgeId,
@@ -95,16 +104,46 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   })));
   const store = useWorkflow.getState();
   const doc = snapshot;
+  const reviewDocument=useWorkflow(state=>state.document);
+  const previewLayout=useWorkflow(state=>state.previewLayout);
   const { selectedNodeId, selectedEdgeId } = snapshot;
-  const { screenToFlowPosition, fitView, deleteElements, getNodes, getEdges } = useReactFlow<FlowNode>();
+  const { screenToFlowPosition, fitView, setCenter, deleteElements, getNodes, getEdges } = useReactFlow<FlowNode>();
   const nodesReady = useNodesInitialized();
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<FlowNode>(doc.nodes);
-  const [scene, setScene] = useState(false);
   const [previewCode,setPreviewCode]=useState(OPERATIONS[0].code);
-  const sceneAvailable = doc.nodes.some(n=>n.data.kind==='operation');
-  const sceneActive = scene && sceneAvailable;
+  const [pendingValues,setPendingValues]=useState<Record<string,Record<string,unknown>>>({});
+  const [choosing,setChoosing]=useState(false);
+  const [split,setSplit]=useState(true);
+  const {stations,emptyCount}=useMemo(()=>labProjection(doc.nodes),[doc.nodes]);
+  const equipment = useMemo(() => doc.nodes.filter(n => n.data.platformId !== REVIEW_PLATFORM_ID), [doc.nodes]);
+  const hasReviews = doc.nodes.some(n=>n.data.operationCode===REVIEW_OPERATION_CODE);
+  const reviewOnly = hasReviews && !equipment.some(n=>n.data.kind==='operation'||n.data.kind==='platform');
+  const sceneActive = scene;
+  const showGallery = sceneActive && (choosing || stations.length===0);
   const [fitQueued, setFitQueued] = useState(false);
   const [libraryTab, setLibraryTab] = useState<'platforms' | 'templates'>('platforms');
+  const [catalogMode,setCatalogMode]=useState(false);
+  const showTrace=!catalogMode && (showGallery||stations.length>0);
+  const lastFocus=useRef<string|null>(null);
+  const toggleSplit=()=>setSplit(old=>!old);
+  function pickPreview(code:string){
+    setPreviewCode(code);
+    setLibraryOpen(false);
+    if(canvasRef.current && canvasRef.current.clientWidth<530)canvasRef.current.scrollIntoView({block:'nearest'});
+  }
+  function selectStation(id:string) {
+    lastFocus.current=id;
+    store.select(id);
+  }
+  function locateStep(node:WorkflowNode) {
+    selectStation(node.id);
+    setLibraryOpen(false);
+    if(!sceneActive){
+      const parent=doc.nodes.find(n=>n.id===node.parentId);
+      void setCenter((parent?.position.x??0)+node.position.x+112,(parent?.position.y??0)+node.position.y+65,
+        {zoom:1,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:280});
+    }
+  }
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState('');
@@ -122,6 +161,7 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   const validationResults = useRef<HTMLDivElement>(null);
   const libraryControl = useRef<HTMLButtonElement>(null);
   const selected = doc.nodes.find((node) => node.id === selectedNodeId);
+  const reviewing = selected?.data.platformId === REVIEW_PLATFORM_ID;
   const linkedReactions = useMemo(()=>new Set(doc.nodes.flatMap(node=>node.data.kind==='operation' && node.data.reactionId ? [node.data.reactionId] : [])),[doc.nodes]);
   const selectedEdge = doc.edges.find((edge) => edge.id === selectedEdgeId);
   const issues = useMemo(() => validateWorkflow({ nodes: doc.nodes, edges: doc.edges, route: doc.route }), [doc.nodes, doc.edges, doc.route]);
@@ -158,19 +198,67 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
       return next.length === current.length && next.every((node, index) => node === current[index]) ? current : next;
     });
   }, [doc.nodes, selectedNodeId, setFlowNodes]);
-  useEffect(() => { setScene(false);setFitQueued(true); setValidationOpen(false); setDismissNotice(''); }, [doc.id]);
+  // Every origin uses the same station selection, camera controls and view
+  // preferences. A change of draft must not inherit the last draft's focus.
+  const [viewOwner,setViewOwner]=useState('');
+  useLayoutEffect(() => {
+    const saved=readLabView(doc.id);
+    const preview=previewLayout?.documentId===doc.id ? previewLayout : undefined;
+    const focus=stations.find(n=>n.id===selectedNodeId) ?? stations.find(n=>n.id===saved.node) ?? stations[0];
+    lastFocus.current=focus?.id??null;
+    const startIn3D=!!preview || saved.scene;
+    setScene(startIn3D);
+    setSplit(preview?.split??saved.split);
+    if(startIn3D && focus && focus.id!==selectedNodeId)store.select(focus.id);
+    setViewOwner(doc.id);
+    setPreviewCode(OPERATIONS[0].code);
+    setPendingValues({});
+    setChoosing(false);
+    setCatalogMode(false);
+    setLibraryOpen(false);
+    setLibraryTab('platforms');
+    setQuery('');
+    setFitQueued(true);
+    setValidationOpen(false);
+    setDismissNotice('');
+  }, [doc.id]);
+  useLayoutEffect(()=>{
+    if(viewOwner!==doc.id)return;
+    const selectedStation=stations.find(n=>n.id===selectedNodeId);
+    if (selectedStation) lastFocus.current=selectedStation.id;
+    if(scene && !showGallery && !selectedStation){
+      const next=stations.find(n=>n.id===lastFocus.current)??stations[0];
+      if(next)selectStation(next.id);
+    }
+  },[viewOwner,doc.id,stations,selectedNodeId,scene,showGallery]);
+  useEffect(()=>{
+    if(viewOwner!==doc.id || !store.lastSavedAt)return;
+    rememberLabView(doc.id,{scene,split,node:lastFocus.current});
+  },[doc.id,viewOwner,scene,split,selectedNodeId,store.lastSavedAt]);
+  function changeLabView(next:boolean) {
+    setChoosing(false);
+    setScene(next);
+    if(!next && !stations.length)setCatalogMode(true);
+    if(next && !stations.length)setCatalogMode(false);
+    if(next && stations.length){
+      const focus=stations.find(n=>n.id===selectedNodeId)??stations.find(n=>n.parentId===selectedNodeId && !!selectedNodeId)
+        ??stations.find(n=>n.id===lastFocus.current)??stations[0];
+      selectStation(focus.id);
+    }
+  }
+  useEffect(()=>{if(!active || !scene || focusRequest) setChoosing(false);},[active,scene,focusRequest]);
   useEffect(() => {
-    if (!active || !fitQueued || !nodesReady || !flowNodes.length) return;
+    if (!active || sceneActive || !fitQueued || !nodesReady || !flowNodes.length) return;
     const frame = requestAnimationFrame(() => {
       void fitView({ ...fitOptions, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180 });
       setFitQueued(false);
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, fitQueued, fitView, flowNodes, nodesReady]);
+  }, [active, sceneActive, fitQueued, fitView, flowNodes, nodesReady]);
   useEffect(() => { setConnectTarget(''); }, [selectedNodeId]);
   useLayoutEffect(() => {
     if (inspectorContent.current) inspectorContent.current.scrollTop = 0;
-  }, [selectedNodeId, selectedEdgeId]);
+  }, [selectedNodeId, selectedEdgeId, showGallery, previewCode]);
   useEffect(() => {
     if (!active || !focusRequest) return;
     const frame = requestAnimationFrame(() => focusParameter(focusRequest, inspectorHeading.current));
@@ -219,6 +307,8 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   const selectIssue = (issue: WorkflowIssue) => {
     if (!issue.nodeId) return;
     const target = { nodeId: issue.nodeId, field: issue.field };
+    setChoosing(false);
+    if (!stations.some(n=>n.id===target.nodeId)) changeLabView(false);
     store.select(target.nodeId);
     requestAnimationFrame(() => focusParameter(target, inspectorHeading.current));
   };
@@ -230,12 +320,27 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
     });
   };
   const add = (type: 'operation' | 'platform' | 'start' | 'end', code: string, position?: { x: number; y: number }) => {
-    setScene(false);
     const bounds = canvasRef.current?.getBoundingClientRect();
     const center = bounds ? screenToFlowPosition({ x: bounds.left + bounds.width / 2 - 110, y: bounds.top + bounds.height / 2 - 60 }) : { x: 160, y: 140 };
     const offset = (doc.nodes.length % 5) * 24;
-    try { store.add(type, code, position ?? { x: center.x + offset, y: center.y + offset }); setValidationOpen(false); }
-    catch (error) { setToast(error instanceof Error ? error.message : '添加失败'); }
+    const point=sceneActive?positionFromLab(doc.nodes,code):position??{x:center.x+offset,y:center.y+offset};
+    try {
+      store.add(type,code,point,type==='operation' && showGallery ? pendingValues[code] : undefined);
+      const updated=useWorkflow.getState();
+      if(updated.document===reviewDocument)return;
+      if(type==='operation')setPendingValues(values=>{
+        const next={...values};delete next[code];return next;
+      });
+      setValidationOpen(false);
+      setChoosing(false);
+      if (type==='start'||type==='end') changeLabView(false);
+      if (sceneActive){
+        setFitQueued(true);
+        setLibraryOpen(false);
+        setCatalogMode(false);
+        setQuery('');
+      }
+    }catch(error){setToast(error instanceof Error?error.message:'添加失败');}
   };
   const startDrag = (event: DragEvent, type: 'operation' | 'platform' | 'start' | 'end', code: string) => {
     event.dataTransfer.setData(dragMime, JSON.stringify({ type, code })); event.dataTransfer.effectAllowed = 'copy';
@@ -250,7 +355,17 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
     requestAnimationFrame(() => libraryControl.current?.focus());
   };
   const afterLoad = () => {
-    setScene(false);
+    setScene(true);
+    setChoosing(false);
+    setSplit(true);
+    setCatalogMode(false);
+    setLibraryTab('platforms');
+    setQuery('');
+    setPendingValues({});
+    const current=useWorkflow.getState();
+    const next=labProjection(current.document.nodes).stations;
+    const first=next.find(n=>n.data.operationCode===previewCode)??next[0];
+    if(first)current.select(first.id);
     setPendingLoad(null);
     setValidationOpen(false);
     setDismissNotice('');
@@ -265,7 +380,7 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   };
   const requestLoad = (next: WorkflowDocument) => setPendingLoad(next);
   const autoLayout = () => {
-    setScene(false);
+    changeLabView(false);
     const positions = arrangeWorkflow(doc, canvasRef.current?.clientWidth ?? 0);
     if (!positions) { setToast('请先移除循环连接，再进行自动布局。'); return; }
     store.setPositions(positions);
@@ -294,8 +409,8 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   const notice = doc.notices.join(' ');
 
   return <section className="wf-designer" aria-label="实验流程设计器" onKeyDown={handleKeys}>
-    <div className="wf-command-row"><div className="wf-topline"><div className="wf-title-block"><button className="wf-back" onClick={onBack} aria-label="返回合成路线"><ArrowLeft size={18}/></button><h1>实验流程设计</h1></div><div className="wf-top-actions"><span className={`wf-save-status ${store.hasUnsavedChanges ? 'is-warning' : ''}`}><span/>{store.hasUnsavedChanges ? '有未保存的更改' : store.lastSavedAt ? '已保存' : '本地草稿'}</span><button className="wf-button" onClick={saveDraft}><Save size={15}/>保存草稿</button><button className="wf-button wf-primary" onClick={() => { setTemplateName(doc.name === '未命名实验流程' ? '' : doc.name); setSaveOpen(true); }}><Plus size={16}/>保存为模板</button></div></div>
-    <div className="wf-document-bar"><div className="wf-name-field"><FileJson size={17}/><input aria-label="流程名称" value={doc.name} onChange={(event) => store.rename(event.target.value)} placeholder="未命名实验流程" maxLength={80}/></div><div className="wf-document-tools"><button className="wf-icon-button" disabled={!store.past.length} onClick={store.undo} aria-label="撤销" title="撤销 · ⌘Z"><Undo2 size={17}/></button><button className="wf-icon-button" disabled={!store.future.length} onClick={store.redo} aria-label="重做" title="重做 · ⌘⇧Z"><Redo2 size={17}/></button><i/><button className="wf-tool-button" onClick={autoLayout} disabled={!doc.nodes.length}><LayoutGrid size={15}/>自动布局</button><button className="wf-tool-button" onClick={() => importRef.current?.click()} disabled={loadingImport}>{loadingImport ? <LoaderCircle className="wf-spin" size={15}/> : <Upload size={15}/>}导入</button><button className="wf-tool-button" onClick={exportDocument}><Download size={15}/>导出</button><input ref={importRef} type="file" accept=".json,application/json" className="wf-hidden" onChange={(event) => void importFile(event.target.files?.[0])}/></div></div>
+    <div className="wf-command-row"><div className="wf-topline"><div className="wf-title-block"><button className="wf-back" onClick={onBack} aria-label="返回合成路线"><ArrowLeft size={18}/></button><h1>{reviewOnly?'模型路线评审':'实验流程设计'}</h1></div><div className="wf-top-actions"><span className={`wf-save-status ${store.hasUnsavedChanges ? 'is-warning' : ''}`}><span/>{store.hasUnsavedChanges ? '有未保存的更改' : store.lastSavedAt ? '已保存' : '本地草稿'}</span><button className="wf-button" onClick={saveDraft}><Save size={15}/>保存草稿</button><button className="wf-button wf-primary" onClick={() => { setTemplateName(doc.name === '未命名实验流程' ? '' : doc.name); setSaveOpen(true); }}><Plus size={16}/>保存为模板</button></div></div>
+    <div className="wf-document-bar"><div className="wf-name-field"><FileJson size={17}/><input aria-label="流程名称" value={doc.name} onChange={(event) => store.rename(event.target.value)} placeholder="未命名实验流程" maxLength={80}/></div><div className="wf-document-tools"><button className="wf-icon-button" disabled={!store.past.length} onClick={store.undo} aria-label="撤销" title="撤销 · ⌘Z"><Undo2 size={17}/></button><button className="wf-icon-button" disabled={!store.future.length} onClick={store.redo} aria-label="重做" title="重做 · ⌘⇧Z"><Redo2 size={17}/></button><i/><button className="wf-tool-button" onClick={autoLayout} disabled={!doc.nodes.length}><LayoutGrid size={15}/>自动布局</button><button className="wf-tool-button" onClick={() => importRef.current?.click()} disabled={loadingImport}>{loadingImport ? <LoaderCircle className="wf-spin" size={15}/> : <Upload size={15}/>}导入</button><button className="wf-tool-button" onClick={exportDocument}><Download size={15}/>导出</button><input ref={importRef} type="file" accept=".json,.txt,application/json,text/plain" className="wf-hidden" onChange={(event) => void importFile(event.target.files?.[0])}/></div></div>
     </div>
     {store.storageMessage && <div className="wf-storage-warning" role="alert"><AlertCircle size={15}/>{store.storageMessage}</div>}
     <div className="wf-workspace" data-unstarted={!doc.nodes.length}>
@@ -310,32 +425,49 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
           <button className="wf-library-close" aria-label="收起流程库" onClick={() => { setLibraryOpen(false); libraryControl.current?.focus(); }}><X size={16}/></button>
         </div>
         <div id="workflow-library-content" className="wf-library-content">
-        {libraryTab === 'platforms' ? <><div className="wf-search"><Search size={16}/><input aria-label="搜索平台或操作" placeholder="搜索平台或操作" value={query} onChange={(event) => setQuery(event.target.value)}/>{query && <button aria-label="清空搜索" onClick={() => setQuery('')}><X size={13}/></button>}</div><div className="wf-library-scroll"><div className="wf-basic-library"><h3>基础节点</h3>{(['start', 'end'] as const).map((kind) => <button key={kind} className={`wf-basic-item wf-basic-item--${kind}`} draggable onDragStart={(event) => startDrag(event, kind, kind)} onClick={() => add(kind, kind)}><span/><strong>{kind === 'start' ? '开始节点' : '结束节点'}</strong><Plus size={14}/></button>)}</div>{['分离与纯化', '反应与配液'].map((group) => <div className="wf-platform-group" key={group}><h3>{group}<span>{PLATFORMS.filter((platform) => platform.group === group).length}</span></h3>{PLATFORMS.filter((platform) => platform.group === group).map((platform) => {
+        {libraryTab === 'platforms' ? <><div className="wf-search"><Search size={16}/><input aria-label="搜索平台或操作" placeholder="搜索平台或操作" value={query} onChange={(event) => setQuery(event.target.value)}/>{query && <button aria-label="清空搜索" onClick={() => setQuery('')}><X size={13}/></button>}</div><div className="wf-library-scroll">
+        {(showGallery||stations.length>0) && <div className="ac-switch">
+          <button type="button" aria-pressed={showTrace} onClick={()=>{setCatalogMode(false);setQuery('');}}>{showGallery?'设备预览':'当前流程'}</button>
+          <button type="button" aria-pressed={catalogMode} onClick={()=>{setCatalogMode(true);setQuery('');}}>添加节点</button>
+        </div>}
+        {showTrace && showGallery ? <GalleryIndex code={previewCode} query={query} preview={pickPreview}/> :
+         showTrace ? <Trace nodes={doc.nodes} stations={stations} selected={selectedNodeId} query={query} onSelect={locateStep}
+          onReset={()=>{changeLabView(false);store.select(null);setFitQueued(true);}}/> : <><div className="wf-basic-library"><h3>基础节点</h3>{(['start', 'end'] as const).map((kind) => <button key={kind} className={`wf-basic-item wf-basic-item--${kind}`} draggable onDragStart={(event) => startDrag(event, kind, kind)} onClick={() => add(kind, kind)}><span/><strong>{kind === 'start' ? '开始节点' : '结束节点'}</strong><Plus size={14}/></button>)}</div>{['分离与纯化', '反应与配液'].map((group) => <div className="wf-platform-group" key={group}><h3>{group}<span>{PLATFORMS.filter((platform) => platform.group === group).length}</span></h3>{PLATFORMS.filter((platform) => platform.group === group).map((platform) => {
           const operations = OPERATIONS.filter((operation) => operation.platformId === platform.id);
           const search = query.trim().toLowerCase();
           if (search && !`${platform.name} ${platform.code} ${operations.map((operation) => operation.name).join(' ')}`.toLowerCase().includes(search)) return null;
           return <details className="wf-platform" key={platform.id} open={!!query || !!operations.length}><summary><span className={`wf-platform-icon tone-${platform.id}`}><FlaskConical size={16}/></span><span><strong>{platform.shortName}</strong><small>{platform.code}</small></span><ChevronDown size={14}/></summary><div className="wf-platform-operations"><button className="wf-add-container" draggable onDragStart={(event) => startDrag(event, 'platform', String(platform.id))} onClick={() => add('platform', String(platform.id))}><Plus size={14}/>添加平台容器</button>{operations.length ? operations.filter((operation) => !search || `${platform.name} ${platform.code} ${operation.name}`.toLowerCase().includes(search)).map((operation) => <button key={operation.code} className="wf-operation-item" draggable onDragStart={(event) => startDrag(event, 'operation', operation.code)} onClick={() => add('operation', operation.code)} title={`添加${operation.name}`}><GripVertical size={14}/><span>{operation.name}</span><small>{operation.fields.length} 参数</small><Plus size={13}/></button>) : <button className="wf-platform-placeholder" draggable onDragStart={(event) => startDrag(event, 'platform', String(platform.id))} onClick={() => add('platform', String(platform.id))}><Plus size={13}/><span>{platform.reserved ? '预留平台容器' : '操作定义待补充'}</span><small>待定义</small></button>}</div></details>;
-        })}</div>)}{query && !PLATFORMS.some((platform) => `${platform.name} ${platform.code} ${OPERATIONS.filter((operation) => operation.platformId === platform.id).map((operation) => operation.name).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && <div className="wf-no-search"><Search size={22}/><p>未找到匹配的操作</p></div>}</div></> : <div className="wf-template-library"><div className="wf-library-section-title">内置模板</div>{BUILTIN_TEMPLATES.map((template) => <button className="wf-template-card" key={template.id} onClick={() => requestLoad(builtinTemplate(template.id))}><strong>{template.name}<ChevronRight size={14} aria-hidden="true"/></strong><p>{template.description}</p></button>)}<div className="wf-library-section-title">我的模板 <span>{store.templates.length}</span></div>{store.templates.length ? store.templates.map((template) => <div className="wf-saved-template" key={template.id}><button onClick={() => requestLoad(template.document)}><FileJson size={17}/><span><strong>{template.name}</strong><small>{template.document.nodes.length} 个节点 · {new Date(template.savedAt).toLocaleDateString('zh-CN')}</small></span></button><button aria-label={`删除模板${template.name}`} onClick={() => store.deleteTemplate(template.id)}><Trash2 size={14}/></button></div>) : <div className="wf-template-empty">保存常用流程，下次直接复用。</div>}</div>}
+        })}</div>)}{query && !PLATFORMS.some((platform) => `${platform.name} ${platform.code} ${OPERATIONS.filter((operation) => operation.platformId === platform.id).map((operation) => operation.name).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) && <div className="wf-no-search"><Search size={22}/><p>未找到匹配的操作</p></div>}</>}</div></> : <div className="wf-template-library"><div className="wf-library-section-title">内置模板</div>{BUILTIN_TEMPLATES.map((template) => <button className="wf-template-card" key={template.id} onClick={() => requestLoad(builtinTemplate(template.id))}><strong>{template.name}<ChevronRight size={14} aria-hidden="true"/></strong><p>{template.description}</p></button>)}<div className="wf-library-section-title">我的模板 <span>{store.templates.length}</span></div>{store.templates.length ? store.templates.map((template) => <div className="wf-saved-template" key={template.id}><button onClick={() => requestLoad(template.document)}><FileJson size={17}/><span><strong>{template.name}</strong><small>{template.document.nodes.length} 个节点 · {new Date(template.savedAt).toLocaleDateString('zh-CN')}</small></span></button><button aria-label={`删除模板${template.name}`} onClick={() => store.deleteTemplate(template.id)}><Trash2 size={14}/></button></div>) : <div className="wf-template-empty">保存常用流程，下次直接复用。</div>}</div>}
         </div>
       </aside>
 
-      <WorkflowOperationList nodes={doc.nodes} selectedNodeId={selectedNodeId} onSelect={selectOperationFromList}/>
+      <WorkflowOperationList nodes={doc.nodes} selectedNodeId={selectedNodeId} onSelect={sceneActive ? id => {
+        setChoosing(false);
+        store.select(id);
+        requestAnimationFrame(() => canvasRef.current?.scrollIntoView({block:'nearest'}));
+      } : selectOperationFromList}/>
       <div className="wf-canvas-column"><div className="wf-canvas-meta">
-        {sceneAvailable?<div className="lab-modes">
-          <button aria-pressed={!sceneActive} onClick={()=>setScene(false)}><GitBranch size={14}/>流程图</button>
-          <button aria-pressed={sceneActive} onClick={()=>{setScene(true);if (!selected || selected.data.kind!=='operation')store.select(doc.nodes.find(n=>n.data.kind==='operation')!.id);}}><Beaker size={14}/>三维实验台</button>
-        </div>:<span>{doc.nodes.length?'工作画布':'空白草稿'}</span>}
-        {doc.nodes.some(n=>n.data.kind==='platform'||n.data.kind==='operation') &&
-          <PlatformSpace key={doc.id} nodes={doc.nodes} edges={doc.edges} current={selectedNodeId} onSelect={selectOperationFromList}/>}
+        <div className="lab-modes">
+          <button aria-pressed={!sceneActive} onClick={()=>changeLabView(false)}><GitBranch size={14}/>流程图</button>
+          <button aria-pressed={sceneActive} onClick={()=>changeLabView(true)}>
+            {hasReviews?<><Atom size={14}/>{reviewOnly?'三维结构':'三维联动'}</>:<><Beaker size={14}/>三维实验台</>}
+          </button>
+        </div>
+        {sceneActive && !showGallery && <button className="lab-launch lab-choose" onClick={()=>{
+          setChoosing(true);setCatalogMode(false);setLibraryTab('platforms');setQuery('');setValidationOpen(false);
+        }}><Plus size={15}/>选设备</button>}
+        {equipment.some(n=>n.data.kind==='platform'||n.data.kind==='operation') &&
+          <PlatformSpace key={doc.id} nodes={equipment} edges={doc.edges} current={selectedNodeId} onSelect={selectOperationFromList}/>}
         <AskHere label="问当前实验" question={selected?.data.kind==='operation'?'说明所选操作':'检查流程和缺失参数'}/>
         <div><span>{doc.nodes.length} 节点</span><i/><span>{doc.edges.length} 连线</span></div></div>
         {doc.route && <div className="wf-route-context">
           <GitBranch size={15}/><strong>{doc.route.target.name}</strong><span>{doc.route.routeName}</span>
           <span className="mapping-count">已关联 {doc.route.reactions.filter(r=>linkedReactions.has(r.id)).length} / {doc.route.reactions.length} 个反应</span>
+          {hasReviews&&<SavedEvidence document={reviewDocument}/>}
           <InspectMolecule name={doc.route.target.name} smiles={doc.route.target.smiles} label="目标 3D"/>
         </div>}
         {notice && dismissNotice !== notice && <div className="wf-inline-notice"><AlertCircle size={16}/><span>{notice}</span><button aria-label="收起导入说明" onClick={() => setDismissNotice(notice)}><X size={14}/></button></div>}
-        <div className="wf-canvas" data-scene={sceneActive||!doc.nodes.length} ref={canvasRef} onDrop={onDrop} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; }}>
+        <div className="wf-canvas" data-scene={sceneActive} ref={canvasRef} onDrop={onDrop} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; }}>
           <ReactFlow<FlowNode> nodes={flowNodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange}
             onNodeClick={(_, node) => store.select(node.id)} onEdgeClick={(_, edge) => store.select(null, edge.id)} onPaneClick={() => store.select(null)}
             onNodeDragStop={(_, node, nodes) => store.setPositions(Object.fromEntries((nodes.length ? nodes : [node]).map((item) => [item.id, item.position])))} onDelete={({ nodes, edges: removedEdges }) => store.remove(nodes.map(({ id }) => id), removedEdges.map(({ id }) => id))}
@@ -346,29 +478,41 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
             <Controls position="bottom-left" showInteractive={false} fitViewOptions={fitOptions}/>
             {doc.nodes.length > 6 && <MiniMap pannable zoomable position="bottom-right" style={{ width: 132, height: 88 }} nodeColor={(node) => node.data.kind === 'operation' ? 'var(--accent-text)' : 'var(--line)'} maskColor="var(--wf-map-mask)" nodeBorderRadius={5}/ >}
           </ReactFlow>
-          {active && !doc.nodes.length && <LabStart code={previewCode} preview={setPreviewCode} browse={browseTemplates} load={id=>{
-            applyTemplate(builtinTemplate(id));
-            if(id==='reference'){
-              const op=useWorkflow.getState().document.nodes.find(n=>n.data.operationCode===previewCode);
-              if (op) {store.select(op.id);setScene(true);}
-            }
-          }}/>}
-          {active && sceneActive && <LabView key={doc.id} nodes={doc.nodes} edges={doc.edges} choice={selectedNodeId} onSelect={id=>store.select(id)}/>}
-        </div><div className="wf-canvas-foot">{!doc.nodes.length?<span>示例尚未写入草稿 · 可旋转、拆分或选取设备</span>:sceneActive?<><span>仅展示操作和已有关联 · 不控制设备</span>{selected && <button type="button" onClick={()=>selectOperationFromList(selected.id)}>前往参数</button>}</>:<><span><GripVertical size={13}/>拖动编排</span><span><Link2 size={13}/>连接节点上下圆点</span><span>使用缩放控件查看全图</span></>}</div>
+          {active && showGallery && <LabStart code={previewCode} preview={pickPreview}
+            split={split} toggleSplit={toggleSplit} add={()=>add('operation',previewCode)}
+            onReturn={stations.length?()=>setChoosing(false):undefined}/>}
+          {active && sceneActive && !showGallery &&
+            <LabView key={doc.id} nodes={stations} edges={doc.edges} route={doc.route}
+              choice={selectedNodeId} split={split} toggleSplit={toggleSplit} onSelect={selectStation}/>}
+        </div><div className="wf-canvas-foot" hidden={showGallery}>{showGallery?null:sceneActive?<><span>{reviewing||reviewOnly?'仅供结构评审 · 未分配设备' :emptyCount?'空平台仅展示归属 · 不控制设备':'仅展示操作和已有关联 · 不控制设备'}</span>{selected && <button type="button" onClick={()=>selectOperationFromList(selected.id)}>{reviewing?'前往评审':'前往参数'}</button>}</>:<><span><GripVertical size={13}/>拖动编排</span><span><Link2 size={13}/>{reviewOnly?'连线表示评审依赖':'连接节点上下圆点'}</span><span>使用缩放控件查看全图</span></>}</div>
       </div>
 
-      <aside className="wf-inspector" aria-label="流程属性"><div className="wf-inspector-title"><Settings2 size={17}/><h2 ref={inspectorHeading} tabIndex={-1}>{selected ? '操作配置' : selectedEdge ? '连线配置' : !doc.nodes.length?'示例操作':'流程概览'}</h2><button className="wf-button wf-primary" aria-expanded={validationOpen} aria-controls={validationOpen ? 'workflow-validation-results' : undefined} onClick={showValidation}><ShieldCheck size={16}/>校验流程</button>{selected && <button className="wf-icon-button" aria-label="取消选择节点" onClick={() => store.select(null)}><PanelRightClose size={16}/></button>}</div><div className="wf-inspector-scroll" ref={inspectorContent}>
-        {!doc.nodes.length?<LabGuide preview={setPreviewCode} code={previewCode}/>:selected ? <><div className="wf-selected-hero" key={selected.id}>
+      <aside className="wf-inspector" aria-label="流程属性"><div className="wf-inspector-title"><Settings2 size={17}/><h2 ref={inspectorHeading} tabIndex={-1}>{showGallery?'设备详情':reviewing ? '路线评审' : selected ? '操作配置' : selectedEdge ? '连线配置' :'流程概览'}</h2><button className="wf-button wf-primary" aria-expanded={validationOpen} aria-controls={validationOpen ? 'workflow-validation-results' : undefined} onClick={showValidation}><ShieldCheck size={16}/>校验流程</button>{selected && !sceneActive && <button className="wf-icon-button" aria-label="取消选择节点" onClick={() => store.select(null)}><PanelRightClose size={16}/></button>}</div><div className="wf-inspector-scroll" ref={inspectorContent}>
+        {showGallery?<LabGuide code={previewCode} browse={browseTemplates} blank={!doc.nodes.length}
+          values={pendingValues[previewCode]}
+          update={(key,value)=>setPendingValues(draft=>({...draft,[previewCode]:{...draft[previewCode],[key]:value}}))}
+          load={id=>applyTemplate(builtinTemplate(id))}/>:selected ? <><div className="wf-selected-hero" key={selected.id}>
           <h3>{selected.data.operationName}</h3>
           <p><code>{selected.data.operationCode}</code>{selected.data.kind === 'operation' && <> · {platformById(selected.data.platformId)?.name}</>}</p>
         </div>
-          {selected.data.kind === 'platform' ? <div className="wf-placeholder-note"><LayoutGrid size={20}/><strong>平台容器 · {doc.nodes.filter((node) => node.parentId === selected.id).length} 个操作</strong><p>拖动标题移动整个平台；选中后拖动边框控制点调整尺寸。连线连接内部操作，平台本身不重复执行。</p><span>{Math.round(selected.width ?? 320)} × {Math.round(selected.height ?? 260)}</span>{OPERATIONS.some((operation) => operation.platformId === selected.data.platformId) ? <><span>向此平台添加操作</span>{OPERATIONS.filter((operation) => operation.platformId === selected.data.platformId).map((operation) => <button className="wf-button" key={operation.code} onClick={() => add('operation', operation.code)}>添加{operation.name}</button>)}</> : <p>尚无真实操作 schema，仅保留平台容器。</p>}</div> : selected.data.fields.length > 0 && <div className="wf-parameters">{selected.data.fields.map((field) => <ParameterField key={field.key} nodeId={selected.id} field={field} value={selected.data.parameters[field.key]} path={field.key} onChange={(value) => store.setParameter(selected.id, field.key, value)} issues={parameterIssues}/>)}</div>}
-          {selected.data.kind === 'operation' && <div className="wf-field"><label htmlFor="wf-platform-parent">所属平台容器</label><SelectField id="wf-platform-parent" ariaLabel="所属平台容器" value={selected.parentId ?? ''} onChange={(value) => { const error = store.reparent(selected.id, value); if (error) setToast(error); }} options={doc.nodes.filter((node) => node.data.kind === 'platform' && node.data.platformId === selected.data.platformId).map((node, index) => ({ value: node.id, label: `${node.data.operationName} · ${index + 1}` }))}/></div>}
-          {doc.route && selected.data.kind === 'operation' && <div className="wf-field"><label htmlFor="wf-reaction-link">关联反应</label><SelectField id="wf-reaction-link" ariaLabel="关联反应" value={selected.data.reactionId ?? ''} onChange={(value) => store.patchNode(selected.id, { reactionId: value || undefined })} options={[{ value: '', label: '暂不关联' }, ...doc.route.reactions.map((reaction, index) => ({ value: reaction.id, label: `${index + 1}. ${reaction.name}` }))]}/><small>仅建立来源关系，不填充实验条件。</small></div>}
-          <div className="wf-field"><label htmlFor="wf-note">操作备注</label><textarea id="wf-note" rows={3} value={selected.data.note} onChange={(event) => store.patchNode(selected.id, { note: event.target.value })} placeholder="补充当前操作的说明…"/></div>
+          {reviewing && <div className="wf-review-note">
+            <Atom size={17}/><div><strong>{selected.data.kind==='platform'?'评审分组':'模型预测 · 人工评审'}</strong>
+            <span>{selected.data.kind==='platform'?'分组记录反应之间的依赖。该分组不连接设备。':'这里只记录结构核对结果和依据。没有生成设备指令或实验条件。'}</span>
+            {issues.some(issue => issue.nodeId === selected.id && issue.code === 'review-link') &&
+              <span className="wf-review-link-warning">当前关联与原始预测有差异，请核对来源。</span>}
+            {selected.data.kind==='operation' && !sceneActive && <button className="wf-button" onClick={()=>{
+              setScene(true);
+              requestAnimationFrame(()=>canvasRef.current?.scrollIntoView({block:'nearest'}));
+            }}><Atom size={14}/>查看反应结构</button>}
+            </div>
+          </div>}
+          {selected.data.kind === 'platform' ? reviewing ? null : <div className="wf-placeholder-note"><LayoutGrid size={20}/><strong>平台容器 · {doc.nodes.filter((node) => node.parentId === selected.id).length} 个操作</strong><p>拖动标题移动整个平台；选中后拖动边框控制点调整尺寸。连线连接内部操作，平台本身不重复执行。</p><span>{Math.round(selected.width ?? 320)} × {Math.round(selected.height ?? 260)}</span>{OPERATIONS.some((operation) => operation.platformId === selected.data.platformId) ? <><span>向此平台添加操作</span>{OPERATIONS.filter((operation) => operation.platformId === selected.data.platformId).map((operation) => <button className="wf-button" key={operation.code} onClick={() => add('operation', operation.code)}>添加{operation.name}</button>)}</> : <p>尚无真实操作 schema，仅保留平台容器。</p>}</div> : selected.data.fields.length > 0 && <div className="wf-parameters"><WorkflowParameters nodeId={selected.id} fields={selected.data.fields} values={selected.data.parameters} onChange={(key,value)=>store.setParameter(selected.id,key,value)} issues={parameterIssues}/></div>}
+          {selected.data.kind === 'operation' && !reviewing && <div className="wf-field"><label htmlFor="wf-platform-parent">所属平台容器</label><SelectField id="wf-platform-parent" ariaLabel="所属平台容器" value={selected.parentId ?? ''} onChange={(value) => { const error = store.reparent(selected.id, value); if (error) setToast(error); }} options={doc.nodes.filter((node) => node.data.kind === 'platform' && node.data.platformId === selected.data.platformId).map((node, index) => ({ value: node.id, label: `${node.data.operationName} · ${index + 1}` }))}/></div>}
+          {doc.route && selected.data.kind === 'operation' && <div className="wf-field"><label htmlFor="wf-reaction-link">关联反应</label><SelectField id="wf-reaction-link" ariaLabel="关联反应" value={selected.data.reactionId ?? ''} onChange={(value) => store.patchNode(selected.id, { reactionId: value || undefined })} options={[{ value: '', label: '暂不关联' }, ...doc.route.reactions.map((reaction, index) => ({ value: reaction.id, label: `${index + 1}. ${reaction.name}` }))]}/><small>{reviewing?'修改关联不会改写预测时保存的结构。':'仅建立来源关系，不填充实验条件。'}</small></div>}
+          <div className="wf-field"><label htmlFor="wf-note">{reviewing?'评审备注':'操作备注'}</label><textarea id="wf-note" rows={3} value={selected.data.note} onChange={(event) => store.patchNode(selected.id, { note: event.target.value })} placeholder={reviewing?'补充评审要点…':'补充当前操作的说明…'}/></div>
           {doc.nodes.length > 1 && !['platform', 'end'].includes(selected.data.kind) && <div className="wf-field"><label htmlFor="wf-connect-target">连接到下一操作</label><div className="wf-connect-row"><SelectField id="wf-connect-target" ariaLabel="连接到下一操作" value={connectTarget} onChange={setConnectTarget} options={[{ value: '', label: '选择目标节点' }, ...doc.nodes.filter((node) => node.id !== selected.id && !['platform', 'start'].includes(node.data.kind)).map((node) => ({ value: node.id, label: `${node.data.operationName} · ${doc.nodes.indexOf(node) + 1}` }))]}/><button className="wf-icon-button" disabled={!connectTarget} title="连接操作" aria-label="连接操作" onClick={() => { connect(selected.id, connectTarget); setConnectTarget(''); }}><Link2 size={17}/></button></div></div>}
-          <div className="wf-node-actions">{!['start', 'end'].includes(selected.data.kind) && <button className="wf-button" onClick={() => store.duplicate(selected.id)}><Copy size={15}/>{selected.data.kind === 'platform' ? '复制平台' : '复制操作'}</button>}<button className="wf-button wf-danger" onClick={() => store.remove([selected.id])}><Trash2 size={15}/>删除</button></div>
-        </> : selectedEdge ? <><div className="wf-edge-preview"><Link2 size={29}/><strong>{doc.nodes.find((node) => node.id === selectedEdge.source)?.data.operationName}</strong><span>连接至</span><strong>{doc.nodes.find((node) => node.id === selectedEdge.target)?.data.operationName}</strong></div><button className="wf-button wf-danger" onClick={() => store.remove([], [selectedEdge.id])}><Trash2 size={15}/>删除连线</button></> : <><p className="wf-overview-copy">选择节点后可编辑参数、连线和备注。</p><div className="wf-overview-stats"><div><strong>{doc.nodes.filter((node) => node.data.kind === 'operation').length}</strong><span>已定义操作</span></div><div><strong>{unresolved}</strong><span>空平台</span></div><div><strong>{doc.edges.length}</strong><span>流程连线</span></div></div></>}
+          <div className="wf-node-actions">{!['start', 'end'].includes(selected.data.kind) && <button className="wf-button" onClick={() => store.duplicate(selected.id)}><Copy size={15}/>{reviewing?'复制评审':selected.data.kind === 'platform' ? '复制平台' : '复制操作'}</button>}<button className="wf-button wf-danger" onClick={() => store.remove([selected.id])}><Trash2 size={15}/>删除</button></div>
+        </> : selectedEdge ? <><div className="wf-edge-preview"><Link2 size={29}/><strong>{doc.nodes.find((node) => node.id === selectedEdge.source)?.data.operationName}</strong><span>连接至</span><strong>{doc.nodes.find((node) => node.id === selectedEdge.target)?.data.operationName}</strong></div><button className="wf-button wf-danger" onClick={() => store.remove([], [selectedEdge.id])}><Trash2 size={15}/>删除连线</button></> : <><p className="wf-overview-copy">{hasReviews?'选择评审节点核对模型结构、填写依据。评审节点不连接设备。':'选择节点后可编辑参数、连线和备注。'}</p><div className="wf-overview-stats"><div><strong>{doc.nodes.filter((node) => node.data.kind === 'operation').length}</strong><span>{reviewOnly?'评审节点':hasReviews?'评审与操作':'已定义操作'}</span></div><div><strong>{unresolved}</strong><span>空平台</span></div><div><strong>{doc.edges.length}</strong><span>流程连线</span></div></div></>}
         {validationOpen && <div id="workflow-validation-results" ref={validationResults} className="wf-validation-results" role="status" tabIndex={-1}><div><strong>校验结果</strong><button aria-label="收起校验结果" onClick={() => setValidationOpen(false)}><X size={14}/></button></div>{issues.length ? issues.map((issue, index) => <button className={`wf-issue ${issue.severity}`} key={`${issue.code}-${index}`} onClick={() => selectIssue(issue)}><AlertCircle size={15}/><span>{issue.nodeId && <strong>{doc.nodes.find((node) => node.id === issue.nodeId)?.data.operationName}</strong>}{issue.message}</span></button>) : <p className="wf-validation-pass"><CheckCircle2 size={17}/>结构与参数格式校验通过。</p>}<small>校验不验证化学可行性或设备可执行性。</small></div>}
       </div><div className="wf-inspector-footer"><div className="wf-validation-summary"><span className={errors.length ? 'has-errors' : ''}><span/>{errors.length ? `${errors.length} 项待修正` : warnings.length ? `${warnings.length} 项待确认` : '格式检查就绪'}</span></div></div></aside>
     </div>
@@ -386,46 +530,6 @@ function WorkflowWorkspace({ onBack, focusRequest, active = true }: WorkflowDesi
   </section>;
 }
 
-interface ParameterFieldProps {
-  nodeId: string;
-  field: PropertySchema;
-  value: unknown;
-  path: string;
-  onChange: (value: unknown) => void;
-  issues: ReadonlyMap<string, string[]>;
-}
-
-function ParameterField({ nodeId, field, value, path, onChange, issues }: ParameterFieldProps) {
-  const id = parameterId(nodeId, path);
-  const label = field.name || field.key;
-  const meta = field.meta_data;
-  const fixedUnit = meta?.unit_field ? undefined : meta?.unit;
-  const messages = issues.get(path) ?? [];
-  const errorId = `${id}-error`;
-  const helpId = `${id}-help`;
-  const feedback = messages.length ? <small id={errorId} className="wf-field-error">{messages.join(' ')}</small> : null;
-  const describedBy = [messages.length && errorId, field.description && helpId].filter(Boolean).join(' ') || undefined;
-  const fieldA11y = { 'aria-invalid': messages.length > 0 || undefined, 'aria-describedby': describedBy };
-  if (field.category === 'OBJECT') {
-    const object = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-    return <fieldset id={id} tabIndex={-1} {...fieldA11y} className={`wf-object ${messages.length ? 'has-error' : ''}`}>
-      <legend>{label}{field.required && <i>*</i>}<span>物料对象</span></legend>
-      {meta?.schema?.length ? meta.schema.map((child) => <ParameterField key={child.key} nodeId={nodeId} field={child} path={`${path}.${child.key}`} value={object[child.key]} onChange={(next) => onChange({ ...object, [child.key]: next })} issues={issues}/>) : <pre>{JSON.stringify(value, null, 2)}</pre>}
-      {field.description && <small className="wf-field-help" id={helpId}>{field.description}</small>}
-      {feedback}
-    </fieldset>;
-  }
-  return <div className={`wf-field ${messages.length ? 'has-error' : ''}`}>
-    <label htmlFor={id}>{label}{field.required && <i aria-hidden="true">*</i>}{fixedUnit && <span>{fixedUnit}</span>}</label>
-    {field.category === 'ENUM' ? <SelectField id={id} ariaLabel={label} {...fieldA11y} value={value === null || value === undefined ? '' : String(value)} onChange={(next) => onChange(meta?.options?.find((option) => String(option.value) === next)?.value ?? '')} options={[{ value: '', label: `请选择${label}` }, ...(meta?.options?.map((option) => ({ value: String(option.value), label: option.label })) ?? [])]}/>
-      : field.category === 'BOOLEAN' ? <SelectField id={id} ariaLabel={label} {...fieldA11y} value={String(value ?? '')} onChange={(next) => onChange(next === '' ? '' : next === 'true')} options={[{ value: '', label: '请选择' }, { value: 'true', label: '是' }, { value: 'false', label: '否' }]}/>
-      : isNumericField(field) ? <input id={id} type="number" inputMode={isIntegerField(field) ? 'numeric' : 'decimal'} step={isIntegerField(field) ? '1' : 'any'} min={meta?.quantity_for ? 0 : undefined} value={typeof value === 'number' || typeof value === 'string' ? value : ''} onChange={(event) => onChange(event.target.value === '' ? '' : Number(event.target.value))} placeholder="输入数值" {...fieldA11y}/>
-      : ['STRING', 'TEXT'].includes(field.category) ? <input id={id} value={typeof value === 'string' ? value : ''} maxLength={meta?.max_length} onChange={(event) => onChange(event.target.value)} placeholder={`输入${label}`} {...fieldA11y}/>
-      : <pre id={id} tabIndex={-1} className="wf-unknown-field">{JSON.stringify(value, null, 2)}<small>保留原值 · 暂不支持编辑此类型</small></pre>}
-    {field.description && <small id={helpId}>{field.description}</small>}
-    {feedback}
-  </div>;
-}
 
 function WorkflowModal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return <Modal open title={title} onClose={onClose} className="wf-modal wf-designer">{children}</Modal>;

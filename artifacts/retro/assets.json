@@ -1,0 +1,47 @@
+{
+  "upstream": "https://zenodo.org/records/11430881",
+  "reference": "https://github.com/MolecularAI/PaRoutes",
+  "snapshot": "https://huggingface.co/datasets/Ian-L/syntheseus-runtime/tree/32e8d70f9496d36a57c8b504fc19887aaadd8219",
+  "runtime": {
+    "python": "3.12.11",
+    "onnxruntime": "1.22.1",
+    "rdchiral": "1.1.0",
+    "rdkit": "2025.3.6",
+    "numpy": "1.26.4"
+  },
+  "files": [
+    {
+      "file": "model.onnx",
+      "path": "checkpoints/aizynthfinder/uspto_model_onnx/model.onnx",
+      "size": 91518243,
+      "sha256": "bd0a3cb74cd7068de474c8fb789a00a66bc42c75636d66510ccac585ebe928f8",
+      "md5": "b466a436b6a8eceaba8c14ef5e2a88c8"
+    },
+    {
+      "file": "uspto_filter_model.onnx",
+      "path": "checkpoints/aizynthfinder/uspto_model_onnx/aux/uspto_filter_model.onnx",
+      "size": 16788859,
+      "sha256": "ad29aa32bdfcbe37065045546493806cf04899c55386c438905d83fb14bb6320",
+      "md5": "ab0df54b62a0aeceecd68051f8dc3f2e"
+    },
+    {
+      "file": "uspto_templates.csv.gz",
+      "path": "checkpoints/aizynthfinder/uspto_model_onnx/aux/uspto_templates.csv.gz",
+      "size": 3313598,
+      "sha256": "a4f1945e90cfa195538320833d68aed38f14e2fcc2f8afb5d958bc920edcafbe",
+      "md5": "e8fb29d4dcd54073658000e212b7845a"
+    },
+    {
+      "file": "n1-stock.txt",
+      "path": "paroutes2/route_benchmarks/n1/stock.txt",
+      "size": 368802,
+      "sha256": "b8641e2028846d995953b30f7acd36e7521d0301159518d172497340a0bfb115"
+    },
+    {
+      "file": "n5-stock.txt",
+      "path": "paroutes2/route_benchmarks/n5/stock.txt",
+      "size": 360970,
+      "sha256": "199ec2d9fad0638c3ae53f2ea091dcd6bf9207a938b12ae1aa9429c37dd097af"
+    }
+  ]
+}

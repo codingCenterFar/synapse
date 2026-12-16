@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLibrary } from '../enterprise/launch';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Atom, ChevronRight, CircleHelp, GitBranch, Menu, Moon, Search, Sun, Workflow, Radar, X } from 'lucide-react';
 import { useWorkspace } from '../store/useWorkspace';
@@ -46,7 +47,14 @@ function HistoryButton({ navigate }: Pick<NavigationProps, 'navigate'>) {
 }
 
 export function StudioHeader({ view, navigate }: NavigationProps) {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  const [preference, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  const [labTheme, setLabTheme] = useState(() => {
+    try { return localStorage.getItem('synapse.lab.theme') === 'light' ? 'light' : 'dark'; }
+    catch { return 'dark'; }
+  });
+  const previewTheme = useLibrary(s=>s.previewTheme);
+  const theme = view === 'workflow' ? (previewTheme ?? labTheme) : preference;
+  useLayoutEffect(()=>{document.documentElement.dataset.theme=theme;},[theme]);
   const [dialog, setDialog] = useState<'command' | 'help' | 'navigation' | null>(null);
   const [query, setQuery] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
@@ -61,12 +69,14 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
+    useLibrary.setState({previewTheme:undefined});
     const root = document.documentElement;
     root.dataset.themeChanging = '';
     root.dataset.theme = next;
     requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeChanging));
-    setTheme(next);
-    try { localStorage.setItem('synapse.theme', next); } catch { /* Keep the current page usable in private mode. */ }
+    if (view==='workflow') setLabTheme(next);
+    else setTheme(next);
+    try { localStorage.setItem(view==='workflow'?'synapse.lab.theme':'synapse.theme', next); } catch { /* Keep the current page usable in private mode. */ }
   }
 
   useEffect(() => {

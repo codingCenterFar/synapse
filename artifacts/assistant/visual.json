@@ -1,0 +1,206 @@
+{
+  "config": {
+    "configFile": "/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/artifacts/assistant/visual.config.ts",
+    "rootDir": "/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/artifacts/assistant",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/test-results/assistant-visual",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目/artifacts/assistant",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "visual.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run preview -- --port 4187 --strictPort",
+      "url": "http://127.0.0.1:4187",
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "model.spec.ts",
+      "file": "model.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "local Qwen streams, follows conversation, stops on request and recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22307,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\n  explanation: \u001b[32m'分子构象是指分子内通过绕单键旋转等方式相互转换的空间排布。可类比为折叠台灯，连接不变，灯臂角度可变。整体旋转模型仅改变视角，不改变分子结构。'\u001b[39m,\n  follow: \u001b[32m'分子构象可比作折叠台灯，连接部分固定，灯臂角度可变。整体旋转模型仅改变视角，不改变分子结构。'\u001b[39m,\n  name: \u001b[32m'画布目标的中文名称是阿司匹林。'\u001b[39m,\n  routed: \u001b[32m'各个合成路径有多少步，分数分别是多少？\\n'\u001b[39m +\n    \u001b[32m'本机模型 · 调用工具\\n'\u001b[39m +\n    \u001b[32m'获取候选\\n'\u001b[39m +\n    \u001b[32m'2\\n'\u001b[39m +\n    \u001b[32m'选定路线\\n'\u001b[39m +\n    \u001b[32m'3\\n'\u001b[39m +\n    \u001b[32m'新建草稿\\n'\u001b[39m +\n    \u001b[32m'4\\n'\u001b[39m +\n    \u001b[32m'核对实验\\n'\u001b[39m +\n    \u001b[32m'找到 3 条候选\\n'\u001b[39m +\n    \u001b[32m'\\n'\u001b[39m +\n    \u001b[32m'尚未采用路线。以下按当前排序显示，分数来自内置演示。\\n'\u001b[39m +\n    \u001b[32m'\\n'\u001b[39m +\n    \u001b[32m'1. 直接乙酰化路线\\n'\u001b[39m +\n    \u001b[32m'1 步 · 96 分\\n'\u001b[39m +\n    \u001b[32m'2. 芳环羧化路线\\n'\u001b[39m +\n    \u001b[32m'2 步 · 90 分\\n'\u001b[39m +\n    \u001b[32m'3. 双分支汇聚路线\\n'\u001b[39m +\n    \u001b[32m'3 步 · 84 分\\n'\u001b[39m +\n    \u001b[32m'路线探索 · 阿司匹林 · 直接乙酰化路线 · 演示 · 9c980adc\\n'\u001b[39m +\n    \u001b[32m'对比前两条\\n'\u001b[39m +\n    \u001b[32m'重新提问\\n'\u001b[39m +\n    \u001b[32m'让模型解释'\u001b[39m\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:41:40.037Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dc8e0ece4e8d95fd0e53-7515b16f91506e46be40",
+          "file": "model.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "outline.spec.ts",
+      "file": "outline.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "check the header, assistant, light theme and mobile tool list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11577,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:42:03.016Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b2cf18066d84210d8614-bfa91147283ad5af77c6",
+          "file": "outline.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tour.spec.ts",
+      "file": "tour.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "follow a molecule through 3D inspection, route selection, an experiment and a scenario",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 45768,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:42:14.631Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c1c5de09969ac240453-328a24b597dc5d2b13f8",
+          "file": "tour.spec.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-16T09:41:39.032Z",
+    "duration": 381559.81799999997,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react';
 import { compareStructures } from '../routes/difference';
 import { MoleculeView } from './MoleculeView';
 import { moleculeIdentity } from '../lib/chemistry';
+import { coverageNote, predictionNote, usesReference } from '../assistant/bridge';
+import { predictionSource } from '../assistant/providers';
 import type { InferenceResult, SynthesisRoute } from '../types';
 import Modal from './ui/Modal';
 import './route-comparison.css';
@@ -63,9 +65,11 @@ function CountRow({ label, hint, values, unit }: {
   </tr>;
 }
 
-export function RouteComparison({ routes: [left, right], source, onClose }: {
+export function RouteComparison({ routes: [left, right], source, model, routeProvider, onClose }: {
   routes: [SynthesisRoute, SynthesisRoute];
   source: InferenceResult['source'];
+  model?: InferenceResult['model'];
+  routeProvider?: InferenceResult['routeProvider'];
   onClose: () => void;
 }) {
   const identities = new Map<string, string>();
@@ -73,7 +77,8 @@ export function RouteComparison({ routes: [left, right], source, onClose }: {
   const rightMaterials = startingMaterials(right, identities);
   const branches = (route: SynthesisRoute) => route.reactions.filter((reaction) => reaction.inputs.length > 1).length;
   const stepDelta = Math.abs(left.steps - right.steps);
-  const sourceLabel = source === 'demo' ? '演示数据' : '模型接口';
+  const reference = usesReference({source,model,routes:[left,right]});
+  const sourceLabel = source === 'demo' ? '演示数据' : predictionSource(routeProvider, model);
   const difference = useMemo(()=>compareStructures(left,right),[left,right]);
   return <Modal open onClose={onClose} title="比较两条路线" className="route-compare-dialog"
     description="并排核对反应步数、原料、分支和评分来源。">
@@ -100,15 +105,23 @@ export function RouteComparison({ routes: [left, right], source, onClose }: {
           </tr>
           <CountRow label="分支" hint="含多个前体的反应" values={[branches(left), branches(right)]} unit=" 个汇合步骤" />
           <CountRow label="综合评分" values={[left.score, right.score]} unit=" / 100" />
-          <CountRow label="原料可得性" values={[left.availability, right.availability]} unit="%" />
+          <CountRow label={reference ? '参考库命中率' : '原料可得性'} values={[left.availability, right.availability]} unit="%" />
+          {reference && (left.model || right.model) && <tr>
+            <th scope="row">命中 / 起始结构</th>
+            {[left,right].map(route=><td key={route.id}>
+              {route.model ? route.model.matched+' / '+route.model.total+(route.model.solved?'':' · 待核查') : '未提供'}
+            </td>)}
+          </tr>}
           <tr><th scope="row">来源</th><td>{sourceLabel}</td><td>{sourceLabel}</td></tr>
         </tbody>
       </table>
     </div>
     <div className="route-compare-notes">
       <h3>评分定义与缺失信息</h3>
-      <p>综合评分为来源给出的 0–100 路线评分。按综合评分排序时，分数从高到低排列。原料可得性为来源给出的百分比。</p>
-      <p>{source === 'demo' ? '两项分数均为演示值。' : '接口未提供评分算法或可得性计算依据。'} 当前结果未提供库存库位、实时数量或供应商信息。</p>
+      <p>{source==='demo'?'两项分数均为演示值。综合评分从高到低排序，原料可得性是示例百分比。':predictionNote+'评分不能解释为实验成功率。'}</p>
+      <p>{reference
+        ? (model?.stock ? '参考库为 '+model.stock+'。':'')+coverageNote+'未命中的起始结构仍待展开或核查来源。'
+        : (source==='api'?'可得性为接口提供的百分比。':'')+'当前结果未提供库存库位、实时数量或供应商信息。'}</p>
     </div>
   </Modal>;
 }

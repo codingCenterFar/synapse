@@ -1,0 +1,13 @@
+正在核对 Windows x64 离线包，请稍候…
+SHA-256 通过，共 3898 个文件，2592766926 字节。
+完成 import full 10 个文件 2026-12-16T13:07:56.170Z
+正在核对 Windows x64 离线包，请稍候…
+SHA-256 通过，共 3898 个文件，2592715003 字节。
+Isolated import DOI count: 36
+完成 rollback full 10 个文件 2026-12-16T13:20:44.161Z
+正在核对 Windows x64 离线包，请稍候…
+SHA-256 通过，共 3898 个文件，2592766926 字节。
+Rollback restored the complete original SHA-256 manifest.
+完成 import catalog 1 个文件 2026-12-16T13:19:37.961Z
+完成 rollback catalog 1 个文件 2026-12-16T13:20:56.951Z
+Catalog update and rollback checked.

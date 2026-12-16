@@ -2,11 +2,14 @@ import {
   Component, lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef,
   useState, type KeyboardEvent, type ReactNode,
 } from 'react';
-import { Atom, Box, Check, ChevronRight, CircleAlert, Copy, FileCode2, GitBranch, LoaderCircle, Settings2, Sparkles, X } from 'lucide-react';
+import * as Select from '@radix-ui/react-select';
+import { Atom, Box, Check, ChevronDown, ChevronRight, CircleAlert, Copy, Cpu, FileCode2, GitBranch, LoaderCircle, Play, Settings2, Sparkles, X } from 'lucide-react';
 import { Molecule } from 'openchemlib';
 import { EXAMPLES } from '../data/examples';
-import { moleculeIdentity, productSmiles, reactionProducts } from '../lib/chemistry';
-import { isDemoMode } from '../services/inference';
+import { moleculeIdentity, productSmiles, reactionProducts, validateInput } from '../lib/chemistry';
+import type { InferenceSource } from '../services/inference';
+import { externalRetro, intranetRouteEnabled } from '../services/network';
+import { bundledLocation, routeLabel, type ResearchSource } from '../assistant/providers';
 import { useWorkspace } from '../store/useWorkspace';
 import type { InferenceOptions, MoleculeInput } from '../types';
 import type { ChemicalEditorHandle } from './ChemicalEditor';
@@ -16,17 +19,73 @@ import { Tip } from './ui/Tip';
 import TargetConfirmation from './TargetConfirmation';
 import { useAssistantPage } from '../assistant/bridge';
 import {AskHere} from '../assistant/Trigger';
+import { useMission } from '../assistant/mission/launch';
+import './inference-source.css';
 
 const DrawingEditor = memo(lazy(() => import('../lib/chemistry-bootstrap').then(module => module.loadChemicalEditor())));
 const SpatialViewer = lazy(() => import('../spatial/SpatialViewer'));
-const demo = isDemoMode();
+type SourceChoice = 'auto' | InferenceSource;
+const remoteConfigured = Boolean(externalRetro());
+const intranet = intranetRouteEnabled();
+const sourceNames = { local:routeLabel('local'), demo:'内置演示', remote:intranet?'内网模型':'模型接口' };
+const defaultNote = intranet ? '优先使用已配置的内网模型。服务异常时会停止并提示。' :
+  remoteConfigured ? '手动推理使用已配置的接口，自主研究使用内置预测模型。' :
+  '手动推理按目标区分演示与模型。自主研究当前分子使用内置预测模型。';
+const sourceChoices = [
+  { value:'auto', label:'自动', detail:defaultNote },
+  ...(intranet ? [{ value:'remote', label:'内网模型', detail:'手动推理和自主研究均通过工作台调用内网路线服务。' }] : []),
+  { value:'local', label:sourceNames.local, detail:'所有目标均使用工作台内置的 AiZynthFinder。' },
+  { value:'demo', label:'仅演示', detail:'仅支持四个内置示例，不调用推理服务。' },
+] as const;
+
+function resolveSource(choice: SourceChoice, exampleId?: string): InferenceSource {
+  if (choice !== 'auto') return choice;
+  return remoteConfigured ? 'remote' : exampleId ? 'demo' : 'local';
+}
+
+function effectiveOptions(options: InferenceOptions, source: InferenceSource): InferenceOptions {
+  const maxRoutes = Math.min(options.maxRoutes, source === 'demo' ? 3 : source === 'local' ? 12 : Infinity);
+  const maxSteps = source === 'local' ? Math.min(options.maxSteps, 12) : options.maxSteps;
+  return options.maxRoutes === maxRoutes && options.maxSteps === maxSteps ? options : { ...options, maxRoutes, maxSteps };
+}
+
+function SourceSelector({choice, source, disabled, onChange}: {
+  choice: SourceChoice;
+  source?: InferenceSource;
+  disabled: boolean;
+  onChange: (next: SourceChoice) => void;
+}) {
+  const caption = choice === 'auto' ? '自动' + (source ? ' · ' + {local:bundledLocation(),demo:'演示',remote:intranet?'内网':'接口'}[source] : '') :
+    choice === 'demo' ? '仅演示' : sourceNames[choice];
+  return <Select.Root value={choice} disabled={disabled} onValueChange={value => onChange(value as SourceChoice)}>
+    <Select.Trigger className="ui-select-trigger design-source" aria-label="推理来源" data-source={source}
+      title={'推理来源 · ' + caption}>
+      <Cpu size={15} aria-hidden="true"/><Select.Value>{caption}</Select.Value>
+      <Select.Icon><ChevronDown size={14}/></Select.Icon>
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Content className="ui-select-content design-source-menu" position="popper" align="start" sideOffset={7} collisionPadding={10}>
+        <Select.Viewport className="ui-select-viewport">
+          <Select.Group>
+            <Select.Label>逆合成推理来源</Select.Label>
+            {sourceChoices.map(item => <Select.Item className="ui-select-item" value={item.value} key={item.value} textValue={item.label}>
+              <div><Select.ItemText>{item.label}</Select.ItemText><small>{item.detail}</small></div>
+              <Select.ItemIndicator><Check size={16}/></Select.ItemIndicator>
+            </Select.Item>)}
+          </Select.Group>
+        </Select.Viewport>
+      </Select.Content>
+    </Select.Portal>
+  </Select.Root>;
+}
 const exampleReaction = 'CC(=O)OC(C)=O.Oc1ccccc1C(=O)O>>CC(=O)Oc1ccccc1C(=O)O';
 const strategies = [
   { value: 'balanced', label: '综合平衡' },
   { value: 'shortest', label: '优先最短路线' },
   { value: 'available', label: '优先原料可得性' },
 ];
-const routeCounts = [1, 2, 3, 10, 30, 60, 120].map(value => ({ value: String(value), label: value + ' 条候选路线' }));
+const routeCounts = [1, 2, 3, 5, 8, 10, 12, 30, 60, 120].map(value => ({ value: String(value), label: value + ' 条候选路线' }));
+const localRouteCounts = routeCounts.filter(option => Number(option.value) <= 12);
 type Mode = 'draw' | 'smiles';
 
 function inputFor(text: string): MoleculeInput {
@@ -69,27 +128,33 @@ class EditorBoundary extends Component<{ children: ReactNode }, { failed: boolea
   }
 }
 
-function ExplorationSettings() {
-  const options = useWorkspace(state => state.options);
+function ExplorationSettings({source, options, pendingProduct}: {source: InferenceSource; options: InferenceOptions; pendingProduct: boolean}) {
   const setOptions = useWorkspace(state => state.setOptions);
+  const demo = source === 'demo';
+  const {maxRoutes} = options;
+  const note = {
+    demo:'仅支持内置示例，评分与可得性均为演示值。',
+    local:'AiZynthFinder · '+bundledLocation()+'预测。命中率来自 PaRoutes 参考库，实际库存待核对。',
+    remote:intranet?'目标和设置将交给内网路线服务。失败时不会切换到其他模型或演示数据。':'推理会将目标发送至已配置的模型接口。',
+  };
   return <section className="surface settings-card" aria-labelledby="design-settings-title">
     <div className="card-heading">
       <Settings2 size={16} aria-hidden="true"/>
       <h2 id="design-settings-title" tabIndex={-1}>探索设置</h2>
-      <span className="settings-source">{demo ? '本地演示' : '模型接口'}</span>
+      <span className="settings-source" aria-live="polite">{pendingProduct?'待选择产物':sourceNames[source]}</span>
     </div>
-    <SelectField id="strategy" label="路线推荐策略" value={options.strategy} options={strategies}
+    <SelectField id="strategy" label="路线推荐策略" value={options.strategy} options={source==='local'&&!pendingProduct?strategies.map(v=>v.value==='available'?{...v,label:'优先参考库命中率'}:v):strategies}
       onChange={value => setOptions({ strategy: value as InferenceOptions['strategy'] })}/>
     <div className="field-stack">
       <span className="field-label" id="route-count-label">候选路线数量</span>
       {demo ? <div className="route-count-options" role="group" aria-labelledby="route-count-label">
         {[1, 2, 3].map(value =>
-          <button key={value} type="button" aria-pressed={options.maxRoutes === value} onClick={() => setOptions({ maxRoutes: value })}>
+          <button key={value} type="button" aria-pressed={maxRoutes === value} onClick={() => setOptions({ maxRoutes: value })}>
             {value} 条
           </button>
         )}
-      </div> : <SelectField ariaLabel="更多候选路线数量" value={String(options.maxRoutes)}
-        onChange={value => setOptions({ maxRoutes: Number(value) })} options={routeCounts}/>}
+      </div> : <SelectField ariaLabel="更多候选路线数量" value={String(maxRoutes)}
+        onChange={value => setOptions({ maxRoutes: Number(value) })} options={source === 'local' ? localRouteCounts : routeCounts}/>}
     </div>
     <div>
       <div className="depth-label">
@@ -99,7 +164,7 @@ function ExplorationSettings() {
         style={{ backgroundSize: ((options.maxSteps - 1) / 11) * 100 + '% 4px, 100% 4px' }}
         onChange={event => setOptions({ maxSteps: event.target.valueAsNumber })}/>
     </div>
-    <p className="settings-source-note">{demo ? '当前使用内置示例，评分与可得性均为演示值。' : '推理会将目标发送至已配置的模型。'}</p>
+    <p className="settings-source-note">{pendingProduct?'选择目标产物后，按实际分子匹配工作台模型或内置示例。':note[source]}</p>
   </section>;
 }
 
@@ -129,20 +194,22 @@ const Examples = memo(function Examples({ selected, disabled, onLoad }: Examples
 
 interface DesignerProps {
   active: boolean;
-  onInfer: (input: MoleculeInput) => Promise<void>;
+  onInfer: (input: MoleculeInput, source?: InferenceSource) => Promise<void>;
 }
 
 export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer }: DesignerProps) {
   const editor = useRef<ChemicalEditorHandle>(null);
   const initialSmiles = useRef(useWorkspace.getState().input.smiles);
   const [mode, setMode] = useState<Mode>('draw');
+  const [choice, setChoice] = useState<SourceChoice>('auto');
   const [spatial, setSpatial] = useState(true);
   const [smiles, setSmiles] = useState(initialSmiles.current);
   const [ready, setReady] = useState(false);
   const [working, setWorking] = useState(false);
+  const [startingResearch, setStartingResearch] = useState(false);
   const [copied, setCopied] = useState(false);
   const [localError, setLocalError] = useState('');
-  const [confirmation, setConfirmation] = useState<{ input: MoleculeInput; choices: string[] } | null>(null);
+  const [confirmation, setConfirmation] = useState<{ input: MoleculeInput; choices: string[]; research: boolean } | null>(null);
   const inferenceError = useWorkspace(state => state.error);
   const clearError = useWorkspace(state => state.clearError);
   const error = localError || inferenceError;
@@ -156,9 +223,13 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
     return { products, target: products.length > 1 ? null : describeTarget(productSmiles(input)) };
   }, [deferredSmiles]);
   const { target, products } = preview;
-  const options = useWorkspace(s=>s.options);
+  const source = resolveSource(choice, target?.id);
+  const preference: ResearchSource | undefined = choice === 'auto' ? undefined : choice === 'remote' ? 'intranet' : choice;
+  const researchSource = preference ?? (intranet ? 'intranet' : 'local');
+  const options = effectiveOptions(useWorkspace(s=>s.options), source);
   useAssistantPage({view:'editor',name:target?.name??(products.length>1?'多个产物':'待定义目标'),
-    smiles:target?.smiles??'',raw:smiles,formula:target?.formula,atoms:target?.atoms,bonds:target?.bonds,products:products.length,mode,options,demo,
+    smiles:target?.smiles??'',raw:smiles,formula:target?.formula,atoms:target?.atoms,bonds:target?.bonds,products:products.length,mode,options,
+    demo:source==='demo', localModel:source==='local', routePreference:preference,
     ready:!working&&smiles===deferredSmiles&&(mode==='smiles'||ready),
     start:()=>start(smiles),
   },active);
@@ -167,6 +238,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
     if (!active) {
       request.current++;
       setWorking(false);
+      setStartingResearch(false);
       setConfirmation(null);
     }
   }, [active]);
@@ -238,31 +310,54 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
     void switchMode(next);
   }
 
-  async function submit(input: MoleculeInput) {
-    setConfirmation(null);
-    await onInfer({ ...input, name: describeTarget(productSmiles(input))?.name });
-  }
-
-  async function start(expected?:string) {
+  async function start(expected?: string, research = false, selected?: {input:MoleculeInput; targetSmiles:string}) {
     if (working || !active) return;
     const current = ++request.current;
     resetError();
+    setConfirmation(null);
+    setStartingResearch(research);
     setWorking(true);
     try {
-      const input = mode === 'draw' ? await editor.current!.read() : inputFor(smiles);
+      // Load the planner only on demand, then read the editor, not its debounced preview.
+      const planner = research ? await import('../assistant/mission/intent') : null;
+      if (current !== request.current) return;
+      const input = mode === 'draw' ? await editor.current!.read() : inputFor(inputField.current?.value ?? smiles);
       if (current !== request.current) return;
       if (expected !== undefined && expected.trim() !== input.smiles.trim() &&
         (input.mode==='reaction'||moleculeIdentity(expected)!==moleculeIdentity(input.smiles))) {
         throw new Error('结构已经变化，请按最新目标重新提问。');
       }
+      if (selected && selected.input.smiles !== input.smiles) throw new Error('反应式已更新，请重新选择产物。');
       const choices = productsFor(input);
-      if (choices.length > 1) setConfirmation({ input, choices });
-      else await submit(input);
+      if (choices.length > 1 && !selected) {
+        setConfirmation({ input, choices, research });
+        return;
+      }
+      const submitted = selected ? { ...input, targetSmiles: selected.targetSmiles } : input;
+      if (planner) {
+        const targetSmiles = productSmiles(validateInput(submitted));
+        const goal = planner.planGoal('研究当前分子，完成实验规划', targetSmiles, true, researchSource);
+        if (!goal || 'error' in goal) throw new Error(goal?.error ?? '请先确认目标分子的结构。');
+        useMission.getState().show({
+          ...goal, preference:options.strategy === 'balanced' ? 'score' : options.strategy,
+        });
+        return;
+      }
+      const resolved = describeTarget(productSmiles(submitted));
+      const actualSource = resolveSource(choice, resolved?.id);
+      // A large remote search limit must not be submitted to a smaller local engine.
+      const store = useWorkspace.getState();
+      const limits = effectiveOptions(store.options, actualSource);
+      if (limits !== store.options) store.setOptions(limits);
+      await onInfer({ ...submitted, name: resolved?.name }, actualSource);
     } catch (cause) {
       if (current === request.current) setLocalError(cause instanceof Error ? cause.message : '读取结构失败，请重试。');
       if (expected!==undefined) throw cause;
     } finally {
-      if (current === request.current) setWorking(false);
+      if (current === request.current) {
+        setStartingResearch(false);
+        setWorking(false);
+      }
     }
   }
 
@@ -297,9 +392,19 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
               settings?.scrollIntoView({ block: 'start' });
               settings?.focus({ preventScroll: true });
             }}><Settings2 size={15}/>探索设置</button>
-            <button className="button primary infer-button" disabled={working || (mode === 'draw' && !ready)} onClick={() => void start()}>
-              {working ? <LoaderCircle size={16} className="spin"/> : <Sparkles size={16}/>}开始逆合成推理
-            </button>
+            <div className="design-run-tools">
+              <SourceSelector choice={choice} source={target || remoteConfigured || choice !== 'auto' ? source : undefined}
+                disabled={working} onChange={value=>{resetError();setChoice(value);}}/>
+              <button className="button primary infer-button" disabled={working || (mode === 'draw' && !ready)} onClick={() => void start()}>
+                {working && !startingResearch ? <LoaderCircle size={16} className="spin"/> : <Sparkles size={16}/>}开始逆合成推理
+              </button>
+              <button type="button" className="button design-research-launch" aria-label="自主研究当前分子"
+                title={'直接研究当前分子 · '+routeLabel(researchSource)+' · 自动比较路线并生成评审草稿'}
+                disabled={working || (mode === 'draw' && !ready)}
+                onClick={() => void start(undefined, true)}>
+                {startingResearch ? <LoaderCircle size={16} className="spin"/> : <Play size={15}/>}<span>研究此分子</span><small>{researchSource==='intranet'?'内网':researchSource==='local'?bundledLocation():'演示'}</small>
+              </button>
+            </div>
           </div>
         </div>
         {error && <div className="error-banner" role="alert">
@@ -352,7 +457,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
         </div>
       </div>
       <aside className="design-inspector">
-        <ExplorationSettings/>
+        <ExplorationSettings source={source} options={options} pendingProduct={products.length>1&&choice==='auto'&&!remoteConfigured}/>
         <Examples selected={target?.id} disabled={working} onLoad={loadExample}/>
         <button type="button" className="button secondary design-return" onClick={() => {
           const primary = document.querySelector<HTMLButtonElement>('.infer-button');
@@ -367,7 +472,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
         return { smiles: value, name: detail?.id ? detail.name : '产物 ' + (index + 1) };
       })}
       onCancel={() => setConfirmation(null)}
-      onConfirm={targetSmiles => void submit({ ...confirmation.input, targetSmiles })}
+      onConfirm={targetSmiles => void start(undefined, confirmation.research, { input: confirmation.input, targetSmiles })}
     />}
   </section>;
 });

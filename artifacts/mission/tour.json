@@ -1,0 +1,64 @@
+{
+  "browser": "159.0.8154.59",
+  "playback": {
+    "width": 1512,
+    "height": 960,
+    "duration": 40.44,
+    "frames": [
+      3294907,
+      3201226,
+      3494256,
+      3244550,
+      2732710
+    ]
+  },
+  "images": [
+    {
+      "file": "welcome.png",
+      "stage": "structure",
+      "atMs": 5917
+    },
+    {
+      "file": "molecule.png",
+      "stage": "structure",
+      "atMs": 9266
+    },
+    {
+      "file": "routes.png",
+      "stage": "rank",
+      "atMs": 14351
+    },
+    {
+      "file": "lab.png",
+      "stage": "lab",
+      "atMs": 25408
+    },
+    {
+      "file": "report.png",
+      "stage": "report",
+      "atMs": 31494
+    }
+  ],
+  "questions": [
+    "研究阿司匹林，优先原料可得性，完成实验规划",
+    "为什么选这条？",
+    "改成最短路线",
+    "风险在哪里？"
+  ],
+  "answers": [
+    "第 3 条「双分支汇聚路线」，3 步 · 84 分 · 可得性 99%。演示候选共 3 条，符合条件 3 条。优先原料可得性高，其次评分高，仍相同则保留原顺序。首选「双分支汇聚路线」。",
+    "分别全程排除下列前体，减少的候选数不能相加。\n水杨酸 · 减少 3 条，将无可选路线\n乙酸酐 · 减少 3 条，将无可选路线\n苯酚 · 减少 2 条\n二氧化碳 · 减少 2 条\n乙酸 · 减少 1 条"
+  ],
+  "selected": [
+    "双分支汇聚路线",
+    "直接乙酰化路线"
+  ],
+  "saved": {
+    "batchId": "bc2262bd-9399-44a8-83ab-2f0851f74efe-mission",
+    "draftId": "workflow-ff90da32-bc45-4dd9-8cf3-d4b732404feb",
+    "routeId": "aspirin-direct"
+  },
+  "report": "report.md",
+  "requestsBlocked": [],
+  "errors": []
+}

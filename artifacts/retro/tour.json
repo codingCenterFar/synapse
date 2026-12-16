@@ -1,0 +1,83 @@
+{
+  "browser": "159.0.8154.59",
+  "playback": {
+    "width": 1512,
+    "height": 960,
+    "duration": 38.6,
+    "frames": [
+      5126819,
+      3384535,
+      3330867,
+      3473742,
+      3330477
+    ]
+  },
+  "timeline": [
+    {
+      "step": "custom molecule",
+      "atMs": 3072
+    },
+    {
+      "step": "first candidate",
+      "atMs": 11119
+    },
+    {
+      "step": "为什么选这条？",
+      "atMs": 13159
+    },
+    {
+      "step": "3D review 1",
+      "atMs": 20065
+    },
+    {
+      "step": "3D review 2",
+      "atMs": 22451
+    },
+    {
+      "step": "改成最短路线",
+      "atMs": 25364
+    },
+    {
+      "step": "fifth candidate",
+      "atMs": 25370
+    },
+    {
+      "step": "report downloaded",
+      "atMs": 31867
+    },
+    {
+      "step": "linked draft",
+      "atMs": 33682
+    },
+    {
+      "step": "3D handoff",
+      "atMs": 35503
+    }
+  ],
+  "model": {
+    "name": "AiZynthFinder USPTO ONNX",
+    "version": "USPTO · 11430881 / Synapse 1",
+    "dataset": "USPTO",
+    "stock": "PaRoutes v2 n1 + n5",
+    "elapsedMs": 578
+  },
+  "resultId": "retro-5a80deef-9695-4d5f-b125-df517baf261f",
+  "candidates": 5,
+  "first": "模型路线 01 · 2 步",
+  "reviewed": [
+    "rx-80a5b08d0abb17-1",
+    "rx-80a5b08d0abb17-2"
+  ],
+  "final": "模型路线 05 · 1 步",
+  "saved": {
+    "batchId": "retro-5a80deef-9695-4d5f-b125-df517baf261f-mission-api",
+    "draftId": "workflow-361e0113-0356-4cff-a066-b84a9bfa67c4",
+    "routeId": "local-691bdf69400ee8"
+  },
+  "report": "report.md",
+  "posts": [
+    "http://127.0.0.1:4194/__synapse/retro"
+  ],
+  "blocked": [],
+  "errors": []
+}

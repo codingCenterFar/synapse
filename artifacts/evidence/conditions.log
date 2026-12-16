@@ -1,0 +1,8 @@
+test_no_change_and_weak_match_abstain (__main__.EvidenceChecks.test_no_change_and_weak_match_abstain) ... ok
+test_roles_are_not_joint_measurements (__main__.EvidenceChecks.test_roles_are_not_joint_measurements) ... ok
+test_stored_identity_and_exclusion (__main__.EvidenceChecks.test_stored_identity_and_exclusion) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.714s
+
+OK

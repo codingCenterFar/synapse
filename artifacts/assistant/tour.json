@@ -1,0 +1,68 @@
+{
+  "browser": "159.0.8154.59",
+  "playback": {
+    "width": 1512,
+    "height": 960,
+    "duration": 45.12,
+    "frames": [
+      5203300,
+      3015120,
+      3178096,
+      3114412
+    ]
+  },
+  "images": [
+    {
+      "file": "editor.png",
+      "workspace": "editor"
+    },
+    {
+      "file": "measured.png",
+      "workspace": "editor"
+    },
+    {
+      "file": "routes.png",
+      "workspace": "routes"
+    },
+    {
+      "file": "workflow.png",
+      "workspace": "workflow"
+    },
+    {
+      "file": "lab.png",
+      "workspace": "workflow"
+    },
+    {
+      "file": "strategy.png",
+      "workspace": "strategy"
+    }
+  ],
+  "questions": [
+    "高亮氧原子",
+    "测量 1 号和 5 号原子的距离",
+    "找出最短路线，带我建实验草稿",
+    "在三维实验台查看过滤",
+    "哪些物料还要核对？",
+    "打开研究推演",
+    "如果乙酸酐不能外购呢？"
+  ],
+  "confirmations": [
+    "开始逆合成推理",
+    "采用「直接乙酰化路线」",
+    "新建实验草稿",
+    "载入参考流程",
+    "应用到当前推演"
+  ],
+  "distance": "3.68 Å",
+  "materials": [
+    "6*6滤膜",
+    "水",
+    "无水硫酸钙"
+  ],
+  "combinations": {
+    "before": "81 种",
+    "after": "6 种"
+  },
+  "modelCalls": 0,
+  "errors": []
+}

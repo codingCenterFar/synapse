@@ -32,6 +32,7 @@ test('hierarchy: platform containment, boundaries, parameters, persistence and t
   await page.goto('/#workflow');
   await expect(page.getByRole('region', { name: '实验流程设计器' })).toBeVisible();
   await page.getByRole('button', { name: '应用用户示例', exact: true }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await expect(canvasNodes(page)).toHaveCount(5);
   await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(0);
   await fit(page);
@@ -69,8 +70,10 @@ test('hierarchy: platform containment, boundaries, parameters, persistence and t
   await page.mouse.down(); await page.mouse.move(resizeBox.x + 50, resizeBox.y + 35, { steps: 8 }); await page.mouse.up();
   await expect.poll(async () => (await draft(page)).nodes.find((node: any) => node.id === cppGroup.id).width).toBeGreaterThan(widthBefore + 10);
 
+  await page.getByRole('button', { name: '添加节点', exact: true }).click();
   await page.getByRole('button', { name: '开始节点', exact: true }).click();
   await page.getByRole('button', { name: '结束节点', exact: true }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await expect(canvasNodes(page)).toHaveCount(7);
   await page.getByRole('button', { name: '自动布局', exact: true }).click(); await fit(page);
   doc = await draft(page);
@@ -130,6 +133,7 @@ test('hierarchy: platform containment, boundaries, parameters, persistence and t
   await expect(page.getByRole('status').filter({hasText:'已导入流程，保存为独立实验草稿。'})).toBeVisible();
   expect((await draft(page)).id).not.toBe(exported.id);
   await page.reload();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await expect(canvasNodes(page)).toHaveCount(7);
   await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(4);
   await fit(page);

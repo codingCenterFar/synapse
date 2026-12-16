@@ -1,0 +1,41 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+ ✓ src/routes/stress.test.ts (7 tests) 43ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":14.06,"totalMs":14.07,"width":1998,"height":700.5}
+
+ ✓ src/spatial/envelope.test.ts (2 tests) 169ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":188.77,"totalMs":188.78,"width":3510,"height":1826}
+
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 100ms
+ ✓ src/workflow/workflow.test.ts (27 tests) 86ms
+ ✓ src/workflow/materials.test.ts (9 tests) 33ms
+ ✓ src/services/inference.test.ts (13 tests) 787ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  543ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 781ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  561ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 5ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 26ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 4ms
+ ✓ src/assistant/logic.test.ts (27 tests) 94ms
+ ✓ src/scenarios/engine.test.ts (8 tests) 39ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 2ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":1521.81,"totalMs":1521.81,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1829ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  1526ms
+ ✓ src/spatial/conformer.test.ts (4 tests) 7990ms
+   ✓ read-only spatial models > validates the example graph, atom correspondence, added H and stereo uncertainty  7937ms
+
+ Test Files  15 passed (15)
+      Tests  135 passed (135)
+   Start at  17:40:16
+   Duration  8.55s (transform 944ms, setup 0ms, collect 4.26s, tests 11.99s, environment 2ms, prepare 1.15s)
+

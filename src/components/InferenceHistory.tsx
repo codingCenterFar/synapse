@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { ChevronRight, Clock3, Search, X } from 'lucide-react';
 import { productSmiles } from '../lib/chemistry';
+import { predictionSource } from '../assistant/providers';
 import type { InferenceBatch } from '../store/inference-history';
 import './inference-history.css';
 
@@ -69,7 +70,7 @@ function HistoryRecords({ history, activeBatchId, message, onOpen }: InferenceHi
                 <div className="inference-history-record-text">
                   <strong>{target}</strong>
                   <span>{dateFormat.format(new Date(batch.startedAt))} · 批次 {batch.id.slice(0, 8)}</span>
-                  <span>{batch.source === 'demo' ? '演示' : '模型接口'} · {statusLabel[batch.status]}{batch.result && ` · ${batch.result.routes.length} 条候选`}</span>
+                  <span>{batch.source === 'demo' ? '演示' : predictionSource(batch.result?.routeProvider)} · {statusLabel[batch.status]}{batch.result && ` · ${batch.result.routes.length} 条候选`}</span>
                   <span>{strategyLabel[batch.options.strategy]} · 最多 {batch.options.maxRoutes} 条候选 / {batch.options.maxSteps} 步</span>
                   {batch.result && <span>{adopted ? `已采用：${adopted.name}` : '未采用路线'}</span>}
                   {batch.error && <span>{batch.error}</span>}

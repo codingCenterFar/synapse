@@ -1,0 +1,118 @@
+{
+  "browser": "159.0.8154.59",
+  "playback": {
+    "width": 1512,
+    "height": 960,
+    "duration": 48.52,
+    "frames": [
+      2568609,
+      2770851,
+      3195468,
+      3410728,
+      3095846
+    ]
+  },
+  "timeline": [
+    {
+      "event": "custom molecule",
+      "atMs": 3352
+    },
+    {
+      "event": "lab.png",
+      "atMs": 16851
+    },
+    {
+      "event": "condition evidence",
+      "atMs": 21679
+    },
+    {
+      "event": "patents.png",
+      "atMs": 24135
+    },
+    {
+      "event": "papers.png",
+      "atMs": 27799
+    },
+    {
+      "event": "resumed",
+      "atMs": 29462
+    },
+    {
+      "event": "report checked",
+      "atMs": 37957
+    },
+    {
+      "event": "saved evidence reopened",
+      "atMs": 41141
+    },
+    {
+      "event": "replay.png",
+      "atMs": 45116
+    }
+  ],
+  "model": {
+    "name": "AiZynthFinder USPTO ONNX",
+    "version": "USPTO · 11430881 / Synapse 1",
+    "dataset": "USPTO",
+    "stock": "PaRoutes v2 n1 + n5",
+    "elapsedMs": 683
+  },
+  "resultId": "retro-09d20c73-b41b-45a6-bad8-9a00d3e77d13",
+  "candidates": 5,
+  "saved": {
+    "batchId": "retro-09d20c73-b41b-45a6-bad8-9a00d3e77d13-mission-api",
+    "draftId": "workflow-d5ae5827-292e-41b7-9ed9-7dc204ebe563",
+    "routeId": "local-80a5b08d0abb17"
+  },
+  "report": "report.md",
+  "posts": [
+    "http://127.0.0.1:4270/__synapse/retro",
+    "http://127.0.0.1:4270/__synapse/evidence"
+  ],
+  "blocked": [],
+  "errors": [],
+  "steps": [
+    {
+      "reactionId": "rx-80a5b08d0abb17-1",
+      "topic": "aldehyde oxidation",
+      "state": "ok",
+      "model": "USPTO_Condition · RxnKNN 1.0",
+      "patents": [
+        "US20100105904A1",
+        "US20090131457A1",
+        "US20100298288A1",
+        "US20140309227A1",
+        "US20100137586A1",
+        "US5679696",
+        "US20150087646A1",
+        "US20090054467A1"
+      ],
+      "doi": [
+        "10.1021/ie9018885",
+        "10.1021/ol301496m"
+      ],
+      "predictedRoles": 2
+    },
+    {
+      "reactionId": "rx-80a5b08d0abb17-2",
+      "topic": "esterification",
+      "state": "ok",
+      "model": "USPTO_Condition · RxnKNN 1.0",
+      "patents": [
+        "US20130331452A1",
+        "US20110206653A1",
+        "US4532343",
+        "US20030144329A1",
+        "US20060052374A1",
+        "US20060276532A1",
+        "US20090143358A1",
+        "US4243609"
+      ],
+      "doi": [
+        "10.1039/c4dt01133c",
+        "10.1016/j.molcata.2005.09.049"
+      ],
+      "predictedRoles": 1
+    }
+  ]
+}

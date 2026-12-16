@@ -46,15 +46,27 @@ test('interactive lab preview, linked selection, tour and exploded assembly neve
   await page.goto('/#workflow');
   const scene = page.locator('.wf-canvas .lab-scene');
   await expect(scene).toHaveAttribute('data-renderer', 'ready');
+  await expect(button(page, '三维实验台')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.wf-canvas .lab-track .lab-pin')).toHaveCount(6);
+  await expect(button(page, '合并层级')).toHaveAttribute('aria-pressed', 'true');
   const before = await draftState(page);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: info.outputPath('empty-lab.png') });
   const canvas = scene.locator('canvas');
+  // The gallery now has two rows. The top view puts station 02 in the
+  // middle of the back row, away from any occluding foreground equipment.
+  await button(page, '俯视实验台').click();
+  await page.waitForTimeout(950);
   const bounds = (await canvas.boundingBox())!;
-  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.44);
+  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height * 0.28 } });
+  await expect(button(page, '定位设备 2 过滤')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.lab-guide .lab-readout strong')).toContainText('过滤');
   await button(page, '预览干燥实验参数').click();
   await expect(button(page, '定位设备 3 干燥实验')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, '复位实验台视角').click();
+  await button(page, '合并层级').click();
+  await page.waitForTimeout(950);
+  await expect(button(page, '拆分层级')).toHaveAttribute('aria-pressed', 'false');
   const combined = await canvas.screenshot();
   await button(page, '拆分层级').click();
   await page.waitForTimeout(950);
@@ -124,6 +136,7 @@ test('lab fallback keeps editable workflows available', async ({ page }) => {
   await page.goto('/#workflow');
   await expect(page.locator('.lab-unavailable')).toBeVisible();
   await button(page, '应用用户示例').click();
+  await button(page, '流程图').click();
   await expect(page.locator('.wf-canvas .react-flow__node:visible')).toHaveCount(5);
   await expect(page.locator('.wf-canvas .react-flow__edge')).toHaveCount(0);
 });

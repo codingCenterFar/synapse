@@ -1,0 +1,54 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":15.48,"totalMs":15.48,"width":1998,"height":700.5}
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":277.03,"totalMs":277.03,"width":3510,"height":1826}
+
+ ✓ src/assistant/mission/intent.test.ts (23 tests) 1270ms
+   ✓ planning a research goal > requires a clear instruction in normal chat and accepts a standalone target in goal mode  669ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 1156ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  720ms
+ ✓ src/assistant/mission/analysis.test.ts (8 tests) 1036ms
+   ✓ single batch route analysis > only interprets availability as reference coverage when the API identifies the stock set  779ms
+ ✓ src/services/inference.test.ts (13 tests) 1345ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  826ms
+ ✓ src/assistant/mission/handoff.test.ts (15 tests) 1519ms
+   ✓ retaining a completed demo mission > retains the original 'aspirin' result, ordering, adoption and settings without touching the canvas  885ms
+ ✓ src/spatial/envelope.test.ts (2 tests) 156ms
+ ✓ src/assistant/mission/proposal.test.ts (5 tests) 553ms
+   ✓ API prediction review proposal > links one review per original reaction and respects dependency order without introducing equipment  469ms
+ ✓ src/assistant/mission/engine.test.ts (3 tests) 585ms
+   ✓ isolated autonomous research > runs real stages without contacting a configured inference service or persisting the draft  570ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 166ms
+ ✓ src/evidence/record.test.ts (25 tests) 791ms
+   ✓ evidence is bound to one model result, route and set of reaction ids > matches steps by id without mutating the incoming payload, original nodes or manual edits  551ms
+ ✓ src/routes/stress.test.ts (7 tests) 78ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":2322.06,"totalMs":2322.06,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 2749ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  2335ms
+ ✓ src/assistant/mission/insights.test.ts (20 tests) 186ms
+ ✓ src/workflow/workflow.test.ts (27 tests) 72ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 11ms
+ ✓ src/workflow/materials.test.ts (9 tests) 34ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 6ms
+ ✓ src/scenarios/engine.test.ts (8 tests) 114ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 4ms
+ ✓ src/assistant/logic.test.ts (31 tests) 88ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 5ms
+ ✓ src/spatial/conformer.test.ts (4 tests) 11247ms
+   ✓ read-only spatial models > validates the example graph, atom correspondence, added H and stereo uncertainty  11195ms
+
+ Test Files  22 passed (22)
+      Tests  238 passed (238)
+   Start at  21:18:06
+   Duration  12.04s (transform 1.08s, setup 0ms, collect 5.97s, tests 23.17s, environment 3ms, prepare 1.86s)
+

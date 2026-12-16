@@ -1,0 +1,1661 @@
+{
+  "version": 1,
+  "collectedAt": "2026-12-16T13:13:46.107Z",
+  "provider": "OpenAlex",
+  "source": "OpenAlex Works · Chemistry (16) · journal articles and reviews since 2000",
+  "license": "CC0",
+  "entries": [
+    {
+      "topic": "esterification",
+      "retrievedAt": "2026-12-16T13:12:22.653Z",
+      "papers": [
+        {
+          "title": "One‐Pot Oxidative Esterification and Amidation of Aldehydes",
+          "doi": "10.1002/chem.200800353",
+          "year": "2008",
+          "journal": "Chemistry - A European Journal",
+          "url": "https://doi.org/10.1002/chem.200800353",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Current developments in esterification reaction: A review on process and parameters",
+          "doi": "10.1016/j.jiec.2021.07.018",
+          "year": "2021",
+          "journal": "Journal of Industrial and Engineering Chemistry",
+          "url": "https://doi.org/10.1016/j.jiec.2021.07.018",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent developments in oxidative esterification and amidation of aldehydes",
+          "doi": "10.1016/j.tetlet.2016.06.115",
+          "year": "2016",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2016.06.115",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Nickel‐Catalyzed Esterification of Aliphatic Amides",
+          "doi": "10.1002/anie.201607856",
+          "year": "2016",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201607856",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cobalt‐Catalyzed Esterification of Amides",
+          "doi": "10.1002/chem.201702608",
+          "year": "2017",
+          "journal": "Chemistry - A European Journal",
+          "url": "https://doi.org/10.1002/chem.201702608",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Direct oxidative esterification of alcohols",
+          "doi": "10.1039/c4dt01133c",
+          "year": "2014",
+          "journal": "Dalton Transactions",
+          "url": "https://doi.org/10.1039/c4dt01133c",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Effect of water on sulfuric acid catalyzed esterification",
+          "doi": "10.1016/j.molcata.2005.09.049",
+          "year": "2005",
+          "journal": "Journal of Molecular Catalysis A Chemical",
+          "url": "https://doi.org/10.1016/j.molcata.2005.09.049",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Fluoride‐Catalyzed Esterification of Amides",
+          "doi": "10.1002/chem.201800336",
+          "year": "2018",
+          "journal": "Chemistry - A European Journal",
+          "url": "https://doi.org/10.1002/chem.201800336",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A Metal‐Free Oxidative Esterification of the Benzyl CH Bond",
+          "doi": "10.1002/adsc.201100920",
+          "year": "2012",
+          "journal": "Advanced Synthesis & Catalysis",
+          "url": "https://doi.org/10.1002/adsc.201100920",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Palladium‐Catalyzed Aerobic Oxidative Direct Esterification of Alcohols",
+          "doi": "10.1002/anie.201008073",
+          "year": "2011",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201008073",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Thioesters synthesis: recent adventures in the esterification of thiols",
+          "doi": "10.1080/17415993.2015.1075023",
+          "year": "2015",
+          "journal": "Journal of Sulfur Chemistry",
+          "url": "https://doi.org/10.1080/17415993.2015.1075023",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "ester hydrolysis",
+      "retrievedAt": "2026-12-16T13:12:24.538Z",
+      "papers": [
+        {
+          "title": "Metallomicelles as potent catalysts for the ester hydrolysis reactions in water",
+          "doi": "10.1016/j.ccr.2009.01.016",
+          "year": "2009",
+          "journal": "Coordination Chemistry Reviews",
+          "url": "https://doi.org/10.1016/j.ccr.2009.01.016",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The role of metal ions in phosphate ester hydrolysis",
+          "doi": "10.1039/b701274h",
+          "year": "2007",
+          "journal": "Organic & Biomolecular Chemistry",
+          "url": "https://doi.org/10.1039/b701274h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent Advances in Heterogeneous Catalytic Systems Containing Metal Ions for Phosphate Ester Hydrolysis",
+          "doi": "10.1002/chem.202002333",
+          "year": "2020",
+          "journal": "Chemistry - A European Journal",
+          "url": "https://doi.org/10.1002/chem.202002333",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Model Studies of the Kinetics of Ester Hydrolysis under Stretching Force",
+          "doi": "10.1002/anie.201300746",
+          "year": "2013",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201300746",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The Thermodynamics of Phosphate versus Phosphorothioate Ester Hydrolysis",
+          "doi": "10.1021/jo0511997",
+          "year": "2005",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo0511997",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Molecular Dynamics Prediction of the Mechanism of Ester Hydrolysis in Water",
+          "doi": "10.1021/ja8050525",
+          "year": "2008",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja8050525",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Ester hydrolysis: Conditions for acid autocatalysis and a kinetic switch",
+          "doi": "10.1016/j.tet.2017.05.049",
+          "year": "2017",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/j.tet.2017.05.049",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Phosphate Ester Hydrolysis: Metal Complexes As Purple Acid Phosphatase and Phosphotriesterase Analogues",
+          "doi": "10.1002/ejic.200900231",
+          "year": "2009",
+          "journal": "European Journal of Inorganic Chemistry",
+          "url": "https://doi.org/10.1002/ejic.200900231",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Theoretical Evaluation of pKa in Phosphoranes: Implications for Phosphate Ester Hydrolysis",
+          "doi": "10.1021/ja011373i",
+          "year": "2002",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja011373i",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Efficient Catalysis of Phosphate Ester Hydrolysis by Bare Silica",
+          "doi": "10.1021/acs.jpcc.0c04854",
+          "year": "2020",
+          "journal": "The Journal of Physical Chemistry C",
+          "url": "https://doi.org/10.1021/acs.jpcc.0c04854",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Evaluation of the Ser-His Dipeptide, a Putative Catalyst of Amide and Ester Hydrolysis",
+          "doi": "10.1021/acs.orglett.6b01279",
+          "year": "2016",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/acs.orglett.6b01279",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "amide bond formation",
+      "retrievedAt": "2026-12-16T13:12:25.663Z",
+      "papers": [
+        {
+          "title": "Amide bond formation: beyond the myth of coupling reagents",
+          "doi": "10.1039/b701677h",
+          "year": "2009",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/b701677h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Nonclassical Routes for Amide Bond Formation",
+          "doi": "10.1021/acs.chemrev.6b00237",
+          "year": "2016",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.6b00237",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal-catalysed approaches to amide bond formation",
+          "doi": "10.1039/c0cs00196a",
+          "year": "2011",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/c0cs00196a",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Carbonyl Compounds′ Journey to Amide Bond Formation",
+          "doi": "10.1002/asia.201801560",
+          "year": "2019",
+          "journal": "Chemistry - An Asian Journal",
+          "url": "https://doi.org/10.1002/asia.201801560",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanochemical Methods for Amide Bond Formation",
+          "doi": "10.1021/acs.chemrev.5c00534",
+          "year": "2026",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.5c00534",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Advances in Metal‐Free Transamidation: A Sustainable Approach to Amide Bond Formation",
+          "doi": "10.1002/asia.202500327",
+          "year": "2025",
+          "journal": "Chemistry - An Asian Journal",
+          "url": "https://doi.org/10.1002/asia.202500327",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A green chemistry perspective on catalytic amide bond formation",
+          "doi": "10.1038/s41929-018-0211-5",
+          "year": "2019",
+          "journal": "Nature Catalysis",
+          "url": "https://doi.org/10.1038/s41929-018-0211-5",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Evolution of amide bond formation",
+          "doi": "10.3998/ark.5550190.0011.816",
+          "year": "2010",
+          "journal": "ARKIVOC",
+          "url": "https://doi.org/10.3998/ark.5550190.0011.816",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Contemporary Approaches for Amide Bond Formation",
+          "doi": "10.1002/adsc.202301018",
+          "year": "2023",
+          "journal": "Advanced Synthesis & Catalysis",
+          "url": "https://doi.org/10.1002/adsc.202301018",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Amide Bond Formation Strategies: Latest Advances on a Dateless Transformation",
+          "doi": "10.1002/ejoc.202000080",
+          "year": "2020",
+          "journal": "European Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1002/ejoc.202000080",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent developments in catalytic amide bond formation",
+          "doi": "10.1002/pep2.24210",
+          "year": "2020",
+          "journal": "Peptide Science",
+          "url": "https://doi.org/10.1002/pep2.24210",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "amide hydrolysis",
+      "retrievedAt": "2026-12-16T13:12:26.526Z",
+      "papers": [
+        {
+          "title": "On the Role of Water in Amide Hydrolysis",
+          "doi": "10.1002/ejoc.200400316",
+          "year": "2004",
+          "journal": "European Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1002/ejoc.200400316",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Theoretical Study of the Mechanisms of Acid-Catalyzed Amide Hydrolysis in Aqueous Solution",
+          "doi": "10.1021/jp034175h",
+          "year": "2003",
+          "journal": "The Journal of Physical Chemistry B",
+          "url": "https://doi.org/10.1021/jp034175h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Far beyond primary poly(vinylamine)s through free radical copolymerization and amide hydrolysis",
+          "doi": "10.1039/c5py01325a",
+          "year": "2016",
+          "journal": "Polymer Chemistry",
+          "url": "https://doi.org/10.1039/c5py01325a",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Effect of Cyclodextrin on the Intramolecular Catalysis of Amide Hydrolysis",
+          "doi": "10.1021/jo001011d",
+          "year": "2001",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo001011d",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Water proton NMR detection of amide hydrolysis and diglycine dimerization",
+          "doi": "10.1039/c8cc03935f",
+          "year": "2018",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/c8cc03935f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Amide Hydrolysis Reaction Using tert-Butyl Nitrite",
+          "doi": "10.6023/cjoc202310004",
+          "year": "2024",
+          "journal": "Chinese Journal of Organic Chemistry",
+          "url": "https://doi.org/10.6023/cjoc202310004",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Car–Parrinello molecular dynamics simulation of base-catalyzed amide hydrolysis in aqueous solution",
+          "doi": "10.1016/j.cplett.2003.11.015",
+          "year": "2003",
+          "journal": "Chemical Physics Letters",
+          "url": "https://doi.org/10.1016/j.cplett.2003.11.015",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Analyzing the efficiency in intramolecular amide hydrolysis of Kirby’s N-alkylmaleamic acids – A computational approach",
+          "doi": "10.1016/j.comptc.2011.07.025",
+          "year": "2011",
+          "journal": "Computational and Theoretical Chemistry",
+          "url": "https://doi.org/10.1016/j.comptc.2011.07.025",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Synthesis of a novel diarylphosphinic acid: a distorted ground state mimic and transition state analogue for amide hydrolysis",
+          "doi": "10.1016/s0040-4020(01)01048-1",
+          "year": "2001",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/s0040-4020(01)01048-1",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Investigation of the complex reaction coordinate of acid catalyzed amide hydrolysis from molecular dynamics simulations",
+          "doi": "10.1016/j.chemphys.2004.01.016",
+          "year": "2004",
+          "journal": "Chemical Physics",
+          "url": "https://doi.org/10.1016/j.chemphys.2004.01.016",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Reconstructing reactivity in dynamic host–guest systems at atomistic resolution: amide hydrolysis under confinement in the cavity of a coordination cage",
+          "doi": "10.1039/d2sc02000a",
+          "year": "2022",
+          "journal": "Chemical Science",
+          "url": "https://doi.org/10.1039/d2sc02000a",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "ether synthesis",
+      "retrievedAt": "2026-12-16T13:12:28.305Z",
+      "papers": [
+        {
+          "title": "Hindered dialkyl ether synthesis with electrogenerated carbocations",
+          "doi": "10.1038/s41586-019-1539-y",
+          "year": "2019",
+          "journal": "Nature",
+          "url": "https://doi.org/10.1038/s41586-019-1539-y",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent Advances in Diaryl Ether Synthesis",
+          "doi": "10.1016/s0040-4020(00)00257-x",
+          "year": "2000",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/s0040-4020(00)00257-x",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Decarbonylative Diaryl Ether Synthesis by Pd and Ni Catalysis",
+          "doi": "10.1021/jacs.7b00049",
+          "year": "2017",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/jacs.7b00049",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Methods for Vinyl Ether Synthesis",
+          "doi": "10.1055/s-0030-1258166",
+          "year": "2010",
+          "journal": "Synthesis",
+          "url": "https://doi.org/10.1055/s-0030-1258166",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent Progress in Diaryl Ether Synthesis",
+          "doi": "10.1055/s-2006-942440",
+          "year": "2006",
+          "journal": "Synthesis",
+          "url": "https://doi.org/10.1055/s-2006-942440",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A review on the advancement of ether synthesis from organic solvent to water",
+          "doi": "10.1039/c6ra12914e",
+          "year": "2016",
+          "journal": "RSC Advances",
+          "url": "https://doi.org/10.1039/c6ra12914e",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Programmable Ether Synthesis Enabled by Oxa-Matteson Reaction",
+          "doi": "10.1021/jacs.2c03621",
+          "year": "2022",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/jacs.2c03621",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Dimethyl ether synthesis via methanol dehydration: Effect of zeolite structure",
+          "doi": "10.1016/j.apcata.2015.06.017",
+          "year": "2015",
+          "journal": "Applied Catalysis A General",
+          "url": "https://doi.org/10.1016/j.apcata.2015.06.017",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "An efficient catalyst system for diaryl ether synthesis from aryl chlorides",
+          "doi": "10.1016/j.tetlet.2005.03.033",
+          "year": "2005",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2005.03.033",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cyclic ether synthesis from diols using trimethyl phosphate",
+          "doi": "10.1039/c7cc01514c",
+          "year": "2017",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/c7cc01514c",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Zinc-catalyzed Williamson ether synthesis in the absence of base",
+          "doi": "10.1016/j.tetlet.2004.10.009",
+          "year": "2004",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2004.10.009",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "alcohol oxidation",
+      "retrievedAt": "2026-12-16T13:12:29.354Z",
+      "papers": [
+        {
+          "title": "Recent Advances in Copper Catalyzed Alcohol Oxidation in Homogeneous Medium",
+          "doi": "10.3390/molecules25030748",
+          "year": "2020",
+          "journal": "Molecules",
+          "url": "https://doi.org/10.3390/molecules25030748",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Electrochemical Alcohol Oxidation Mediated by TEMPO‐like Nitroxyl Radicals",
+          "doi": "10.1002/open.201600086",
+          "year": "2017",
+          "journal": "ChemistryOpen",
+          "url": "https://doi.org/10.1002/open.201600086",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal-organic-framework-based materials as green catalysts for alcohol oxidation",
+          "doi": "10.1016/s1872-2067(23)64451-1",
+          "year": "2023",
+          "journal": "CHINESE JOURNAL OF CATALYSIS (CHINESE VERSION)",
+          "url": "https://doi.org/10.1016/s1872-2067(23)64451-1",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Homogeneous Transition Metal Catalysis of Acceptorless Dehydrogenative Alcohol Oxidation: Applications in Hydrogen Storage and to Heterocycle Synthesis",
+          "doi": "10.1021/acs.chemrev.6b00556",
+          "year": "2017",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.6b00556",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanism of Copper(I)/TEMPO-Catalyzed Aerobic Alcohol Oxidation",
+          "doi": "10.1021/ja3117203",
+          "year": "2013",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja3117203",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Highly Efficient, Organocatalytic Aerobic Alcohol Oxidation",
+          "doi": "10.1021/ja110940c",
+          "year": "2011",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja110940c",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanism of Alcohol Oxidation Mediated by Copper(II) and Nitroxyl Radicals",
+          "doi": "10.1021/ja5070137",
+          "year": "2014",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja5070137",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Selective Benzyl Alcohol Oxidation over Pd Catalysts",
+          "doi": "10.3390/catal8100431",
+          "year": "2018",
+          "journal": "Catalysts",
+          "url": "https://doi.org/10.3390/catal8100431",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Alcohol oxidation by flavoenzymes",
+          "doi": "10.1515/bmc-2014-0016",
+          "year": "2014",
+          "journal": "BioMolecular Concepts",
+          "url": "https://doi.org/10.1515/bmc-2014-0016",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Pd on carbon nanotubes for liquid phase alcohol oxidation",
+          "doi": "10.1016/j.cattod.2009.06.009",
+          "year": "2009",
+          "journal": "Catalysis Today",
+          "url": "https://doi.org/10.1016/j.cattod.2009.06.009",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Transition-Metal-Free: A Highly Efficient Catalytic Aerobic Alcohol Oxidation Process",
+          "doi": "10.1021/ja031765k",
+          "year": "2004",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja031765k",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "carbonyl reduction",
+      "retrievedAt": "2026-12-16T13:12:30.379Z",
+      "papers": [
+        {
+          "title": "Self-regeneration of a silylium ion catalyst in carbonyl reduction",
+          "doi": "10.1039/c0cc02139c",
+          "year": "2011",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/c0cc02139c",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Aliphatic carbonyl reduction promoted by palladium catalysts under mild conditions",
+          "doi": "10.1016/j.apcata.2010.03.008",
+          "year": "2010",
+          "journal": "Applied Catalysis A General",
+          "url": "https://doi.org/10.1016/j.apcata.2010.03.008",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Activation of sodium borohydride via carbonyl reduction for the synthesis of amine- and phosphine-boranes",
+          "doi": "10.1039/d1dt03495b",
+          "year": "2021",
+          "journal": "Dalton Transactions",
+          "url": "https://doi.org/10.1039/d1dt03495b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Fused Benzo[b]fluorenols: Palladium‐Catalyzed Intramolecular Dehydroaromatization and Carbonyl Reduction",
+          "doi": "10.1002/adsc.201200108",
+          "year": "2012",
+          "journal": "Advanced Synthesis & Catalysis",
+          "url": "https://doi.org/10.1002/adsc.201200108",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Diastereoselective sulfonate-directed carbonyl reduction of γ-keto-sulfonates",
+          "doi": "10.1016/j.tetlet.2019.03.065",
+          "year": "2019",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2019.03.065",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Selective Carbonyl Reduction in Unsaturated Esters and Aldehydes by Transfer Hydrogenation",
+          "doi": "10.1021/acs.organomet.5c00094",
+          "year": "2025",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/acs.organomet.5c00094",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Catalytic Reductive Coupling of Epoxides and Aldehydes: Epoxide‐Ring Opening Precedes Carbonyl Reduction",
+          "doi": "10.1002/anie.200461705",
+          "year": "2004",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.200461705",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric carbonyl reduction with borane catalyzed by chiral phosphinamides derived from l-amino acid",
+          "doi": "10.1016/s0957-4166(02)00789-9",
+          "year": "2003",
+          "journal": "Tetrahedron Asymmetry",
+          "url": "https://doi.org/10.1016/s0957-4166(02)00789-9",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The remarkable promotion of in situ formed Pt-cobalt oxide interfacial sites on the carbonyl reduction to allylic alcohols",
+          "doi": "10.1016/j.mcat.2018.05.028",
+          "year": "2018",
+          "journal": "Molecular Catalysis",
+          "url": "https://doi.org/10.1016/j.mcat.2018.05.028",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Aqueous “Green” Organometallic Chemistry: Structure of the Molybdocene Monohydride Used for Carbonyl Reduction in Water",
+          "doi": "10.1021/om0105829",
+          "year": "2001",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/om0105829",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Carbonyl Reduction of Acylsilanes Mediated by Turbo Grignard",
+          "doi": "10.6023/cjoc202510034",
+          "year": "2026",
+          "journal": "Chinese Journal of Organic Chemistry",
+          "url": "https://doi.org/10.6023/cjoc202510034",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "reductive amination",
+      "retrievedAt": "2026-12-16T13:12:31.510Z",
+      "papers": [
+        {
+          "title": "Reductive Amination in the Synthesis of Pharmaceuticals",
+          "doi": "10.1021/acs.chemrev.9b00383",
+          "year": "2019",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.9b00383",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Transition-Metal-Catalyzed Reductive Amination Employing Hydrogen",
+          "doi": "10.1021/acs.chemrev.0c00248",
+          "year": "2020",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.0c00248",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Enantioselective Organocatalytic Reductive Amination",
+          "doi": "10.1021/ja057222n",
+          "year": "2005",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja057222n",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Direct Asymmetric Reductive Amination",
+          "doi": "10.1021/ja905143m",
+          "year": "2009",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja905143m",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Hitchhiker’s Guide to Reductive Amination",
+          "doi": "10.1055/s-0037-1611788",
+          "year": "2019",
+          "journal": "Synthesis",
+          "url": "https://doi.org/10.1055/s-0037-1611788",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Ni-Catalyzed Carbon–Carbon Bond-Forming Reductive Amination",
+          "doi": "10.1021/jacs.7b12212",
+          "year": "2018",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/jacs.7b12212",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A Versatile Catalyst for Reductive Amination by Transfer Hydrogenation",
+          "doi": "10.1002/anie.201002944",
+          "year": "2010",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201002944",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal−Brønsted Acid Cooperative Catalysis for Asymmetric Reductive Amination",
+          "doi": "10.1021/ja9021683",
+          "year": "2009",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja9021683",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recent Progress in Transition-Metal-Catalyzed Asymmetric Reductive Amination",
+          "doi": "10.1021/acscatal.1c04208",
+          "year": "2021",
+          "journal": "ACS Catalysis",
+          "url": "https://doi.org/10.1021/acscatal.1c04208",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Reductive Amination without an External Hydrogen Source",
+          "doi": "10.1002/anie.201400059",
+          "year": "2014",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201400059",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Approaching Highly Enantioselective Reductive Amination",
+          "doi": "10.1055/s-2004-837225",
+          "year": "2005",
+          "journal": "Synlett",
+          "url": "https://doi.org/10.1055/s-2004-837225",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "cross coupling",
+      "retrievedAt": "2026-12-16T13:12:33.553Z",
+      "papers": [
+        {
+          "title": "Selected Patented Cross-Coupling Reaction Technologies",
+          "doi": "10.1021/cr0505268",
+          "year": "2006",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr0505268",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanisms of Nickel-Catalyzed Cross-Coupling Reactions",
+          "doi": "10.1016/j.trechm.2019.08.004",
+          "year": "2019",
+          "journal": "Trends in Chemistry",
+          "url": "https://doi.org/10.1016/j.trechm.2019.08.004",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Applications of Palladium-Catalyzed C–N Cross-Coupling Reactions",
+          "doi": "10.1021/acs.chemrev.6b00512",
+          "year": "2016",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.6b00512",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "C–N bond forming cross-coupling reactions: an overview",
+          "doi": "10.1039/c3cs60228a",
+          "year": "2013",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/c3cs60228a",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cobalt-Catalyzed Cross-Coupling Reactions",
+          "doi": "10.1021/cr9000786",
+          "year": "2010",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr9000786",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cross-coupling of aromatic esters and amides",
+          "doi": "10.1039/c7cs00182g",
+          "year": "2017",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/c7cs00182g",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Nanocatalysts for Suzuki cross-coupling reactions",
+          "doi": "10.1039/c1cs15079k",
+          "year": "2011",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/c1cs15079k",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanochemical Cross-Coupling Reactions",
+          "doi": "10.1016/j.trechm.2020.09.006",
+          "year": "2020",
+          "journal": "Trends in Chemistry",
+          "url": "https://doi.org/10.1016/j.trechm.2020.09.006",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cross-Coupling Reactions Using Samarium(II) Iodide",
+          "doi": "10.1021/cr400685r",
+          "year": "2014",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr400685r",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cross-Coupling of Heteroatomic Electrophiles",
+          "doi": "10.1021/acs.chemrev.8b00628",
+          "year": "2019",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.8b00628",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Intermolecular oxidative cross-coupling of arenes",
+          "doi": "10.1039/b907809f",
+          "year": "2010",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/b907809f",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "alkylation",
+      "retrievedAt": "2026-12-16T13:12:35.207Z",
+      "papers": [
+        {
+          "title": "Catalytic Enantioselective Alkylation of Prochiral Enolates",
+          "doi": "10.1021/acs.chemrev.0c00564",
+          "year": "2021",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.0c00564",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Catalytic, asymmetric alkylation of imines",
+          "doi": "10.1016/j.tet.2007.06.043",
+          "year": "2007",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/j.tet.2007.06.043",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Transition-Metal-Catalyzed C–H Alkylation Using Alkenes",
+          "doi": "10.1021/acs.chemrev.6b00574",
+          "year": "2017",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.6b00574",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Chiral Brønsted acid catalyzed Friedel–Crafts alkylation reactions",
+          "doi": "10.1039/b817310a",
+          "year": "2009",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/b817310a",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Catalytic Asymmetric Conjugate Addition and Allylic Alkylation with Grignard Reagents",
+          "doi": "10.1021/cr068424k",
+          "year": "2008",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr068424k",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Merging Photoredox Catalysis with Organocatalysis: The Direct Asymmetric Alkylation of Aldehydes",
+          "doi": "10.1126/science.1161976",
+          "year": "2008",
+          "journal": "Science",
+          "url": "https://doi.org/10.1126/science.1161976",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iron catalysed direct alkylation of amines with alcohols",
+          "doi": "10.1038/ncomms6602",
+          "year": "2014",
+          "journal": "Nature Communications",
+          "url": "https://doi.org/10.1038/ncomms6602",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The Direct Acyl-Alkylation of Arynes",
+          "doi": "10.1021/ja050859m",
+          "year": "2005",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja050859m",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cobalt‐Catalyzed Alkylation of Aromatic Amines by Alcohols",
+          "doi": "10.1002/anie.201507955",
+          "year": "2015",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201507955",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iron‐Catalyzed α‐Alkylation of Ketones with Alcohols",
+          "doi": "10.1002/anie.201506698",
+          "year": "2015",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201506698",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric Allylic Alkylation, an Enabling Methodology",
+          "doi": "10.1021/jo0491004",
+          "year": "2004",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo0491004",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "deprotection",
+      "retrievedAt": "2026-12-16T13:12:35.959Z",
+      "papers": [
+        {
+          "title": "Selective deprotection of silyl ethers",
+          "doi": "10.1016/j.tet.2013.01.017",
+          "year": "2013",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/j.tet.2013.01.017",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Protection (and Deprotection) of Functional Groups in Organic Synthesis by Heterogeneous Catalysis",
+          "doi": "10.1021/cr0200769",
+          "year": "2003",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr0200769",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Regioselective Protection and Deprotection of Inositol Hydroxyl Groups",
+          "doi": "10.1021/cr0200724",
+          "year": "2003",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr0200724",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Sustainable Approaches for the Protection and Deprotection of Functional Groups",
+          "doi": "10.1002/chem.202501387",
+          "year": "2025",
+          "journal": "Chemistry - A European Journal",
+          "url": "https://doi.org/10.1002/chem.202501387",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Catalyst-free water-mediated N-Boc deprotection",
+          "doi": "10.1016/j.tetlet.2009.01.056",
+          "year": "2009",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2009.01.056",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Boiling water-catalyzed neutral and selective N-Boc deprotection",
+          "doi": "10.1039/b910239f",
+          "year": "2009",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/b910239f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Developments in the deprotection of thioacetals",
+          "doi": "10.1080/17415990500195198",
+          "year": "2005",
+          "journal": "Journal of Sulfur Chemistry",
+          "url": "https://doi.org/10.1080/17415990500195198",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A mild and selective method for N-Boc deprotection",
+          "doi": "10.1016/s0040-4039(01)02225-0",
+          "year": "2002",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/s0040-4039(01)02225-0",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A Method for the Deprotection of Alkylpinacolyl Boronate Esters",
+          "doi": "10.1021/jo200250y",
+          "year": "2011",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo200250y",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A Facile Deprotection of Secondary Acetamides",
+          "doi": "10.1021/ol802482d",
+          "year": "2008",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol802482d",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Fluorescence monitor of hydrazine in vivo by selective deprotection of flavonoid",
+          "doi": "10.1016/j.snb.2014.05.010",
+          "year": "2014",
+          "journal": "Sensors and Actuators B Chemical",
+          "url": "https://doi.org/10.1016/j.snb.2014.05.010",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "ester reduction",
+      "retrievedAt": "2026-12-16T13:12:36.629Z",
+      "papers": [
+        {
+          "title": "An Improved Bouveault−Blanc Ester Reduction with Stabilized Alkali Metals",
+          "doi": "10.1021/jo802778z",
+          "year": "2009",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo802778z",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Highly Efficient Tetradentate Ruthenium Catalyst for Ester Reduction: Especially for Hydrogenation of Fatty Acid Esters",
+          "doi": "10.1021/ol503456j",
+          "year": "2015",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol503456j",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Easy ester reduction",
+          "doi": "10.1038/nchem.1724",
+          "year": "2013",
+          "journal": "Nature Chemistry",
+          "url": "https://doi.org/10.1038/nchem.1724",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Revised Mechanisms of the Catalytic Alcohol Dehydrogenation and Ester Reduction with the Milstein PNN Complex of Ruthenium",
+          "doi": "10.1021/acs.organomet.9b00542",
+          "year": "2020",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/acs.organomet.9b00542",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Study of Steric Hindrance of Ketone Ester Reduction Chemistry",
+          "doi": "10.55632/pwvas.v95i2.963",
+          "year": "2023",
+          "journal": "Proceedings of the West Virginia Academy of Science",
+          "url": "https://doi.org/10.55632/pwvas.v95i2.963",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Complex Speciation of bipy- and phen-NNP Pincer Complexes of Ruthenium under Catalytic Ester Reduction Conditions",
+          "doi": "10.1021/acscatal.5c04326",
+          "year": "2025",
+          "journal": "ACS Catalysis",
+          "url": "https://doi.org/10.1021/acscatal.5c04326",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "transesterification",
+      "retrievedAt": "2026-12-16T13:12:38.003Z",
+      "papers": [
+        {
+          "title": "Recent advances in the transesterification of β-keto esters",
+          "doi": "10.1039/d1ra03513d",
+          "year": "2021",
+          "journal": "RSC Advances",
+          "url": "https://doi.org/10.1039/d1ra03513d",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Virtues of Volatility: A Facile Transesterification Approach to Boronic Acids",
+          "doi": "10.1021/acs.orglett.9b00584",
+          "year": "2019",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/acs.orglett.9b00584",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Base-Catalyzed Transesterification of Thionoesters",
+          "doi": "10.1021/acs.joc.8b02260",
+          "year": "2018",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/acs.joc.8b02260",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Transesterification catalyzed by iron(III) β-diketonate species",
+          "doi": "10.1016/j.tet.2011.01.009",
+          "year": "2011",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/j.tet.2011.01.009",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Glycerol transesterification with methyl stearate over solid basic catalysts",
+          "doi": "10.1016/s0926-860x(01)00579-8",
+          "year": "2001",
+          "journal": "Applied Catalysis A General",
+          "url": "https://doi.org/10.1016/s0926-860x(01)00579-8",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "N-Heterocyclic Carbenes as Versatile Nucleophilic Catalysts for Transesterification/Acylation Reactions",
+          "doi": "10.1021/ol0264760",
+          "year": "2002",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol0264760",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Efficient Transesterification/Acylation Reactions Mediated byN-Heterocyclic Carbene Catalysts",
+          "doi": "10.1021/jo0267551",
+          "year": "2003",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo0267551",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Expanding the Catalytic Activity of Nucleophilic N-Heterocyclic Carbenes for Transesterification Reactions",
+          "doi": "10.1021/ol0267228",
+          "year": "2002",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol0267228",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Design of phosphonium ionic liquids for lipase-catalyzed transesterification",
+          "doi": "10.1016/j.molcatb.2007.11.010",
+          "year": "2007",
+          "journal": "Journal of Molecular Catalysis B Enzymatic",
+          "url": "https://doi.org/10.1016/j.molcatb.2007.11.010",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal-free transesterification catalyzed by tetramethylammonium methyl carbonate",
+          "doi": "10.1039/c7gc03858e",
+          "year": "2018",
+          "journal": "Green Chemistry",
+          "url": "https://doi.org/10.1039/c7gc03858e",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A mild and efficient method for esterification and transesterification catalyzed by iodine",
+          "doi": "10.1016/s0040-4039(01)02235-3",
+          "year": "2002",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/s0040-4039(01)02235-3",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "hydrogenation",
+      "retrievedAt": "2026-12-16T13:12:39.021Z",
+      "papers": [
+        {
+          "title": "The Golden Age of Transfer Hydrogenation",
+          "doi": "10.1021/acs.chemrev.5b00203",
+          "year": "2015",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/acs.chemrev.5b00203",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric Hydrogenation of Heteroarenes and Arenes",
+          "doi": "10.1021/cr200328h",
+          "year": "2011",
+          "journal": "Chemical Reviews",
+          "url": "https://doi.org/10.1021/cr200328h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric hydrogenation, transfer hydrogenation and hydrosilylation of ketones catalyzed by iron complexes",
+          "doi": "10.1039/b806837m",
+          "year": "2009",
+          "journal": "Chemical Society Reviews",
+          "url": "https://doi.org/10.1039/b806837m",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Benzothiazoline: Versatile Hydrogen Donor for Organocatalytic Transfer Hydrogenation",
+          "doi": "10.1021/ar500414x",
+          "year": "2015",
+          "journal": "Accounts of Chemical Research",
+          "url": "https://doi.org/10.1021/ar500414x",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Amine–Boranes as Transfer Hydrogenation and Hydrogenation Reagents: A Mechanistic Perspective",
+          "doi": "10.1002/anie.202010835",
+          "year": "2021",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.202010835",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric hydrosilylation, transfer hydrogenation and hydrogenation of ketones catalyzed by iridium complexes",
+          "doi": "10.1016/j.ccr.2009.09.033",
+          "year": "2009",
+          "journal": "Coordination Chemistry Reviews",
+          "url": "https://doi.org/10.1016/j.ccr.2009.09.033",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal‐Free Catalytic Hydrogenation",
+          "doi": "10.1002/anie.200702908",
+          "year": "2007",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.200702908",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric Hydrogenation of Heteroaromatic Compounds",
+          "doi": "10.1021/ar700094b",
+          "year": "2007",
+          "journal": "Accounts of Chemical Research",
+          "url": "https://doi.org/10.1021/ar700094b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Asymmetric hydrogenation of aromatic compounds",
+          "doi": "10.1039/b512139f",
+          "year": "2005",
+          "journal": "Organic & Biomolecular Chemistry",
+          "url": "https://doi.org/10.1039/b512139f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The Roles of Subsurface Carbon and Hydrogen in Palladium-Catalyzed Alkyne Hydrogenation",
+          "doi": "10.1126/science.1155200",
+          "year": "2008",
+          "journal": "Science",
+          "url": "https://doi.org/10.1126/science.1155200",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Activation of Hydrogen and Hydrogenation Catalysis by a Borenium Cation",
+          "doi": "10.1021/ja307995f",
+          "year": "2012",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja307995f",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "Suzuki coupling",
+      "retrievedAt": "2026-12-16T13:12:39.984Z",
+      "papers": [
+        {
+          "title": "A heterogeneous single-atom palladium catalyst surpassing homogeneous systems for Suzuki coupling",
+          "doi": "10.1038/s41565-018-0167-2",
+          "year": "2018",
+          "journal": "Nature Nanotechnology",
+          "url": "https://doi.org/10.1038/s41565-018-0167-2",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The Asymmetric Suzuki Coupling Route to Axially Chiral Biaryls",
+          "doi": "10.1002/ejoc.200500394",
+          "year": "2005",
+          "journal": "European Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1002/ejoc.200500394",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Enantioselective Dicarbofunctionalization of Unactivated Alkenes by Palladium‐Catalyzed Tandem Heck/Suzuki Coupling Reaction",
+          "doi": "10.1002/anie.201907840",
+          "year": "2019",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201907840",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Organoborane coupling reactions (Suzuki coupling)",
+          "doi": "10.2183/pjab.80.359",
+          "year": "2004",
+          "journal": "Proceedings of the Japan Academy Series B",
+          "url": "https://doi.org/10.2183/pjab.80.359",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Organotrifluoroborates: Protected Boronic Acids That Expand the Versatility of the Suzuki Coupling Reaction",
+          "doi": "10.1021/ar050199q",
+          "year": "2007",
+          "journal": "Accounts of Chemical Research",
+          "url": "https://doi.org/10.1021/ar050199q",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Suzuki Coupling of Oxazoles",
+          "doi": "10.1021/ol060591j",
+          "year": "2006",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol060591j",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metal Unsaturation and Ligand Hemilability in Suzuki Coupling",
+          "doi": "10.1021/ar600003h",
+          "year": "2007",
+          "journal": "Accounts of Chemical Research",
+          "url": "https://doi.org/10.1021/ar600003h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The iron-catalysed Suzuki coupling of aryl chlorides",
+          "doi": "10.1038/s41929-024-01234-0",
+          "year": "2024",
+          "journal": "Nature Catalysis",
+          "url": "https://doi.org/10.1038/s41929-024-01234-0",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Sulfonated N-heterocyclic carbenes for Suzuki coupling in water",
+          "doi": "10.1039/b703658b",
+          "year": "2007",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/b703658b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "The Suzuki coupling of aryl chlorides in TBAB–water mixtures",
+          "doi": "10.1039/b211329e",
+          "year": "2003",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/b211329e",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iron-catalysed Suzuki coupling? A cautionary tale",
+          "doi": "10.1016/j.tetlet.2009.08.022",
+          "year": "2009",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2009.08.022",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "acetylation",
+      "retrievedAt": "2026-12-16T13:12:41.137Z",
+      "papers": [
+        {
+          "title": "Homogeneous Acetylation of Cellulose in a New Ionic Liquid",
+          "doi": "10.1021/bm034398d",
+          "year": "2004",
+          "journal": "Biomacromolecules",
+          "url": "https://doi.org/10.1021/bm034398d",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Palladium-Catalyzed Acetylation of Arenes",
+          "doi": "10.1021/ol403570z",
+          "year": "2014",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol403570z",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "O-Acetylation of cellulose and monosaccharides using a zinc based ionic liquid",
+          "doi": "10.1039/b511691k",
+          "year": "2005",
+          "journal": "Green Chemistry",
+          "url": "https://doi.org/10.1039/b511691k",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Nafion-H Catalyzed Acetylation of Alcohols",
+          "doi": "10.1055/s-2000-7925",
+          "year": "2000",
+          "journal": "Synlett",
+          "url": "https://doi.org/10.1055/s-2000-7925",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Rapid, clean, and mild O-acetylation of alcohols and carbohydrates in an ionic liquid",
+          "doi": "10.1039/b200306f",
+          "year": "2002",
+          "journal": "Chemical Communications",
+          "url": "https://doi.org/10.1039/b200306f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Recycling and Reuse of Ionic Liquid in Homogeneous Cellulose Acetylation",
+          "doi": "10.1016/s1004-9541(13)60524-8",
+          "year": "2013",
+          "journal": "Chinese Journal of Chemical Engineering",
+          "url": "https://doi.org/10.1016/s1004-9541(13)60524-8",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Highly efficient and versatile acetylation of alcohols catalyzed by cerium(III) triflate",
+          "doi": "10.1016/s0040-4039(03)01358-3",
+          "year": "2003",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/s0040-4039(03)01358-3",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iodine as an extremely powerful catalyst for the acetylation of alcohols under solvent-free conditions",
+          "doi": "10.1016/j.tetlet.2004.04.076",
+          "year": "2004",
+          "journal": "Tetrahedron Letters",
+          "url": "https://doi.org/10.1016/j.tetlet.2004.04.076",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Functionalized DMAP catalysts for regioselective acetylation of carbohydrates",
+          "doi": "10.1016/s0040-4020(02)01098-0",
+          "year": "2002",
+          "journal": "Tetrahedron",
+          "url": "https://doi.org/10.1016/s0040-4020(02)01098-0",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Cationic Organotin Clusters for Highly Efficient Alcohol Acetylation Catalysts",
+          "doi": "10.1021/om990973b",
+          "year": "2000",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/om990973b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Heterogeneous catalysis for the acetylation of benzo crown ethers",
+          "doi": "10.1016/s1381-1169(99)00238-1",
+          "year": "2000",
+          "journal": "Journal of Molecular Catalysis A Chemical",
+          "url": "https://doi.org/10.1016/s1381-1169(99)00238-1",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "ether cleavage",
+      "retrievedAt": "2026-12-16T13:12:42.691Z",
+      "papers": [
+        {
+          "title": "Reliably Regioselective Dialkyl Ether Cleavage with Mixed Boron Trihalides",
+          "doi": "10.1021/acs.orglett.8b02356",
+          "year": "2018",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/acs.orglett.8b02356",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Click‐to‐Release from trans ‐Cyclooctenes: Mechanistic Insights and Expansion of Scope from Established Carbamate to Remarkable Ether Cleavage",
+          "doi": "10.1002/anie.201800402",
+          "year": "2018",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201800402",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "p-Methoxybenzyl Ether Cleavage by Polymer-Supported Sulfonamides",
+          "doi": "10.1021/ol025514c",
+          "year": "2002",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol025514c",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Selective alkyl ether cleavage by cationic bis(phosphine)iridium complexes",
+          "doi": "10.1039/c8ob02298d",
+          "year": "2019",
+          "journal": "Organic & Biomolecular Chemistry",
+          "url": "https://doi.org/10.1039/c8ob02298d",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Preparation, Structure, and Ether Cleavage of a Mixed Hapticity Allyl Compound of Calcium",
+          "doi": "10.1021/om200749f",
+          "year": "2011",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/om200749f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Selectivity and Mechanism of Iridium-Catalyzed Cyclohexyl Methyl Ether Cleavage",
+          "doi": "10.1021/acscatal.0c01718",
+          "year": "2020",
+          "journal": "ACS Catalysis",
+          "url": "https://doi.org/10.1021/acscatal.0c01718",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Mechanistic Study of a Ru-Xantphos Catalyst for Tandem Alcohol Dehydrogenation and Reductive Aryl-Ether Cleavage",
+          "doi": "10.1021/cs400110r",
+          "year": "2013",
+          "journal": "ACS Catalysis",
+          "url": "https://doi.org/10.1021/cs400110r",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "A New Photocleavable Linker in Solid-Phase Chemistry for Ether Cleavage",
+          "doi": "10.1021/ol006076h",
+          "year": "2000",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol006076h",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Light-Promoted Transfer of an Iridium Hydride in Alkyl Ether Cleavage",
+          "doi": "10.1021/acs.organomet.1c00391",
+          "year": "2021",
+          "journal": "Organometallics",
+          "url": "https://doi.org/10.1021/acs.organomet.1c00391",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Computational DFT Investigation of Vicinal Amide Group Anchimeric Assistance in Ether Cleavage",
+          "doi": "10.1021/jo701394z",
+          "year": "2008",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo701394z",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Identification of a Boron-Containing Intermediate in the Boron Tribromide Mediated Aryl Propargyl Ether Cleavage Reaction",
+          "doi": "10.1021/jo802207y",
+          "year": "2008",
+          "journal": "The Journal of Organic Chemistry",
+          "url": "https://doi.org/10.1021/jo802207y",
+          "provider": "OpenAlex"
+        }
+      ]
+    },
+    {
+      "topic": "aldehyde oxidation",
+      "retrievedAt": "2026-12-16T13:12:44.425Z",
+      "papers": [
+        {
+          "title": "Biomimetic Flavin-Catalyzed Aldehyde Oxidation",
+          "doi": "10.1021/ol301496m",
+          "year": "2012",
+          "journal": "Organic Letters",
+          "url": "https://doi.org/10.1021/ol301496m",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Kinetics of Aldehyde Oxidation by Chlorous Acid",
+          "doi": "10.1021/ie9018885",
+          "year": "2010",
+          "journal": "Industrial & Engineering Chemistry Research",
+          "url": "https://doi.org/10.1021/ie9018885",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Enantioselective Iridium-Catalyzed Carbonyl Allylation from the Alcohol or Aldehyde Oxidation Level Using Allyl Acetate as an Allyl Metal Surrogate",
+          "doi": "10.1021/ja802001b",
+          "year": "2008",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja802001b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Catalytic C−C Coupling via Transfer Hydrogenation: Reverse Prenylation, Crotylation, and Allylation from the Alcohol or Aldehyde Oxidation Level",
+          "doi": "10.1021/ja077389b",
+          "year": "2007",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja077389b",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iridium-Catalyzed anti-Diastereo- and Enantioselective Carbonyl (Trimethylsilyl)allylation from the Alcohol or Aldehyde Oxidation Level",
+          "doi": "10.1021/ja103299f",
+          "year": "2010",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja103299f",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Formation of C–C Bonds via Ruthenium-catalyzed Transfer Hydrogenation: Carbonyl Addition from the Alcohol or Aldehyde Oxidation Level",
+          "doi": "10.1246/cl.2008.1102",
+          "year": "2008",
+          "journal": "Chemistry Letters",
+          "url": "https://doi.org/10.1246/cl.2008.1102",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Diene Hydroacylation from the Alcohol or Aldehyde Oxidation Level via Ruthenium-Catalyzed C−C Bond-Forming Transfer Hydrogenation: Synthesis of β,γ-Unsaturated Ketones",
+          "doi": "10.1021/ja805356j",
+          "year": "2008",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja805356j",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Metallosalen modified carbon nitride a versatile and reusable catalyst for environmentally friendly aldehyde oxidation",
+          "doi": "10.1038/s41598-024-58946-3",
+          "year": "2024",
+          "journal": "Scientific Reports",
+          "url": "https://doi.org/10.1038/s41598-024-58946-3",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "anti-Diastereo- and Enantioselective Carbonyl (Hydroxymethyl)allylation from the Alcohol or Aldehyde Oxidation Level: Allyl Carbonates as Allylmetal Surrogates",
+          "doi": "10.1021/ja100949e",
+          "year": "2010",
+          "journal": "Journal of the American Chemical Society",
+          "url": "https://doi.org/10.1021/ja100949e",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Iridium‐Catalyzed anti‐Diastereo‐ and Enantioselective Carbonyl (α‐Trifluoromethyl)allylation from the Alcohol or Aldehyde Oxidation Level",
+          "doi": "10.1002/anie.201008296",
+          "year": "2011",
+          "journal": "Angewandte Chemie International Edition",
+          "url": "https://doi.org/10.1002/anie.201008296",
+          "provider": "OpenAlex"
+        },
+        {
+          "title": "Molecular mechanism of saturated aldehyde oxidation: A DFT insight into volatiles forming from decanal thermal oxidation",
+          "doi": "10.1016/j.foodchem.2024.139751",
+          "year": "2024",
+          "journal": "Food Chemistry",
+          "url": "https://doi.org/10.1016/j.foodchem.2024.139751",
+          "provider": "OpenAlex"
+        }
+      ]
+    }
+  ]
+}

@@ -31,6 +31,7 @@ test('experiment metadata, explicit demands, manual stock, live changes, persist
   const firstId = (await draft(page)).id;
   await expect(page.getByRole('textbox', { name: '流程名称', exact: true })).toHaveValue('实验信息 A');
   await page.getByRole('button', { name: '应用用户示例', exact: true }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await expect(page.locator('.wf-canvas .wf-node')).toHaveCount(3);
   expect((await draft(page)).id).toBe(firstId);
   await stepButton(page, /实验基本信息/).click();
@@ -55,6 +56,7 @@ test('experiment metadata, explicit demands, manual stock, live changes, persist
   await unit.fill('g');
   await expect(desiccant.locator('.exp-material-result')).toContainText('补齐 3 g');
   await page.getByRole('button', { name: '返回设置参数', exact: true }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await page.locator('.wf-canvas .wf-node').filter({ hasText: '干燥实验' }).click();
   await page.getByRole('spinbutton', { name: '干燥剂用量', exact: true }).fill('8');
   await page.getByRole('button', { name: '下一步：物料核对', exact: true }).click();
@@ -83,6 +85,7 @@ test('experiment metadata, explicit demands, manual stock, live changes, persist
   await page.getByRole('button', { name: '流程模板', exact: true }).click();
   await page.locator('.wf-template-card').filter({ hasText: '用户子操作示例' }).click();
   await page.getByRole('button', { name: '从模板新建', exact: true }).click();
+  await page.getByRole('button', { name: '流程图', exact: true }).click();
   await expect(page.locator('.wf-canvas .wf-node')).toHaveCount(3);
   const secondId = (await draft(page)).id;
   expect(secondId).not.toBe(firstId);

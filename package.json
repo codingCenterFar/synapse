@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "intranet": "node server/intranet.mjs",
+    "intranet:pack": "node server/pack.mjs",
+    "evidence:setup": "node server/setup-evidence.mjs",
+    "evidence:verify": "node server/setup-evidence.mjs --verify",
+    "papers:refresh": "node server/refresh-papers.mjs",
+    "retro:setup": "node server/setup-retro.mjs",
+    "retro:verify": "node server/setup-retro.mjs --verify",
     "assistant:setup": "npm ci --prefix server --ignore-scripts --no-audit --no-fund && node server/setup.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",

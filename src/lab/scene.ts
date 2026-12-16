@@ -7,6 +7,20 @@ export interface SceneState {
   closeup: boolean;
 }
 export type LabAngle = 'front' | 'top' | 'default' | 'left' | 'right' | 'in' | 'out';
+export type LabPose = { yaw: number; tilt: number; zoom: number };
+export type LabInteraction = LabAngle | 'orbit' | 'pointer';
+
+// Keep separate envelopes because the body and cap travel by different
+// distances when the layers are split. Exclude decorative ground glow.
+function envelope(group: T.Group, travel: number) {
+  const box = new T.Box3();
+  for (const child of group.children) {
+    if (!(child instanceof T.Mesh) || (!travel && child.material.transparent)) continue;
+    if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+    box.union(child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld));
+  }
+  return { box, travel };
+}
 
 export function createLab(
   canvas: HTMLCanvasElement,
@@ -14,6 +28,7 @@ export function createLab(
   links: [string, string][],
   select: (id: string) => void,
   failed: () => void,
+  controls: { pose?: LabPose; manual?: (kind: LabInteraction) => void } = {},
 ) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
   if (!gl) throw new Error('3D unavailable');
@@ -52,16 +67,18 @@ export function createLab(
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.035;
   scene.add(floor);
-  const columns = Math.min(3, stations.length),
+  const columns = stations.length === 4 ? 2 : Math.max(1, Math.min(3, stations.length)),
     rows = Math.ceil(stations.length / columns);
   const pods = stations.map((s, i) => {
     const group = rig.make(s),
       row = Math.floor(i / columns);
     const rowSize = Math.min(columns, stations.length - row * columns);
     group.root.position.set(((i % columns) - (rowSize - 1) * 0.5) * 3.5, 0, (row - (rows - 1) / 2) * 4.15);
-    group.root.rotation.y = (1 - (i % 3)) * 0.11;
+    group.root.rotation.y = ((rowSize - 1) / 2 - (i % columns)) * 0.11;
+    group.root.updateMatrixWorld(true);
+    const bounds = [envelope(group.root, 0), envelope(group.unit, 0.45), envelope(group.cap, 1.13)];
     scene.add(group.root);
-    return { ...group, id: s.id };
+    return { ...group, id: s.id, bounds };
   });
   // These curves show explicit saved edges only, never an order inferred from the row.
   const routes = links.flatMap(([a, b]) => {
@@ -84,7 +101,7 @@ export function createLab(
     arrow.position.copy(path.getPointAt(0.68));
     arrow.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), path.getTangentAt(0.68));
     scene.add(tube, arrow);
-    return [{ tube, arrow }];
+    return [{ tube, arrow, from, to }];
   });
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0,
@@ -94,8 +111,10 @@ export function createLab(
     closed = false,
     hover = '',
     start = 0;
-  const target = { yaw: 0.21, tilt: rows > 1 ? 0.69 : 0.392, zoom: 1, x: 0, z: 0, focus: 0, lift: 0 };
-  const view = { ...target, yaw: mq.matches ? target.yaw : 0.54, zoom: mq.matches ? 1 : 0.86 };
+  const defaultTilt = rows > 1 ? 0.724 : 0.392;
+  const target = { yaw: 0.21, tilt: defaultTilt, zoom: 1, ...controls.pose, x: 0, z: 0, focus: 0, lift: 0 };
+  const animateEntry = !mq.matches && !controls.pose;
+  const view = { ...target, yaw: animateEntry ? 0.54 : target.yaw, zoom: animateEntry ? 0.86 : target.zoom };
   let state: SceneState = { selected: '', exploded: false, closeup: false };
   const smoothKeys = Object.keys(target) as (keyof typeof target)[];
   const pointer = new T.Vector2(),
@@ -106,10 +125,9 @@ export function createLab(
     ray.setFromCamera(pointer, camera);
     return ray
       .intersectObjects(
-        pods.flatMap((p) => [
-          p.unit,
-          ...p.root.children.filter((n) => n instanceof T.Mesh && !n.material.transparent),
-        ]),
+        pods
+          .filter((p) => p.root.visible)
+          .flatMap((p) => [p.unit, ...p.root.children.filter((n) => n instanceof T.Mesh && !n.material.transparent)]),
         true,
       )
       .find((hit) => hit.object instanceof T.Mesh)?.object.userData.station as string | undefined;
@@ -125,6 +143,12 @@ export function createLab(
     target.lift = state.exploded ? 1 : 0;
     request();
   };
+  // Solve for the camera distance required by all eight corners of each
+  // layer in perspective. This also works for a lone station on the last page.
+  const tanFov = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+  const center = new T.Vector3();
+  const maxHeight = Math.max(2, ...pods.flatMap((p) => p.bounds.map((b) => b.box.max.y)));
+  let selectedAt = -Infinity;
   function draw(now: number) {
     frame = 0;
     if (closed || !width || !height || document.hidden) return;
@@ -142,30 +166,79 @@ export function createLab(
     }
     const t = view.tilt,
       yaw = view.yaw;
-    const range = 3.5 * columns,
-      depth = rows * 4.15 - 1.8;
-    const w = range * Math.abs(Math.cos(yaw)) + depth * Math.abs(Math.sin(yaw));
-    const h =
-      (range * Math.abs(Math.sin(yaw)) + depth * Math.abs(Math.cos(yaw))) * Math.sin(t) +
-      (3.33 + view.lift * 0.98) * Math.cos(t);
-    const overview = Math.max((w * 1.09) / camera.aspect, h * 1.09);
-    const detail = Math.max(4.8 / camera.aspect, 5.26 + view.lift * 0.84);
-    const dist =
-      ((overview * (1 - view.focus) + detail * view.focus) / (2 * Math.tan(Math.PI * 0.075)) + 1.1) / view.zoom;
-    const center = new T.Vector3(view.x, 1.48 + view.lift * 0.46, view.z);
+    const cy = Math.cos(yaw),
+      sy = Math.sin(yaw),
+      ct = Math.cos(t),
+      st = Math.sin(t);
+    const midpoint = (maxHeight + 1.13 * view.lift) * 0.5;
+    const margin = (1.09 - 0.046 * view.focus) / tanFov;
+    let overview = 1,
+      detail = 1;
+    for (const pod of pods) {
+      const selected = pod.id === state.selected;
+      for (const { box, travel } of pod.bounds) {
+        const offset = travel * view.lift - midpoint;
+        for (let i = 0; i < 8; i++) {
+          const x = i & 1 ? box.max.x : box.min.x,
+            y = (i & 2 ? box.max.y : box.min.y) + offset,
+            z = i & 4 ? box.max.z : box.min.z;
+          const horizontal = x * cy - z * sy,
+            depth = x * sy + z * cy;
+          const distance =
+            depth * ct +
+            y * st +
+            margin * Math.max(Math.abs(horizontal) / camera.aspect, Math.abs(y * ct - depth * st));
+          overview = Math.max(overview, distance);
+          if (selected) {
+            const dx = x - pod.root.position.x,
+              dz = z - pod.root.position.z;
+            const along = dx * sy + dz * cy;
+            detail = Math.max(
+              detail,
+              along * ct +
+                y * st +
+                margin * Math.max(Math.abs(dx * cy - dz * sy) / camera.aspect, Math.abs(y * ct - along * st)),
+            );
+          }
+        }
+      }
+    }
+    const dist = T.MathUtils.lerp(overview, detail, view.focus) / view.zoom;
+    center.set(view.x, midpoint, view.z);
+    if (dist + 16 > camera.far) {
+      camera.far = dist + 32;
+      camera.updateProjectionMatrix();
+    }
     camera.position
       .set(Math.sin(yaw) * Math.cos(t) * dist, Math.sin(t) * dist, Math.cos(yaw) * Math.cos(t) * dist)
       .add(center);
     camera.lookAt(center);
+    const settling = mq.matches ? 1 : T.MathUtils.clamp((now - selectedAt) / 460, 0, 1);
+    if (settling < 1) motion = true;
+    const detailReady = view.focus > 0.85 && Math.hypot(view.x - target.x, view.z - target.z) < 0.65;
     pods.forEach((p, i) => {
       const enter = mq.matches ? 1 : T.MathUtils.clamp((now - start - i * 75) / 565, 0, 1);
       if (enter < 1) motion = true;
       p.root.position.y = -0.4 * (1 - enter) ** 3;
       p.unit.position.y = 0.56 + 0.45 * view.lift + 0.52 * (1 - enter) ** 3;
       p.cap.position.y = 0.68 * view.lift + 0.36 * (1 - enter) ** 3;
+      // Clear a foreground obstruction when focusing a station in the rear row.
+      const dx = p.root.position.x - view.x,
+        dz = p.root.position.z - view.z;
+      const front = dx * sy + dz * cy;
+      p.root.visible = !(
+        detailReady &&
+        p.id !== state.selected &&
+        front > 1 &&
+        front * st < 4.25 &&
+        Math.abs(dx * cy - dz * sy) < 2.37
+      );
       p.marker.visible = p.id === state.selected || p.id === hover;
-      p.marker.scale.setScalar(p.id === hover ? 1.05 : 1);
+      const arrival = p.id === state.selected ? 1 - settling : 0;
+      p.marker.scale.setScalar((p.id === hover ? 1.05 : 1) - 0.14 * arrival * arrival);
+      p.marker.rotation.y = 0.72 * arrival * arrival;
     });
+    for (const { tube, arrow, from, to } of routes) tube.visible = arrow.visible = from.root.visible && to.root.visible;
     renderer.render(scene, camera);
     if (motion) request();
   }
@@ -183,24 +256,56 @@ export function createLab(
   };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  let drag: { x: number; y: number; yaw: number; tilt: number; id: number; moved: boolean } | undefined;
+  const touches = new Map<number, T.Vector2>();
+  let drag: { x: number; y: number; yaw: number; tilt: number; moved: boolean } | undefined;
+  let pinch: { span: number; zoom: number } | undefined;
+  const armDrag = (point: T.Vector2, moved = false) => ({
+    x: point.x,
+    y: point.y,
+    yaw: view.yaw,
+    tilt: view.tilt,
+    moved,
+  });
+  function zoom(factor: number) {
+    target.zoom = T.MathUtils.clamp(factor, 0.68, 2.45);
+    request();
+  }
   canvas.onpointerdown = (e) => {
-    if (e.button !== 0 || drag) return;
+    if (e.button !== 0 || touches.size >= 2 || touches.has(e.pointerId)) return;
+    controls.manual?.('pointer');
+    canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, tilt: view.tilt, id: e.pointerId, moved: false };
+    const point = new T.Vector2(e.clientX, e.clientY);
+    touches.set(e.pointerId, point);
+    if (touches.size === 1) drag = armDrag(point);
+    else {
+      drag = undefined;
+      const [a, b] = [...touches.values()];
+      pinch = { span: Math.max(a.distanceTo(b), 1), zoom: view.zoom };
+    }
   };
   canvas.onpointermove = (e) => {
+    const point = touches.get(e.pointerId);
+    if (touches.size && !point) return;
+    point?.set(e.clientX, e.clientY);
+    if (pinch) {
+      const [a, b] = [...touches.values()];
+      zoom((pinch.zoom * a.distanceTo(b)) / pinch.span);
+      view.zoom = target.zoom;
+      return;
+    }
     if (drag) {
-      if (drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!drag.moved) controls.manual?.('orbit');
       drag.moved = true;
       view.yaw = target.yaw = drag.yaw - dx * 0.008;
       view.tilt = target.tilt = T.MathUtils.clamp(drag.tilt + dy * 0.006, 0.07, 1.49);
       request();
       return;
     }
+    if (e.pointerType === 'touch') return;
     const id = pick(e) ?? '';
     if (id !== hover) {
       hover = id;
@@ -208,29 +313,29 @@ export function createLab(
       request();
     }
   };
-  canvas.onpointerup = (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    if (!drag.moved) {
-      const id = pick(e);
+  function release(event: PointerEvent) {
+    if (!touches.delete(event.pointerId)) return;
+    const click = event.type === 'pointerup' && !pinch && drag && !drag.moved;
+    pinch = undefined;
+    // A finger remaining after pinch/cancellation may orbit, never tap through.
+    drag = touches.size ? armDrag([...touches.values()][0], true) : undefined;
+    if (click) {
+      const id = pick(event);
       if (id) select(id);
     }
-    drag = undefined;
-  };
+  }
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release;
   canvas.onpointerleave = () => {
     hover = '';
     request();
   };
-  canvas.onlostpointercapture = () => {
-    drag = undefined;
-  };
   function angle(a: LabAngle) {
     if (a === 'left' || a === 'right') target.yaw += a === 'right' ? 0.49 : -0.49;
-    if (a === 'in' || a === 'out')
-      target.zoom = T.MathUtils.clamp(target.zoom * (a === 'in' ? 1.18 : 1 / 1.18), 0.7, 2.25);
+    if (a === 'in' || a === 'out') zoom(target.zoom * (a === 'in' ? 1.18 : 1 / 1.18));
     if (['default', 'front', 'top'].includes(a)) {
       const base = a === 'default' ? 0.21 : 0;
       target.yaw = Math.round((view.yaw - base) / (2 * Math.PI)) * Math.PI * 2 + base;
-      target.tilt = a === 'front' ? 0.125 : a === 'top' ? 1.44 : rows > 1 ? 0.69 : 0.392;
+      target.tilt = a === 'front' ? 0.125 : a === 'top' ? 1.44 : defaultTilt;
       target.zoom = 1;
     }
     request();
@@ -250,13 +355,16 @@ export function createLab(
     if (key) {
       e.preventDefault();
       e.stopPropagation();
+      controls.manual?.(key);
       angle(key);
     }
   };
   canvas.onwheel = (e) => {
-    if (e.ctrlKey || e.metaKey) {
+    if (e.deltaY) {
       e.preventDefault();
-      angle(e.deltaY > 0 ? 'out' : 'in');
+      controls.manual?.(e.deltaY > 0 ? 'out' : 'in');
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
+      zoom(target.zoom * Math.exp(T.MathUtils.clamp(-pixels * (e.ctrlKey ? 0.009 : 0.0019), -0.23, 0.23)));
     }
   };
   const lost = (e: Event) => {
@@ -269,7 +377,11 @@ export function createLab(
   resize();
   return {
     angle,
+    pose(): LabPose {
+      return { yaw: target.yaw, tilt: target.tilt, zoom: target.zoom };
+    },
     update(next: SceneState) {
+      if (next.selected !== state.selected) selectedAt = performance.now();
       state = next;
       fit();
     },
@@ -283,6 +395,7 @@ export function createLab(
       canvas.onpointerdown =
         canvas.onpointermove =
         canvas.onpointerup =
+        canvas.onpointercancel =
         canvas.onpointerleave =
         canvas.onlostpointercapture =
         canvas.onkeydown =
@@ -298,6 +411,7 @@ export function createLab(
       });
       rig.dispose();
       renderer.dispose();
+      touches.clear();
       queueMicrotask(() => {
         if (!canvas.isConnected && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
       });

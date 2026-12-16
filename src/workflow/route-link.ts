@@ -15,6 +15,7 @@ export function routeLinkFor(route: SynthesisRoute, batch: InferenceBatch): Work
       batchId: batch.id,
       resultId: batch.result.id,
       source: batch.result.source,
+      ...(batch.result.routeProvider && {routeProvider:batch.result.routeProvider}),
       createdAt: batch.result.createdAt,
       adoptedAt: batch.adoptedAt,
       options: batch.options,
@@ -59,6 +60,9 @@ export function readRouteProvenance(value: unknown, targetSmiles: string): Workf
     throw new Error('路线追溯记录缺少有效的批次、来源或时间。');
   }
   const { options, input } = value;
+  const channel=value.routeProvider;
+  if(channel!==undefined && (value.source!=='api'||(channel!=='local'&&channel!=='intranet'&&channel!=='remote')))
+    throw Error('推理服务来源无效。');
   if (!isRecord(options) || !within(options.maxRoutes, 1, 200) || !within(options.maxSteps, 1, 20) ||
       (options.strategy !== 'balanced' && options.strategy !== 'shortest' && options.strategy !== 'available')) {
     throw new Error('路线追溯记录的推理设置无效。');
@@ -79,6 +83,7 @@ export function readRouteProvenance(value: unknown, targetSmiles: string): Workf
   if (!targetsMatch) throw new Error('路线目标与推理记录中的目标不一致。');
   return {
     batchId: value.batchId, resultId: value.resultId, source: value.source, createdAt: value.createdAt, adoptedAt: value.adoptedAt,
+    ...(channel && {routeProvider:channel}),
     options: { maxRoutes: options.maxRoutes, maxSteps: options.maxSteps, strategy: options.strategy },
     input: recordedInput,
   };

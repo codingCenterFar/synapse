@@ -8,8 +8,9 @@ import { previewOnPage, queryRoutes, type RouteFilter, type RouteSort } from '..
 import { makeStressResult, STRESS_NOTICE } from '../routes/stress';
 import type { LayoutMeasurement } from '../routes/useGraphLayout';
 import { alignCandidates } from '../routes/difference';
-import { useAssistantPage } from '../assistant/bridge';
+import { coverageNote, predictionNote, reviewsRoute, useAssistantPage, usesReference } from '../assistant/bridge';
 import {AskHere} from '../assistant/Trigger';
+import { predictionSource } from '../assistant/providers';
 import SelectField from './ui/SelectField';
 import RouteGraph from './RouteGraph';
 import { RouteComparison } from './RouteComparison';
@@ -22,6 +23,8 @@ const routeSortOptions: { value: RouteSort; label: string }[] = [
   { value: 'availability', label: '按原料可得性' },
   { value: 'complexity', label: '按网络复杂度' },
 ];
+const referenceSortOptions = routeSortOptions.map(option => option.value === 'availability'
+  ? { ...option, label:'按参考库命中率' } : option);
 const filters = [
   { value: 'all', label: '全部' },
   { value: 'short', label: '短路线' },
@@ -59,6 +62,8 @@ function downloadRoute(route: SynthesisRoute, result: InferenceResult, stress: b
   const payload = {
     source: stress ? 'render-stress-test' : result.source,
     notice: stress ? STRESS_NOTICE : result.notice,
+    ...(!stress && result.source === 'api' && result.model ? { model: result.model } : {}),
+    ...(!stress && result.routeProvider ? { routeProvider: result.routeProvider } : {}),
     target: result.input,
     route,
   };
@@ -153,8 +158,9 @@ function StressTools({ sample, measurement, nodes, candidates, onNodes, onCandid
   </section>;
 }
 
-function CandidateCard({ route, preview, adopted, comparing, canCompare, compareFull, demo, onPreview, onCompare }: {
+function CandidateCard({ route, ordinal, preview, adopted, comparing, canCompare, compareFull, demo, onPreview, onCompare }: {
   route: SynthesisRoute;
+  ordinal?: number;
   preview: boolean;
   adopted: boolean;
   comparing: boolean;
@@ -166,9 +172,10 @@ function CandidateCard({ route, preview, adopted, comparing, canCompare, compare
 }) {
   return <div className="route-candidate-entry">
     <button type="button" className={`route-candidate-card${preview ? ' is-previewed' : ''}`}
-      aria-pressed={preview} aria-label={`预览${route.name}`} title={route.name} onClick={onPreview}>
+      aria-pressed={preview} aria-label={`预览${route.name}`} aria-description={ordinal ? `本页第 ${ordinal} 条` : undefined}
+      title={route.name} onClick={onPreview}>
       <div className="route-candidate-card__top">
-        <h3>{route.name}</h3>
+        <h3>{ordinal && <small aria-hidden="true" style={{color:'var(--muted)',fontVariantNumeric:'tabular-nums'}}>{ordinal}. </small>}{route.name}</h3>
         {adopted && <span className="route-adopted-label"><Check size={12} />已采用</span>}
         {preview && !adopted && <span className="route-preview-label"><Eye size={12} />预览中</span>}
       </div>
@@ -190,7 +197,7 @@ function CandidateCard({ route, preview, adopted, comparing, canCompare, compare
   </div>;
 }
 
-function CandidateList({ browse, candidates, total, previewId, adoptedId, comparison, canCompare, demo,
+function CandidateList({ browse, candidates, total, previewId, adoptedId, comparison, canCompare, demo, reference,
   onBrowse, onClear, onCompare, onOpenComparison, compareTrigger }: {
   browse: BrowserState;
   candidates: CandidatePage;
@@ -200,6 +207,7 @@ function CandidateList({ browse, candidates, total, previewId, adoptedId, compar
   comparison: SynthesisRoute[];
   canCompare: boolean;
   demo: boolean;
+  reference: boolean;
   onBrowse: (patch: Partial<BrowserState>) => void;
   onClear: () => void;
   onCompare: (id: string) => void;
@@ -228,7 +236,7 @@ function CandidateList({ browse, candidates, total, previewId, adoptedId, compar
           onClick={() => onBrowse({ query: '', page: 1, previewId: null })}><X size={14} /></button>}
       </div>
       <div className="route-candidate-sort">
-        <SelectField ariaLabel="候选路线排序" value={browse.sort} options={routeSortOptions}
+        <SelectField ariaLabel="候选路线排序" value={browse.sort} options={reference ? referenceSortOptions : routeSortOptions}
           onChange={(sort) => onBrowse({ sort: sort as RouteSort, page: 1, previewId: null })} />
       </div>
     </div>
@@ -241,7 +249,7 @@ function CandidateList({ browse, candidates, total, previewId, adoptedId, compar
       {filtered && <span className="route-candidate-results-count" role="status">{candidates.total} 条匹配</span>}
     </div>
     {candidates.items.length > 0 ? <div className="route-candidate-items" aria-label="路线候选列表">
-      {candidates.items.map((route) => <CandidateCard key={route.id} route={route}
+      {candidates.items.map((route, index) => <CandidateCard key={route.id} route={route} ordinal={canCompare ? index + 1 : undefined}
         preview={route.id === previewId} adopted={route.id === adoptedId}
         comparing={comparison.some(({ id }) => id === route.id)} canCompare={canCompare}
         compareFull={comparison.length === 2} demo={demo}
@@ -266,6 +274,7 @@ function RoutePreview({ route, result, stress, adopted, onAdopt, onMeasurement, 
   onMeasurement?: (measurement: LayoutMeasurement) => void;
 }) {
   const alignment = useMemo(()=>compareTo ? alignCandidates(route,compareTo) : undefined,[route,compareTo]);
+  const reference = !stress && reviewsRoute(result,route);
   return <>
     <div className="route-preview-summary">
       <div className="route-preview-summary__name" key={route.id}><h3>{route.name}</h3><p>{route.description}</p></div>
@@ -289,7 +298,10 @@ function RoutePreview({ route, result, stress, adopted, onAdopt, onMeasurement, 
     <div className="route-preview-metrics" key={"summary-"+route.id}>
       <div><span>反应步骤</span><strong>{route.steps}<small>步</small></strong></div>
       <div><span>分子节点</span><strong>{route.nodes.length}<small>个</small></strong></div>
-      <div><span>原料可得性</span><strong>{route.availability}<small>%</small></strong></div>
+      <div title={reference ? coverageNote : undefined}>
+        <span>{reference ? '参考库命中率' : '原料可得性'}</span>
+        <strong>{route.availability}<small>%</small></strong>
+      </div>
       <div><span>综合评分</span><strong className="route-score-accent">{route.score}<small>/ 100</small></strong></div>
     </div>
     <RouteGraph route={route} onMeasurement={onMeasurement} stressMode={stress} alignment={alignment}/>
@@ -326,6 +338,7 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
   }, [stressEnabled, stressNodes, stressCandidates]);
 
   const activeResult = stressFixture?.data ?? result;
+  const reference = !stressEnabled && usesReference(result);
   const browse = stressEnabled ? stressBrowse : liveBrowse;
   const setBrowse = stressEnabled ? setStressBrowse : setLiveBrowse;
   const adopted = result.routes.find((route) => route.id === selectedRouteId);
@@ -334,8 +347,21 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
   const ordered=useMemo(()=>queryRoutes(result.routes,{...initialBrowse(liveBrowse.sort),pageSize:Math.max(1,result.routes.length)}).items,[result,liveBrowse.sort]);
   useAssistantPage({
     view:'routes',name:result.input.name||'目标分子',batch:batchId,result,preview:preview??undefined,selected:selectedRouteId,
+    listing:{...candidates,query:browse.query,filter:browse.filter,sort:browse.sort},
     stress:stressEnabled,ordered,comparison:compareIds,adopt:onSelect,create:createExperiment,explore:onExplore,
     previewRoute:id=>{
+      if (candidates.items.some(route => route.id === id)) {
+        setLiveBrowse({...liveBrowse,previewId:id});
+        return;
+      }
+      // An explicit whole-batch query can select another page. Keep the active
+      // search whenever it still contains the requested route.
+      const filtered=queryRoutes(result.routes,{...liveBrowse,page:1,pageSize:result.routes.length});
+      const match=filtered.items.findIndex(r=>r.id===id);
+      if (match>=0) {
+        setLiveBrowse({...liveBrowse,page:Math.floor(match/PAGE_SIZE)+1,previewId:id});
+        return;
+      }
       const index=ordered.findIndex(r=>r.id===id);
       if(index<0)throw new Error('这条候选已经不可用。');
       setLiveBrowse({...initialBrowse(liveBrowse.sort),page:Math.floor(index/PAGE_SIZE)+1,previewId:id});
@@ -395,9 +421,16 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
       onNodes={(value) => { setStressNodes(value); setStressBrowse(initialBrowse('score')); }}
       onCandidates={(value) => { setStressCandidates(value); setStressBrowse(initialBrowse('score')); }}
       onClose={() => setStressEnabled(false)} /> : <div className="route-source-note">
-      <Info size={15} /><span>{result.source === 'demo' ? '演示推理 · 路线、评分与原料可得性均为示例。' : '结果来自已连接的推理服务。'}</span>
+      <Info size={15} /><span>{result.source === 'demo'
+        ? '演示推理 · 路线、评分与原料可得性均为示例。'
+        : <>
+          {predictionSource(result.routeProvider,result.model)} · {result.model ? result.model.stock+' · ' : ''}
+          {predictionNote}{reference ? coverageNote : '可得性为接口指标，实际库存未知。'}
+          {reference && preview?.model && ' 当前命中 '+preview.model.matched+' / '+preview.model.total+'。'+
+            (preview.model.solved?'':'未命中的起始结构仍待展开或核查来源。')}
+        </>}</span>
     </div>}
-    {compareOpen && comparison[0] && comparison[1] && <RouteComparison routes={[comparison[0], comparison[1]]} source={result.source}
+    {compareOpen && comparison[0] && comparison[1] && <RouteComparison routes={[comparison[0], comparison[1]]} source={result.source} model={result.model} routeProvider={result.routeProvider}
       onClose={() => {
         setCompareOpen(false);
         requestAnimationFrame(() => compareTrigger.current?.focus());
@@ -405,7 +438,7 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
     <div className="route-explorer-workspace">
       <CandidateList browse={browse} candidates={candidates} total={activeResult.routes.length} previewId={preview?.id}
         adoptedId={stressEnabled ? undefined : adopted?.id} comparison={stressEnabled ? [] : comparison}
-        canCompare={!stressEnabled && result.routes.length > 1} demo={activeResult.source === 'demo'}
+        canCompare={!stressEnabled && result.routes.length > 1} demo={activeResult.source === 'demo'} reference={reference}
         onBrowse={updateBrowse} onClear={clearBrowse} onCompare={toggleCompare} compareTrigger={compareTrigger}
         onOpenComparison={() => setCompareOpen(true)} />
       <main className="route-preview-workspace" aria-label="路线预览">

@@ -20,6 +20,8 @@ interface WorkflowState extends ExperimentRecord {
   storageMessage: string;
   lastSavedAt: string | null;
   hasUnsavedChanges: boolean;
+  previewLayout?: {documentId: string; split: boolean; theme: 'light'|'dark'};
+  previewExperiment: (document: WorkflowDocument, selected: string, split: boolean, theme: 'light'|'dark') => void;
   createDraft: (route?: WorkflowRouteLink) => string | null;
   openDraft: (id: string, discardUnsaved?: boolean) => string | null;
   importExperiment: (record: ExperimentRecord) => string | null;
@@ -29,7 +31,7 @@ interface WorkflowState extends ExperimentRecord {
   patchMetadata: (patch: MetadataPatch) => string | null;
   setManualStock: (id: string, entry: ManualStockEntry) => string | null;
   rename: (name: string) => void;
-  add: (type: 'operation' | 'platform' | 'start' | 'end', code: string, position: { x: number; y: number }) => void;
+  add: (type: 'operation' | 'platform' | 'start' | 'end', code: string, position: { x: number; y: number }, values?: Record<string,unknown>) => void;
   reparent: (id: string, parentId: string) => string | null;
   resizePlatform: (id: string, size: { width: number; height: number; x?: number; y?: number }) => void;
   patchNode: (id: string, patch: Partial<WorkflowNodeData>) => void;
@@ -167,7 +169,7 @@ export function createWorkflowStore(storage?: StorageLike) {
     const activate = (record: ExperimentRecord, library: ExperimentRecord[], message = '') => {
       rememberPersisted(record);
       set({
-        ...record, drafts: library, lastSavedAt: record.document.updatedAt, hasUnsavedChanges: false, storageMessage: message,
+        ...record, drafts: library, lastSavedAt: record.document.updatedAt, hasUnsavedChanges: false, storageMessage: message, previewLayout: undefined,
         past: [], future: [], selectedNodeId: null, selectedEdgeId: null,
       });
     };
@@ -190,6 +192,20 @@ export function createWorkflowStore(storage?: StorageLike) {
     };
     return {
       ...initial, drafts, templates, storageMessage, lastSavedAt: initialSaved, hasUnsavedChanges: false, past: [], future: [], selectedNodeId: null, selectedEdgeId: null,
+      previewExperiment: (document, selected, split, theme) => {
+        if (get().hasUnsavedChanges) throw Error(unsavedMessage);
+        if (!document.accs || !document.nodes.some(n=>n.id===selected && n.data.kind==='operation' && n.accsNode))
+          throw Error('找不到要展示的企业实验操作。');
+        // A preview is an independent in-memory document. Only an explicit
+        // save or a subsequent edit creates its first persisted draft.
+        const record = emptyExperiment({...document,id:emptyWorkflow().id});
+        checkCapacity(record);
+        lastPersisted=undefined;
+        normalizedLastPersisted=undefined;
+        set({...record, past:[],future:[],selectedEdgeId:null,selectedNodeId:selected,
+          lastSavedAt:null,hasUnsavedChanges:false,
+          previewLayout:{documentId:record.document.id,split,theme}});
+      },
       createDraft: (route) => {
         if (get().hasUnsavedChanges) return report(unsavedMessage);
         try { return saveNew(emptyExperiment({ ...emptyWorkflow(route?.target.name || undefined), route: structuredClone(route) }), latestDrafts()); }
@@ -258,12 +274,17 @@ export function createWorkflowStore(storage?: StorageLike) {
         return editRecord({ ...record, document: { ...record.document, updatedAt: new Date().toISOString() }, stocks: { ...record.stocks, [id]: entry } });
       },
       rename: (name) => commit({ ...get().document, name }),
-      add: (type, code, position) => {
+      add: (type, code, position, values) => {
         const doc = get().document;
         if ((type === 'start' || type === 'end') && doc.nodes.some((node) => node.data.kind === type)) throw new Error(`流程中已经有${type === 'start' ? '开始' : '结束'}节点。`);
         const node = type === 'operation' ? createOperationNode(code, position) : type === 'platform' ? createPlatformNode(Number(code), position) : createBoundaryNode(type, position);
         let nodes = [...doc.nodes];
         if (type === 'operation') {
+          if (values) {
+            for (const {key} of node.data.fields) {
+              if (Object.hasOwn(values,key)) node.data.parameters[key]=structuredClone(values[key]);
+            }
+          }
           const selected = nodes.find((item) => item.id === get().selectedNodeId);
           let parent = selected?.data.kind === 'platform' && selected.data.platformId === node.data.platformId ? selected : selected?.parentId ? nodes.find((item) => item.id === selected.parentId && item.data.platformId === node.data.platformId) : undefined;
           if (!parent) parent = nodes.find((item) => item.data.kind === 'platform' && item.data.platformId === node.data.platformId && position.x >= item.position.x && position.x <= item.position.x + (item.width ?? 320) && position.y >= item.position.y && position.y <= item.position.y + (item.height ?? 260));

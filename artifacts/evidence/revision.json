@@ -1,0 +1,23 @@
+{
+  "receipt": [
+    {
+      "route": "local-80a5b08d0abb17",
+      "steps": [
+        "rx-80a5b08d0abb17-1",
+        "rx-80a5b08d0abb17-2"
+      ]
+    },
+    {
+      "route": "local-691bdf69400ee8",
+      "steps": [
+        "rx-691bdf69400ee8-1"
+      ]
+    }
+  ],
+  "external": [],
+  "requests": [
+    "/__synapse/retro",
+    "/__synapse/evidence",
+    "/__synapse/evidence"
+  ]
+}

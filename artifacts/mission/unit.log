@@ -1,0 +1,50 @@
+
+> synapse-retrosynthesis@0.1.0 test
+> vitest run src
+
+
+ RUN  v3.2.7 /Users/wangshuipeng/Documents/ChatGPT/分子逆合成项目
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 32 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":32,"edges":42,"layoutMs":26.89,"totalMs":26.89,"width":1998,"height":700.5}
+
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 128 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":128,"edges":170,"layoutMs":97.9,"totalMs":97.9,"width":3510,"height":1826}
+
+ ✓ src/assistant/mission/intent.test.ts (19 tests) 479ms
+   ✓ planning a research goal > requires a clear instruction in normal chat and accepts a standalone target in goal mode  356ms
+ ✓ src/store/useWorkspace.test.ts (9 tests) 546ms
+   ✓ inference lifecycle > keeps a newer run when a cancelled older backend finishes late  308ms
+ ✓ src/services/inference.test.ts (13 tests) 649ms
+   ✓ chemical inputs > accepts a complete reaction and recognizes equivalent aromatic notation  419ms
+ ✓ src/assistant/mission/engine.test.ts (3 tests) 393ms
+   ✓ isolated autonomous research > runs real stages without contacting a configured inference service or persisting the draft  386ms
+ ✓ src/assistant/mission/handoff.test.ts (9 tests) 715ms
+   ✓ retaining a completed demo mission > retains the original 'aspirin' result, ordering, adoption and settings without touching the canvas  421ms
+ ✓ src/spatial/envelope.test.ts (2 tests) 109ms
+ ✓ src/routes/stress.test.ts (7 tests) 62ms
+ ✓ src/assistant/mission/analysis.test.ts (7 tests) 430ms
+   ✓ single batch route analysis > uses the three route browser sorts and never rearranges the input  364ms
+ ✓ src/assistant/logic.test.ts (27 tests) 53ms
+stdout | src/routes/layout.test.ts > DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold
+{"measurement":"Dagre pure layout in Vitest/Node; not browser paint","nodes":512,"edges":689,"layoutMs":1191.3,"totalMs":1191.3,"width":6534,"height":4617.5}
+
+ ✓ src/routes/layout.test.ts (7 tests) 1415ms
+   ✓ DAG layout geometry > records actual Dagre layout timings for 512 nodes without a flaky latency threshold  1211ms
+ ✓ src/scenarios/engine.test.ts (8 tests) 49ms
+ ✓ src/routes/graph-utils.test.ts (10 tests) 6ms
+ ✓ src/workflow/workflow.test.ts (27 tests) 56ms
+ ✓ src/assistant/mission/insights.test.ts (18 tests) 65ms
+ ✓ src/workflow/experiment-package.test.ts (5 tests) 96ms
+ ✓ src/workflow/materials.test.ts (9 tests) 21ms
+ ✓ src/routes/layout-cache.test.ts (2 tests) 7ms
+ ✓ src/components/workflow-layout.test.ts (2 tests) 4ms
+ ✓ src/lib/editor-adapter.test.ts (3 tests) 2ms
+ ✓ src/spatial/conformer.test.ts (4 tests) 7685ms
+   ✓ read-only spatial models > validates the example graph, atom correspondence, added H and stereo uncertainty  7633ms
+
+ Test Files  20 passed (20)
+      Tests  191 passed (191)
+   Start at  18:33:58
+   Duration  8.10s (transform 886ms, setup 0ms, collect 3.79s, tests 12.84s, environment 2ms, prepare 998ms)
+

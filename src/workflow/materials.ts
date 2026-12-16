@@ -1,4 +1,5 @@
 import type { PropertySchema, WorkflowDocument } from './types';
+import { materialField, optionIndex, visibleFields } from './parameter-schema';
 import { isEmptyParameter, isNumericField, isValidQuantity } from './material-fields';
 
 type QuantityState = 'unconfigured' | 'missing' | 'invalid' | 'specified';
@@ -50,11 +51,6 @@ export function normalizeMaterialUnit(value: string): string {
   const aliases: Record<string, string> = { ml: 'mL', mL: 'mL', l: 'L', L: 'L', ul: 'μL', uL: 'μL', 'µl': 'μL', 'µL': 'μL', 'μl': 'μL', 'μL': 'μL' };
   return Object.hasOwn(aliases, unit) ? aliases[unit] : unit;
 }
-function materialSchema(field: PropertySchema, value: unknown): boolean {
-  if (field.category !== 'OBJECT') return false;
-  const keys = new Set(field.meta_data?.schema?.map((child) => child.key));
-  return (keys.has('name') && keys.has('code')) || (typeof field.meta_data?.model === 'string' && /material/i.test(field.meta_data.model)) || (isRecord(value) && ('name' in value || 'code' in value));
-}
 const pathFor = (prefix: string, key: string) => prefix ? `${prefix}.${key}` : key;
 
 /** Read only explicit operation material objects and quantity_for associations. */
@@ -63,10 +59,14 @@ export function collectMaterialDemands(document: WorkflowDocument): MaterialDema
   for (const node of document.nodes) {
     if (node.data.kind !== 'operation') continue;
     const walk = (fields: PropertySchema[], values: Record<string, unknown>, prefix = '') => {
-      for (const field of fields) {
+      const active = visibleFields(fields,values);
+      for (const field of active) {
         const path = pathFor(prefix, field.key);
         const value = values[field.key];
-        if (materialSchema(field, value)) {
+        if (materialField(field, fields, path)) {
+          const quantityFields = active.filter((candidate) => candidate.meta_data?.quantity_for === field.key || candidate.meta_data?.quantity_for === path);
+          if (!field.required && isEmptyParameter(value) &&
+              !quantityFields.some(candidate => !isEmptyParameter(values[candidate.key]))) continue;
           const material = isRecord(value) ? value : {};
           const code = text(material.code);
           const name = text(material.name);
@@ -78,7 +78,6 @@ export function collectMaterialDemands(document: WorkflowDocument): MaterialDema
             groups.set(id, demand);
           }
           if (name && !demand.names.includes(name)) demand.names.push(name);
-          const quantityFields = fields.filter((candidate) => candidate.meta_data?.quantity_for === field.key || candidate.meta_data?.quantity_for === path);
           const base = { nodeId: node.id, nodeName: node.data.operationName, fieldKey: path, fieldLabel: field.name || field.key };
           if (!quantityFields.length) {
             demand.references.push({ ...base, parameterKey: path, quantityState: 'unconfigured', quantity: null, unit: '' });
@@ -88,13 +87,17 @@ export function collectMaterialDemands(document: WorkflowDocument): MaterialDema
               const rawAmount = values[quantityField.key];
               const amount = isValidQuantity(quantityField, rawAmount) ? rawAmount : null;
               const unitField = quantityField.meta_data?.unit_field;
-              const rawUnit = unitField ? values[unitField] : quantityField.meta_data?.unit;
-              const unit = normalizeMaterialUnit(text(rawUnit));
-              const unitConfigured = unitField ? fields.some((candidate) => candidate.key === unitField) : !!unit;
+              const unitSchema = unitField ? active.find(candidate=>candidate.key===unitField) : undefined;
+              const rawUnit = unitField ? (unitSchema ? values[unitField] : undefined) : quantityField.meta_data?.unit;
+              const unitOption = unitSchema?.meta_data?.options?.length ? optionIndex(unitSchema,rawUnit) : undefined;
+              const resolvedUnit = unitOption===undefined ? rawUnit : unitSchema?.meta_data?.options?.[unitOption]?.value;
+              const unit = normalizeMaterialUnit(text(resolvedUnit));
+              const unitConfigured = unitField ? !!unitSchema : !!unit;
               const quantityKey = pathFor(prefix, quantityField.key);
               let quantityState: QuantityState = 'specified';
               if (!isNumericField(quantityField) || !unitConfigured) quantityState = 'unconfigured';
-              else if ((!isEmptyParameter(rawAmount) && amount === null) || (!isEmptyParameter(rawUnit) && typeof rawUnit !== 'string')) quantityState = 'invalid';
+              else if ((!isEmptyParameter(rawAmount) && amount === null) || (!isEmptyParameter(rawUnit) &&
+                (unitOption===-1 || typeof resolvedUnit !== 'string'))) quantityState = 'invalid';
               else if (amount === null || !unit) quantityState = 'missing';
               const parameterKey = amount !== null && !unit && unitField && unitConfigured ? pathFor(prefix, unitField) : quantityKey;
               demand.references.push({ ...base, quantityKey, parameterKey, quantityState, quantity: amount, unit });
@@ -106,8 +109,8 @@ export function collectMaterialDemands(document: WorkflowDocument): MaterialDema
               } else demand.quantities.push({ amount, unit });
             }
           }
-        } else if (field.category === 'OBJECT' && field.meta_data?.schema) {
-          walk(field.meta_data.schema, isRecord(value) ? value : {}, path);
+        } else if (field.category === 'OBJECT' && field.meta_data?.schema && isRecord(value)) {
+          walk(field.meta_data.schema, value, path);
         }
       }
     };

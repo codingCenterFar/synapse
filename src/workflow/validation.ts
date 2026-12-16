@@ -1,7 +1,8 @@
 import type { PropertySchema, WorkflowDocument, WorkflowIssue } from './types';
 import { isEmptyParameter, isIntegerField, isNumericField } from './material-fields';
+import { REVIEW_OPERATION_CODE } from './adapter';
+import { integerArray, materialField, numericBounds, optionIndex, visibleFields } from './parameter-schema';
 
-const empty = (value: unknown) => value === undefined || value === null || value === '';
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
 type ValidationGraph = Pick<WorkflowDocument, 'nodes' | 'edges' | 'route'>;
@@ -13,36 +14,73 @@ export function validateWorkflow(document: ValidationGraph): WorkflowIssue[] {
   const occupiedPlatforms = new Set(document.nodes.map((node) => node.parentId));
   const reactionIds = new Set(document.route?.reactions.map(({ id }) => id));
   const add = (nodeId: string, field: string, message: string, code = 'parameter') => issues.push({ severity: 'error', code, nodeId, field, message });
+  function checkGroup(fields: PropertySchema[], values: Record<string,unknown>, nodeId:string, prefix='') {
+    const active=visibleFields(fields,values);
+    for (const field of active) {
+      const path = prefix + field.key;
+      const value = values[field.key];
+      const link = field.meta_data?.quantity_for;
+      if (link && !active.some(other =>
+        (other.key===link || prefix+other.key===link) && materialField(other,fields,prefix+other.key))) {
+        issues.push({ severity:'warning', code:'material-link', nodeId, field:path,
+          message:(field.name || field.key)+'关联的物料未启用或未定义，未计入需求。' });
+      }
+      checkField(field, value, nodeId, path);
+    }
+  }
   function checkField(field: PropertySchema, value: unknown, nodeId: string, path: string) {
     const label = field.name || field.key;
     const isMaterialQuantity = !!field.meta_data?.quantity_for;
     const numericIssue = isMaterialQuantity ? 'material-quantity' : 'parameter';
-    if (empty(value) || (isMaterialQuantity && isEmptyParameter(value))) { if (field.required) add(nodeId, path, `请填写${label}。`, numericIssue); return; }
+    if (isEmptyParameter(value)) {
+      if (field.required) add(nodeId, path, '请填写'+label+'。', numericIssue);
+      return;
+    }
     if (isNumericField(field)) {
+      const {min,max}=numericBounds(field);
       if (typeof value !== 'number' || !Number.isFinite(value) || (isIntegerField(field) && !Number.isInteger(value))) {
-        add(nodeId, path, `${label}必须是有效${isIntegerField(field) ? '整数' : '数值'}。`, numericIssue);
-      } else if (isMaterialQuantity && value < 0) {
-        add(nodeId, path, `${label}必须大于或等于 0。`, numericIssue);
+        add(nodeId, path, label+'必须是有效'+(isIntegerField(field) ? '整数' : '数值')+'。', numericIssue);
+        return;
       }
-    } else if (field.category === 'ENUM') {
-      if (!field.meta_data?.options?.some((option) => option.value === value)) add(nodeId, path, `${label}不在允许的选项中。`);
+      if (min !== undefined && value < min) add(nodeId, path, label+'必须大于或等于 '+min+'。', numericIssue);
+      if (max !== undefined && value > max) add(nodeId, path, label+'不得大于 '+max+'。', numericIssue);
     } else if (field.category === 'OBJECT') {
-      if (!record(value)) { add(nodeId, path, `${label}必须是结构化对象。`); return; }
-      for (const child of field.meta_data?.schema ?? []) checkField(child, value[child.key], nodeId, `${path}.${child.key}`);
+      if (!record(value)) { add(nodeId, path, label+'必须是结构化对象。'); return; }
+      checkGroup(field.meta_data?.schema??[],value,nodeId,path+'.');
+    } else if (integerArray(field)) {
+      if (!Array.isArray(value) || value.some(item=>!Number.isSafeInteger(item)))
+        add(nodeId,path,label+'的每一项都必须是整数。');
+      else if (field.required && !value.length) add(nodeId,path,'请至少填写一项'+label+'。');
     } else if (['STRING', 'TEXT'].includes(field.category)) {
-      if (typeof value !== 'string' || (field.required && !value.trim())) add(nodeId, path, `请填写有效的${label}。`);
-      else if (field.meta_data?.max_length && value.length > field.meta_data.max_length) add(nodeId, path, `${label}超过 ${field.meta_data.max_length} 字符。`);
+      if (typeof value !== 'string') add(nodeId, path, '请填写有效的'+label+'。');
+      else if (field.meta_data?.max_length && value.length > field.meta_data.max_length)
+        add(nodeId, path, label+'超过 '+field.meta_data.max_length+' 字符。');
     } else if (field.category === 'BOOLEAN') {
-      if (typeof value !== 'boolean') add(nodeId, path, `${label}必须是布尔值。`);
-    } else issues.push({ severity: 'warning', code: 'unsupported', nodeId, field: path, message: `${label}使用未支持的字段类型 ${field.category}，已保留原值。` });
+      if (typeof value !== 'boolean') add(nodeId, path, label+'必须是布尔值。');
+    } else if (field.category !== 'ENUM') issues.push({ severity: 'warning', code: 'unsupported', nodeId, field: path, message: label+'使用未支持的字段类型 '+field.category+'，已保留原值。' });
+    if ((field.category === 'ENUM' || field.meta_data?.options?.length) && optionIndex(field, value)<0)
+      add(nodeId, path, label+'不在允许的选项中。', numericIssue);
   }
   for (const node of document.nodes) {
     if (node.data.kind === 'platform' && !occupiedPlatforms.has(node.id)) issues.push({ severity: 'warning', code: 'placeholder', nodeId: node.id, message: `${node.data.operationName}是空平台容器，请添加内部操作。` });
     if (node.data.kind === 'operation') {
       const parent = nodesById.get(node.parentId ?? '');
       if (!parent || parent.data.kind !== 'platform' || parent.data.platformId !== node.data.platformId) issues.push({ severity: 'error', code: 'parent', nodeId: node.id, message: '操作必须归属于匹配的平台容器。' });
+      if (node.data.operationCode === REVIEW_OPERATION_CODE) {
+        const origin = node.data.sourceData;
+        if (!node.data.reactionId || !document.route || origin?.reactionId !== node.data.reactionId ||
+            origin?.routeId !== document.route.routeId ||
+            (document.route.provenance && origin?.resultId !== document.route.provenance.resultId)) {
+          issues.push({severity:'warning',code:'review-link',nodeId:node.id,message:'当前反应关联与模型来源不一致，请重新核对。'});
+        }
+        if (node.data.parameters.reviewStatus !== 'checked') {
+          issues.push({severity:'warning',code:'review-pending',nodeId:node.id,field:'reviewStatus',message:'模型预测待核对，尚未完成结构与反应关系评审。'});
+        } else if (isEmptyParameter(node.data.parameters.confirmation)) {
+          add(node.id, 'confirmation', '标记为已核对时，请记录复核依据。', 'review-evidence');
+        }
+      }
     }
-    for (const field of node.data.fields) checkField(field, node.data.parameters[field.key], node.id, field.key);
+    checkGroup(node.data.fields, node.data.parameters, node.id);
     if (node.data.reactionId && !reactionIds.has(node.data.reactionId)) issues.push({ severity: 'error', code: 'reaction', nodeId: node.id, message: '关联的反应已不存在，请重新选择。' });
   }
   const execution = document.nodes.filter((node) => node.data.kind !== 'platform');

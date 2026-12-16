@@ -1,6 +1,7 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLibrary } from '../enterprise/launch';
 import {
-  AlertCircle, ArrowLeft, Check, CheckCircle2, ClipboardList, Copy, Download, FileText,
+  AlertCircle, ArrowLeft, Atom, Check, CheckCircle2, ClipboardList, Copy, Download, FileText,
   FlaskConical, Info, ListChecks, Package, Save, ShieldCheck, UserRound, Workflow,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
@@ -9,6 +10,7 @@ import { useWorkspace } from '../store/useWorkspace';
 import { useAssistantPage } from '../assistant/bridge';
 import { AskHere } from '../assistant/Trigger';
 import { builtinTemplate } from '../workflow/catalog';
+import { REVIEW_OPERATION_CODE } from '../workflow/adapter';
 import { hasExperimentName, type ExperimentMetadata } from '../workflow/experiment';
 import { serializeExperimentPackage } from '../workflow/experiment-package';
 import { validateWorkflow } from '../workflow/validation';
@@ -17,6 +19,7 @@ import {
 } from '../workflow/materials';
 import WorkflowDesigner, { type ParameterTarget } from './WorkflowDesigner';
 import { ExperimentDraftControls } from './ExperimentDraftControls';
+import { EnterpriseSource } from '../enterprise/Source';
 import { RouteProvenance } from './RouteHandoff';
 import './experiment-wizard.css';
 
@@ -53,6 +56,7 @@ function updateStock(demand: MaterialDemand, patch: StockPatch) {
 
 export function ExperimentWizard({ onBack: navigateBack }: { onBack: (preview?:string) => void }) {
   const [step, setStep] = useState<ExperimentStep>(2);
+  const [scene, setScene] = useState(true);
   const { id, route, nodeCount, operationCount, metadata, storageMessage } = useWorkflow(useShallow((state) => ({
     id: state.document.id,
     route: state.document.route,
@@ -104,8 +108,28 @@ export function ExperimentWizard({ onBack: navigateBack }: { onBack: (preview?:s
   const onDraftSwitch = useCallback(() => { setBasicError(''); showStep(2); }, [showStep]);
   const selection=useWorkflow(s=>s.selectedNodeId);
   const liveDoc=useWorkflow(s=>s.document);
+  const previewLayout=useWorkflow(s=>s.previewLayout);
+  useLayoutEffect(()=>{
+    useLibrary.setState({previewTheme:previewLayout?.theme});
+    if (!previewLayout) {
+      const url=new URL(window.location.href);
+      if(url.searchParams.has('lab')){
+        url.searchParams.delete('lab');
+        window.history.replaceState(window.history.state,'',url);
+      }
+    }
+    return ()=>useLibrary.setState({previewTheme:undefined});
+  },[previewLayout]);
   const liveStocks=useWorkflow(s=>s.stocks);
+  const reviewCount = liveDoc.nodes.filter(n => n.data.operationCode === REVIEW_OPERATION_CODE).length;
+  const reviewOnly = reviewCount > 0 && reviewCount === operationCount;
   useAssistantPage({view:'workflow',name:liveDoc.name||'未命名实验',document:liveDoc,stocks:liveStocks,step,
+    scene,showLab: (nodeId) => {
+      setParameterTarget(undefined);
+      if(nodeId)useWorkflow.getState().select(nodeId);
+      setStep(2);
+      setScene(Boolean(nodeId));
+    },
     selected:selection,gotoStep:showStep,locate:openParameter,back:onBack,apply:()=>{
       const store=useWorkflow.getState();
       if(store.document.id!==liveDoc.id||store.document.nodes.length)return '草稿已经变化，需要空白草稿才能载入。';
@@ -164,12 +188,13 @@ export function ExperimentWizard({ onBack: navigateBack }: { onBack: (preview?:s
         {steps.map(({ id: nextStep, title, icon: Icon }) =>
           <button type="button" key={nextStep} className={`exp-step ${step === nextStep ? 'is-active' : ''}`}
             onClick={() => showStep(nextStep)} aria-current={step === nextStep ? 'step' : undefined}>
-            <span aria-hidden="true" className="step-badge">0{nextStep}</span><strong>{title}</strong>
+            <span aria-hidden="true" className="step-badge">0{nextStep}</span><strong>{reviewOnly && nextStep===2 ? '结构与反应评审' : title}</strong>
           </button>)}
       </nav>
     </div>
     </div>
-    {route && <RouteProvenance key={id} route={route}/>}
+    {(liveDoc.accs || liveDoc.nodes.some(n=>n.accsNode)) && <EnterpriseSource key={'accs-'+id} doc={liveDoc}/>}
+    {route && <RouteProvenance key={'route-'+id} route={route}/>}
     {step !== 2 && storageMessage && <div className="exp-storage-error" role="alert"><AlertCircle size={17}/><span>{storageMessage}</span></div>}
 
     {step === 1 && <div className="exp-basic-layout">
@@ -206,27 +231,28 @@ export function ExperimentWizard({ onBack: navigateBack }: { onBack: (preview?:s
         <div className="exp-form-actions">
           <span><Save size={14}/>基本信息保存在此浏览器</span>
           <button className="exp-button" onClick={() => saveBasic()}><Save size={16}/>保存基本信息</button>
-          <button className="exp-button exp-primary" onClick={() => saveBasic(true)}>下一步：设置参数</button>
+          <button className="exp-button exp-primary" onClick={() => saveBasic(true)}>{reviewOnly?'下一步：结构评审':'下一步：设置参数'}</button>
         </div>
       </section>
       <aside className="exp-basic-aside">
         <section className="exp-panel exp-context-card">
           <span className="exp-context-label">关联的合成目标</span>
-          <FlaskConical size={22}/>
+          {reviewOnly ? <Atom size={22}/> : <FlaskConical size={22}/>}
           <h3>{route?.target.name ?? '独立实验流程'}</h3>
           {route && <><p>{route.routeName}</p><code>{route.target.smiles}</code></>}
           <div className="exp-context-divider"/>
           <div className="exp-context-stat"><span>流程节点</span><strong>{nodeCount}</strong></div>
-          <div className="exp-context-stat"><span>实验操作</span><strong>{operationCount}</strong></div>
+          {!!reviewCount && <div className="exp-context-stat"><span>结构评审</span><strong>{reviewCount}</strong></div>}
+          {!reviewOnly && <div className="exp-context-stat"><span>实验操作</span><strong>{operationCount - reviewCount}</strong></div>}
         </section>
         <button className="exp-back-link" onClick={onBack}><ArrowLeft size={16}/>返回合成路线</button>
       </aside>
     </div>}
 
     <div className={step === 2 ? 'exp-designer-stage' : 'exp-stage-hidden'} aria-hidden={step !== 2}>
-      <WorkflowDesigner onBack={onBack} focusRequest={parameterTarget} active={step === 2}/>
+      <WorkflowDesigner scene={scene} setScene={setScene} onBack={onBack} focusRequest={parameterTarget} active={step === 2}/>
       <div className="exp-stage-footer exp-designer-footer">
-        <div><ClipboardList size={18}/><strong>{nodeCount} 个节点 · {operationCount} 个操作</strong></div>
+        <div><ClipboardList size={18}/><strong>{nodeCount} 个节点{reviewCount>0 && ' · '+reviewCount+' 项评审'}{!reviewOnly && ' · '+(operationCount-reviewCount)+' 个操作'}</strong></div>
         <button className="exp-button" onClick={() => showStep(1)}>编辑基本信息</button>
         <button className="exp-button exp-primary" onClick={() => showStep(3)}><Package size={17}/>下一步：物料核对</button>
       </div>
@@ -249,6 +275,8 @@ function MaterialReview({ basicValid, openBasic, openParameter, exportSummary, c
   const [filter, setFilter] = useState<MaterialFilter>('all');
   const [focusedMaterial, setFocusedMaterial] = useState<string | null>(null);
   const demands = useMemo(() => collectMaterialDemands(document), [document.nodes]);
+  const reviews = useMemo(() => new Set(document.nodes.filter(n => n.data.operationCode === REVIEW_OPERATION_CODE).map(n => n.id)), [document.nodes]);
+  const hasReviews = reviews.size > 0;
   const issues = useMemo(() => validateWorkflow(document), [document.nodes, document.edges, document.route]);
   const materials = useMemo(() => demands.map((demand) => ({
     demand, entry: stocks[demand.id], assessment: assessMaterial(demand, stocks[demand.id]),
@@ -271,6 +299,11 @@ function MaterialReview({ basicValid, openBasic, openParameter, exportSummary, c
         <button className="exp-button exp-primary" onClick={exportSummary}><Download size={16}/>导出实验草稿</button>
       </div>
     </div>
+    {hasReviews && <div className="wf-review-note">
+      <Atom size={17}/><div><strong>模型路线评审</strong>
+        <span>起始结构按 SMILES 归并，模型命中仅表示参考库收录。实际用量、单位和可用库存需手工核对。</span>
+      </div>
+    </div>}
     <div className="exp-review-overview" role="group" aria-label="筛选物料">
       {materialFilters.map(({ id, label, icon: Icon, tone }) => <button key={id} type="button" aria-pressed={filter === id}
         onClick={() => setFilter(id)} title={label}>
@@ -298,7 +331,8 @@ function MaterialReview({ basicValid, openBasic, openParameter, exportSummary, c
     <section className="exp-material-section" aria-label="实验物料核对">
       <div className="exp-material-heading"><h3>物料需求清单 <span>{visible.length}</span></h3></div>
       {visible.length ? <div className="exp-material-list">
-        {visible.map((item) => <MaterialCard key={item.demand.id} {...item} openParameter={openParameter} onFocusChange={setFocusedMaterial}/>)}
+        {visible.map((item) => <MaterialCard key={item.demand.id} {...item}
+          review={hasReviews && item.demand.references.every(ref => reviews.has(ref.nodeId))} openParameter={openParameter} onFocusChange={setFocusedMaterial}/>)}
       </div> : <div className="exp-empty-materials exp-panel">
         <Package size={24}/>
         <h3>{materials.length ? '此分类没有物料' : '尚未识别到物料需求'}</h3>
@@ -313,7 +347,8 @@ function MaterialReview({ basicValid, openBasic, openParameter, exportSummary, c
   </div>;
 }
 
-const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, openParameter, onFocusChange }: {
+const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, review, openParameter, onFocusChange }: {
+  review: boolean;
   demand: MaterialDemand;
   entry?: ManualStockEntry;
   assessment: MaterialAssessment;
@@ -322,7 +357,9 @@ const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, ope
 }) {
   const stock = entry ?? defaultStock(demand);
   const suffix = demand.code || demand.references[0]?.fieldKey || demand.id;
-  const stockId = `stock-${demand.id}`;
+  // SMILES-based material identifiers can contain spaces, which split ARIA references.
+  const fieldId = useId();
+  const stockId = 'stock-' + fieldId;
   const feedbackId = `${stockId}-feedback`;
   const timestamp = Date.parse(stock.updatedAt);
   const fix = demand.references.find((reference) => reference.quantityState !== 'specified')
@@ -335,7 +372,7 @@ const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, ope
     onFocus={() => onFocusChange(demand.id)}
     onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusChange(null); }}>
     <div className="exp-material-top">
-      <span className="exp-material-avatar"><Package size={16}/></span>
+      <span className="exp-material-avatar">{review ? <Atom size={16}/> : <Package size={16}/>}</span>
       <div><h4>{demand.name}</h4><code>{demand.code || '物料编码待填写'}</code></div>
       <AskHere label="问这项物料" question={'核对物料 '+(demand.code||demand.name)+' 的需求和库存'}/>
       <span className={`exp-material-status ${assessment.status}`}><StatusIcon size={13}/> {assessment.label}</span>
@@ -344,7 +381,7 @@ const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, ope
       <div className="exp-material-demand">
         <span className="exp-data-label">流程需求量</span>
         <strong>{demandLabel(demand)}</strong>
-        <span className="exp-material-refs">来自 {new Set(demand.references.map((reference) => reference.nodeId)).size} 个操作</span>
+        <span className="exp-material-refs">来自 {new Set(demand.references.map((reference) => reference.nodeId)).size} {review?'项评审':'个操作'}</span>
       </div>
       <div className="exp-stock-field">
         <label htmlFor={stockId}>已核对可用量</label>
@@ -354,8 +391,8 @@ const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, ope
           placeholder="尚未核对" value={stock.available} onChange={(event) => updateStock(demand, { available: event.target.value })}/>
       </div>
       <div className="exp-stock-field exp-unit-field">
-        <label htmlFor={`unit-${demand.id}`}>可用量单位</label>
-        <input id={`unit-${demand.id}`} aria-label={`可用量单位：${suffix}`} placeholder="填写单位" maxLength={30}
+        <label htmlFor={`unit-${fieldId}`}>可用量单位</label>
+        <input id={`unit-${fieldId}`} aria-label={`可用量单位：${suffix}`} placeholder="填写单位" maxLength={30}
           aria-invalid={assessment.status === 'unit-mismatch' || undefined}
           aria-describedby={assessment.status === 'unit-mismatch' ? feedbackId : undefined}
           value={stock.unit} onChange={(event) => updateStock(demand, { unit: event.target.value })}/>
@@ -383,12 +420,12 @@ const MaterialCard = memo(function MaterialCard({ demand, entry, assessment, ope
           <code>{reference.quantity === null ? '用量未明确' : `${reference.quantity} ${reference.unit || '单位未明确'}`}</code>
         </button>)}
       </div>
-      <label htmlFor={`source-${demand.id}`}>核对来源说明 <span>选填，如库位、单据或核对人员</span></label>
-      <input id={`source-${demand.id}`} aria-label={`核对来源说明：${suffix}`} maxLength={200} value={stock.sourceNote}
+      <label htmlFor={`source-${fieldId}`}>核对来源说明 <span>选填，如库位、单据或核对人员</span></label>
+      <input id={`source-${fieldId}`} aria-label={`核对来源说明：${suffix}`} maxLength={200} value={stock.sourceNote}
         onChange={(event) => updateStock(demand, { sourceNote: event.target.value })} placeholder="填写本次手动核对的依据"/>
     </details>
   </article>;
-}, (previous, next) => previous.demand === next.demand && previous.entry === next.entry &&
+}, (previous, next) => previous.demand === next.demand && previous.entry === next.entry && previous.review === next.review &&
   previous.openParameter === next.openParameter && previous.onFocusChange === next.onFocusChange);
 
 export default ExperimentWizard;

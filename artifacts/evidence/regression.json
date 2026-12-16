@@ -1,0 +1,230 @@
+{
+  "status": "passed",
+  "completed": [
+    {
+      "name": "export a linked experiment, restore it in a fresh browser and keep it on invalid import",
+      "status": "passed",
+      "duration": 7748
+    },
+    {
+      "name": "conversational handoff, change candidate, explicitly adopt and trace a material to its parameter",
+      "status": "passed",
+      "duration": 8717
+    },
+    {
+      "name": "a changed object invalidates confirmation, tab memory restores only text and is deletable",
+      "status": "passed",
+      "duration": 3245
+    },
+    {
+      "name": "experiment metadata, explicit demands, manual stock, live changes, persistence and export",
+      "status": "passed",
+      "duration": 4702
+    },
+    {
+      "name": "counterfactual preview uses the solver and conversation follows workspace changes",
+      "status": "passed",
+      "duration": 2547
+    },
+    {
+      "name": "filter and cleaning materials link to the missing parameter and recompute shortages",
+      "status": "passed",
+      "duration": 2293
+    },
+    {
+      "name": "narrow modal, keyboard controls, offline mode and history remain accessible",
+      "status": "passed",
+      "duration": 1469
+    },
+    {
+      "name": "stock filters keep the field in focus while an edit moves the material to a new group",
+      "status": "passed",
+      "duration": 1336
+    },
+    {
+      "name": "opens a previously saved experiment when a quota error prevents saving new edits",
+      "status": "passed",
+      "duration": 1436
+    },
+    {
+      "name": "3D tools read actual atoms and place the measured distance on the active conformer",
+      "status": "passed",
+      "duration": 3843
+    },
+    {
+      "name": "quick tools preserve unfinished messages, follow live elements and support keyboard navigation",
+      "status": "passed",
+      "duration": 3081
+    },
+    {
+      "name": "adopted result survives cancellation, failure, and refresh while another batch runs",
+      "status": "passed",
+      "duration": 8640
+    },
+    {
+      "name": "filtered route numbers follow the actual list and invalidate old confirmations",
+      "status": "passed",
+      "duration": 5310
+    },
+    {
+      "name": "the conversation selects the 3D station and returns to the diagram without changing draft data",
+      "status": "passed",
+      "duration": 2933
+    },
+    {
+      "name": "confirms a product, defaults to the run strategy and compares two routes",
+      "status": "passed",
+      "duration": 5188
+    },
+    {
+      "name": "finish a demo, change the ranking, export Markdown, then retain one linked draft without replacing the canvas",
+      "status": "passed",
+      "duration": 20530
+    },
+    {
+      "name": "separate route experiments, cancelled and confirmed relink, and batch identity",
+      "status": "passed",
+      "duration": 11328
+    },
+    {
+      "name": "pause a running search, ask for progress, resume and stop without publishing late replies",
+      "status": "passed",
+      "duration": 7486
+    },
+    {
+      "name": "an impossible precursor constraint blocks the handoff until removed, then retains only a route",
+      "status": "passed",
+      "duration": 5665
+    },
+    {
+      "name": "complex route explorer: worker layout, 512-node DAG, 120 candidates and safe branch interactions",
+      "status": "passed",
+      "duration": 12948
+    },
+    {
+      "name": "complex route explorer stays within a narrow viewport",
+      "status": "passed",
+      "duration": 4299
+    },
+    {
+      "name": "an ordinary chat goal opens the studio, and a new target supersedes the in-flight search",
+      "status": "passed",
+      "duration": 9383
+    },
+    {
+      "name": "portfolio decisions, interruption, recovery, snapshots and readable export",
+      "status": "passed",
+      "duration": 7633
+    },
+    {
+      "name": "390 px structure-only research stays readable and survives minimizing without creating routes",
+      "status": "passed",
+      "duration": 4364
+    },
+    {
+      "name": "explicit handoff previews the chosen candidate and never rebinds or adopts a draft",
+      "status": "passed",
+      "duration": 3680
+    },
+    {
+      "name": "touch-sized research view, dark and light, keyboard and reduced motion",
+      "status": "passed",
+      "duration": 2839
+    },
+    {
+      "name": "linked conformer, precise measurement, native UHD export and preserved editor",
+      "status": "passed",
+      "duration": 6319
+    },
+    {
+      "name": "direct entry skips the canvas engine, navigation preserves work and restores dialog focus",
+      "status": "passed",
+      "duration": 4475
+    },
+    {
+      "name": "explicit stereo choice, fast edits, mixture and 3D fallback",
+      "status": "passed",
+      "duration": 4734
+    },
+    {
+      "name": "inference stays reachable and the closed mobile drawer leaves the tab order",
+      "status": "passed",
+      "duration": 2783
+    },
+    {
+      "name": "key feedback text meets 4.5:1 in both themes",
+      "status": "passed",
+      "duration": 1567
+    },
+    {
+      "name": "WebGL failure leaves the 2D editor and inference available",
+      "status": "passed",
+      "duration": 4742
+    },
+    {
+      "name": "tablet exploration settings stay beside the canvas and phone users can jump to them",
+      "status": "passed",
+      "duration": 2161
+    },
+    {
+      "name": "geometric envelope, atom highlighting and camera gestures preserve the input",
+      "status": "passed",
+      "duration": 4638
+    },
+    {
+      "name": "3D route graph, role changes, adoption and the platform map retain data",
+      "status": "passed",
+      "duration": 9496
+    },
+    {
+      "name": "mobile natural landing and compact layouts",
+      "status": "passed",
+      "duration": 3230
+    },
+    {
+      "name": "interactive lab preview, linked selection, tour and exploded assembly never edit draft topology",
+      "status": "passed",
+      "duration": 10215
+    },
+    {
+      "name": "glass visual preview at desktop",
+      "status": "passed",
+      "duration": 4013
+    },
+    {
+      "name": "route playback follows the selected result and can be stopped",
+      "status": "passed",
+      "duration": 7196
+    },
+    {
+      "name": "hierarchy: platform containment, boundaries, parameters, persistence and templates",
+      "status": "passed",
+      "duration": 6526
+    },
+    {
+      "name": "lab fallback keeps editable workflows available",
+      "status": "passed",
+      "duration": 1001
+    },
+    {
+      "name": "390px operation list, inline amount error, field recovery and material shortage",
+      "status": "passed",
+      "duration": 1757
+    },
+    {
+      "name": "v2 custom chemistry tools draw, undo, redo and preserve chemical input",
+      "status": "passed",
+      "duration": 9449
+    },
+    {
+      "name": "v2 reaction input, route adoption and real workflow continuation",
+      "status": "passed",
+      "duration": 4688
+    },
+    {
+      "name": "v2 UI selects, dialogs, validation and mobile layout",
+      "status": "passed",
+      "duration": 2939
+    }
+  ]
+}

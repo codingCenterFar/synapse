@@ -5,6 +5,7 @@ import { affectedRouteMappings, routeLinksMatch } from '../workflow/route-link';
 import { useWorkflow } from '../workflow/store';
 import type { WorkflowDocument, WorkflowRouteLink } from '../workflow/types';
 import { Modal } from './ui/Modal';
+import { LibraryButton } from '../enterprise/Library';
 import './route-handoff.css';
 
 const formatDate = new Intl.DateTimeFormat('zh-CN', {
@@ -23,7 +24,7 @@ export function RouteProvenance({ route }: { route: WorkflowRouteLink }) {
       {provenance ? <>
         <dt>推理批次</dt><dd>{provenance.batchId}</dd>
         <dt>结果 ID</dt><dd>{provenance.resultId}</dd>
-        <dt>来源</dt><dd>{provenance.source === 'demo' ? '内置演示' : '模型接口'}</dd>
+        <dt>来源</dt><dd>{provenance.source === 'demo' ? '内置演示' : provenance.routeProvider==='intranet'?'内网路线服务':provenance.routeProvider==='local'?'内置推理模型':'模型接口'}</dd>
         <dt>结果时间</dt><dd>{formatDate.format(new Date(provenance.createdAt))}</dd>
         <dt>采用时间</dt><dd>{formatDate.format(new Date(provenance.adoptedAt))}</dd>
         <dt>推理设置</dt><dd>{strategyLabels[provenance.options.strategy]} · 最多 {provenance.options.maxRoutes} 条候选、{provenance.options.maxSteps} 步</dd>
@@ -32,8 +33,9 @@ export function RouteProvenance({ route }: { route: WorkflowRouteLink }) {
   </details>;
 }
 
-export default function RouteHandoff({ route, onOpen }: { route: WorkflowRouteLink; onOpen: () => void }) {
+export default function RouteHandoff({ route, onOpen,createReview }: { route: WorkflowRouteLink;createReview?:()=>Promise<string|null>; onOpen: () => void }) {
   const drafts = useWorkflow((state) => state.drafts);
+  const [creating,setCreating]=useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [relinkDocument, setRelinkDocument] = useState<WorkflowDocument | null>(null);
   const [error, setError] = useState('');
@@ -53,8 +55,13 @@ export default function RouteHandoff({ route, onOpen }: { route: WorkflowRouteLi
 
   return <div className="route-handoff">
     <div className="route-handoff-actions">
+      <LibraryButton view="routes" route={route} onCreated={onOpen}/>
       <button type="button" className="route-secondary-button" onClick={() => { setError(''); setPickerOpen(true); }}><FolderOpen size={17} />打开已有实验</button>
-      <button type="button" className="route-adopt-button" onClick={() => finish(useWorkflow.getState().createDraft(route))}><FlaskConical size={17} />为该路线新建实验</button>
+      <button type="button" className="route-adopt-button" disabled={creating} onClick={async()=>{
+        if(!createReview)return finish(useWorkflow.getState().createDraft(route));
+        setCreating(true);
+        try {setError((await createReview())??'');} finally {setCreating(false);}
+      }}><FlaskConical size={17} />{createReview?'为该路线新建评审':'为该路线新建实验'}</button>
     </div>
     {error && !pickerOpen && <p role="alert">{error}</p>}
     <Modal open={pickerOpen} onClose={() => { setPickerOpen(false); setRelinkDocument(null); setError(''); }} title={relinkDocument ? '确认重新关联路线' : '打开已有实验'} className="route-handoff-dialog">

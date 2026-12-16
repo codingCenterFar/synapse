@@ -164,6 +164,45 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--station-tone) 10%, transparent);
 }
+.lab-view .lab-pin b {
+  font-weight: inherit;
+}
+/* Keep the six station keys aligned with the two visible rows of models.
+   Pagination stays on screen even when operation names are long. */
+.lab-view[data-paged='true'] .lab-track {
+  display: grid;
+  grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 32px;
+  grid-template-rows: repeat(2, 32px);
+  flex: none;
+  overflow: visible;
+}
+.lab-view[data-paged='true'] .lab-track > :is(:first-child,:last-child) {
+  grid-row: 1 / -1;
+  height: 100%;
+  padding-inline: 0;
+}
+.lab-view[data-paged='true'] .lab-track > :first-child { grid-column: 1; }
+.lab-view[data-paged='true'] .lab-track > :last-child { grid-column: -2; }
+.lab-view[data-paged='true'] .lab-pin {
+  min-width: 0;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.lab-view[data-paged='true'] .lab-pin b,
+.lab-view .lab-station-caption > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lab-view .lab-station-caption {
+  flex: 1;
+  min-width: 0;
+}
+.lab-view .lab-station-page {
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .lab-view .lab-pin[aria-pressed='true'] {
   background: color-mix(in srgb, var(--station-tone) 18%, #0c182a);
   border-color: var(--station-tone);
@@ -993,5 +1032,27 @@ html[data-theme] .exp-wizard .exp-material-card:focus-within {
   }
   .lab-start-actions .wf-button svg {
     display: none;
+  }
+}
+
+@media (max-height:930px) {
+  @container instruments (min-width:735px) {
+    .lab-view[data-paged='true'] .lab-track {
+      display:flex;
+      flex-wrap:nowrap;
+      padding-block:4px 8px;
+      gap:5px;
+    }
+    .lab-view[data-paged='true'] .lab-track > :is(:first-child,:last-child) {
+      flex:0 0 32px;
+    }
+    .lab-view[data-paged='true'] .lab-pin {
+      flex:1 1 0;
+      justify-content:center;
+      padding-inline:4px;
+      gap:5px;
+    }
+    .lab-view[data-paged='true'] .lab-camera-footer {padding-block:4px}
+    .lab-view[data-paged='true'] .lab-scene {margin-top:18px}
   }
 }

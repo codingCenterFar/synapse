@@ -4,10 +4,14 @@ import { EXAMPLES } from '../src/data/examples';
 const aspirin = EXAMPLES.find(({ id }) => id === 'aspirin')!;
 const paracetamol = EXAMPLES.find(({ id }) => id === 'paracetamol')!;
 
-async function runFor(page: Page, smiles: string) {
+async function runFor(page: Page, smiles: string, source?: '仅演示' | '自动') {
   await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '分子设计' }).click();
   await page.getByRole('tab', { name: 'SMILES', exact: true }).click();
   await page.getByRole('textbox', { name: 'SMILES / Reaction SMILES', exact: true }).fill(smiles);
+  if (source) {
+    await page.getByRole('combobox', { name: '推理来源', exact: true }).click();
+    await page.getByRole('option', { name: source, exact: true }).click();
+  }
   await page.getByRole('button', { name: '开始逆合成推理' }).click();
 }
 
@@ -33,12 +37,12 @@ test('adopted result survives cancellation, failure, and refresh while another b
   await openHistory(page, aspirin.name);
   await expect(adopted).toHaveText(`已采用：${routeName}`);
 
-  await runFor(page, 'CCO');
+  await runFor(page, 'CCO', '仅演示');
   await expect(page.getByRole('alert')).toContainText('当前为演示模式');
   await openHistory(page, aspirin.name);
   await expect(adopted).toHaveText(`已采用：${routeName}`);
 
-  await runFor(page, paracetamol.smiles);
+  await runFor(page, paracetamol.smiles, '自动');
   await expect(page.getByRole('button', { name: '取消并返回编辑' })).toBeVisible();
   await page.reload();
   await expect(adopted).toHaveText(`已采用：${routeName}`);
