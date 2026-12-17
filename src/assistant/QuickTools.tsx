@@ -53,6 +53,17 @@ type Tool = [string, string, typeof Atom];
 export function quickTools(scope: Scope) {
   const p = scope.page;
   const items: Tool[] = [];
+  if (p?.view === 'space') {
+    items.push(['空间导航', '当前在哪一层？', Orbit], ['研究项目', '列出研究项目', Boxes]);
+    if (p.level === 'molecule' && p.atom) items.push(['选中原子', '解释选中原子', Atom]);
+    if (p.smiles) items.push(['当前分子', '解读当前分子', Atom]);
+    if (p.result?.routes.length) items.push(['候选路线', '比较当前候选路线', GitCompare]);
+    if (p.operations?.length || p.document?.nodes.length) items.push(['操作定位', '列出实验操作', Box]);
+    if (p.operationId) items.push(['设备特写', '聚焦当前设备', ScanSearch]);
+    if (p.routeId) items.push(['证据缺口', '哪些反应缺少依据？', ListChecks]);
+    if (p.level !== 'overview') items.push(['返回上一层', '返回上一层', Layers]);
+    return items;
+  }
   if (p?.view === 'editor') {
     items.push(['结构摘要', '解读当前分子', Atom]);
     if (scope.scene) {
@@ -89,13 +100,22 @@ export function quickTools(scope: Scope) {
   }
   if (p?.view === 'strategy') {
     items.push(['结果解读', '解释当前推演', Radar], ['依赖分析', '哪些前体最关键？', ScanSearch]);
-    if (p.focus) items.push(['限制外购', '如果它不能外购呢？', Boxes], ['排除前体', '全程排除它呢？', GitBranch]);
+    if (p.focus)
+      items.push(['限制外购', '如果它不能外购呢？', Boxes], ['排除前体', '全程排除它呢？', GitBranch]);
   }
   items.push(['使用指南', '从分子到实验怎么走？', Route]);
   return items;
 }
 
-export function ToolList({ items, onChoose, index }: { items: Tool[]; onChoose: (q: string) => void; index: number }) {
+export function ToolList({
+  items,
+  onChoose,
+  index,
+}: {
+  items: Tool[];
+  onChoose: (q: string) => void;
+  index: number;
+}) {
   useLayoutEffect(() => {
     document.getElementById('ai-skill-' + index)?.scrollIntoView({ block: 'nearest' });
   }, [index]);

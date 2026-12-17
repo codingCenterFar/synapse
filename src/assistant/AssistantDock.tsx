@@ -20,6 +20,7 @@ import {
   Plus,
   Radar,
   RefreshCw,
+  Settings2,
   ShieldCheck,
   Sparkles,
   Square,
@@ -32,6 +33,7 @@ import { modelId, names, scopeFor, useAssistant, type Scope } from './bridge';
 import { dispatchAction, type OpenScenario } from './actions';
 import {
   assistantStatus,
+  serviceName,
   respond,
   sourceLabel as pageLabel,
   type Mode,
@@ -45,6 +47,7 @@ import { useMission } from './mission/launch';
 import { planGoal } from './mission/intent';
 import { Orbit } from 'lucide-react';
 import { ElementBar, ToolList, quickTools, useKeyboardViewport } from './QuickTools';
+import { ModelSettings } from './ModelSettings';
 import './dock.css';
 
 interface Props {
@@ -52,7 +55,7 @@ interface Props {
   navigate: (v: View) => void;
   explore: OpenScenario;
 }
-const icons = { editor: Atom, routes: GitBranch, workflow: FlaskConical, strategy: Radar };
+const icons = { editor: Atom, routes: GitBranch, workflow: FlaskConical, strategy: Radar, space: Orbit };
 const narrow = '(max-width:1259px)';
 function author(turn: Turn, status?: AssistantStatus) {
   if (turn.kind === 'model' || turn.kind === 'routed')
@@ -95,6 +98,7 @@ const compactPrompts: Record<string, string> = {
 
 function answerTitle(view: View) {
   return {
+    space: '从当前视角继续探索',
     editor: '从这个分子开始',
     routes: '一起读懂候选路线',
     workflow: '一起核对实验草稿',
@@ -139,12 +143,14 @@ function AnswerBody({ answer }: { answer: Answer }) {
 export default function AssistantDock({ view, navigate, explore }: Props) {
   const missionLabel = useMission((s) => s.label);
   const agent = useAssistant();
-  const { open, launch, seed, hide } = agent;
+  const { open, launch, seed, hide, submitted } = agent;
   const loading = useWorkspace((s) => s.step === 'loading');
   const here = scopeFor(view, loading, agent);
   const [threads, setThreads] = useState(readThreads);
   const [mode, setMode] = useState<Mode>('auto');
   const [service, setService] = useState<AssistantStatus>();
+  const [settings, setSettings] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
   const available = service?.available ?? false;
   const [checking, setChecking] = useState(true);
   const [question, setQuestion] = useState('');
@@ -207,6 +213,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     else document.getElementById('assistant-launch')?.focus({ preventScroll: true });
   };
   function close() {
+    setSettings(false);
     setTools(false);
     setPending(undefined);
     setExpanded(false);
@@ -315,6 +322,29 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     setToolIndex(0);
     setInline((prev) => (prev?.key === here.key ? prev : undefined));
   }, [here.key]);
+  // An explicit send in the space opens this lazily mounted dock. Wait for
+  // model discovery, keep text-only suggestions separate, and consume once.
+  useEffect(() => {
+    if (
+      !open ||
+      !submitted ||
+      checking ||
+      settings ||
+      busy ||
+      applying ||
+      controller.current ||
+      useAssistant.getState().submitted !== submitted
+    )
+      return;
+    useAssistant.setState({ submitted: undefined });
+    const live = scopeNow();
+    if (live.key !== submitted.key || live.view !== 'space' || submitted.text.length > 2000) {
+      setWarning('当前视角已变化或输入过长，请核对问题后再发送。');
+      if (!question.trim()) setQuestion(submitted.text);
+      return;
+    }
+    void send(submitted.text);
+  }, [open, submitted, checking, settings, busy, applying, here.key]);
   useEffect(() => {
     if (!toolOpen) return;
     const outside = (e: PointerEvent) => {
@@ -331,11 +361,19 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       setToolIndex(0);
       return;
     }
-    if (!q || busy || controller.current || applying || q.length > 2000) return;
+    if (!q || busy || settings || controller.current || applying || q.length > 2000) return;
     const scope = scopeNow();
     if (!force && (!available || mode !== 'chat')) {
-      const editor = scope.page?.view === 'editor' ? scope.page : undefined;
-      const goal = planGoal(q, editor?.smiles, false, editor?.routePreference);
+      const page = scope.page;
+      const structure = page?.view === 'editor' || page?.view === 'space' ? page.smiles : undefined;
+      const explicitGoal =
+        /自主研究|重新研究|研究(?:当前|这个|这种|一下)|以.+为目标|跑(?:一遍|通)|完整流程|完成实验规划/.test(
+          q,
+        );
+      const spatialCommand = page?.view === 'space' && !explicitGoal && !!localAnswer(scope, q);
+      const goal = spatialCommand
+        ? null
+        : planGoal(q, structure, false, page?.view === 'editor' ? page.routePreference : undefined);
       if (goal) {
         setPending(undefined);
         setQuestion('');
@@ -469,7 +507,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       if (!inScope(turn, current)) throw new Error('当前对象已变化，请重新提问。');
       const result = await dispatchAction(cmd, turn.key, current, navigate, explore);
       patch(turn.id, { receipt: result.note });
-      if (result.hide || ((cmd.kind === 'scene' || cmd.kind === 'lab') && floating)) {
+      if (result.hide || ((cmd.kind === 'scene' || cmd.kind === 'lab' || cmd.kind === 'space') && floating)) {
         hide();
         setExpanded(false);
         return;
@@ -522,10 +560,26 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
           <Orb small />
           <div>
             <strong>研究助理</strong>
-            <span>Synapse</span>
+            {service?.provider === 'deepseek-cloud' && <span className="ai-cloud-badge">公网</span>}
           </div>
         </div>
         <div className="ai-nav">
+          <button
+            className="ai-settings"
+            ref={settingsButton}
+            type="button"
+            title="模型设置"
+            aria-label="模型设置"
+            aria-haspopup="dialog"
+            disabled={busy || applying}
+            onClick={() => {
+              setTools(false);
+              setSettings(true);
+            }}
+          >
+            <Settings2 />
+            <span>模型设置</span>
+          </button>
           <button
             type="button"
             title="新对话"
@@ -560,6 +614,25 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
           </button>
         </div>
       </div>
+      {settings && (
+        <ModelSettings
+          onClose={() => {
+            setSettings(false);
+            requestAnimationFrame(() => settingsButton.current?.focus({ preventScroll: true }));
+          }}
+          onChanged={() => {
+            // Don't carry history from the previous gateway into a new one.
+            const draft = question;
+            if (turns.length) switchThread();
+            setQuestion(draft);
+            setHistory(false);
+            setWarning('');
+            setService(undefined);
+            setChecking(true);
+            setProbe((n) => n + 1);
+          }}
+        />
+      )}
       {history ? (
         <div className="ai-histories">
           <button className="ai-link" onClick={() => setHistory(false)}>
@@ -864,7 +937,12 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                     const editor = here.page?.view === 'editor' ? here.page : undefined;
                     const goal =
                       raw && raw !== '/'
-                        ? planGoal(raw, editor?.smiles, true, editor?.routePreference)
+                        ? planGoal(
+                            raw,
+                            here.page?.view === 'space' ? here.page.smiles : editor?.smiles,
+                            true,
+                            editor?.routePreference,
+                          )
                         : null;
                     if (goal && 'error' in goal) {
                       add({
@@ -922,19 +1000,21 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                 )}
               </div>
             </form>
-            <div className="ai-privacy">
-              <span>
+            <div className="ai-privacy" data-provider={service?.provider}>
+              <span title={modelLabel(service)} role="status">
                 <i data-ready={available} />
                 {checking
                   ? '检查连接'
                   : available
                     ? modelLabel(service)
-                    : service?.provider === 'deepseek'
-                      ? '内网 DeepSeek 暂不可用'
-                      : '仅本地工具'}
+                    : service?.expired
+                      ? '连接已过期，请重新设置'
+                      : service && !['local', 'unavailable'].includes(service.provider)
+                        ? serviceName(service.provider) + ' 暂不可用'
+                        : '仅本地工具'}
               </span>
               {available ? (
-                <span>模型回答需核对</span>
+                <span>{service?.provider === 'deepseek-cloud' ? '公网问答 · 需核对' : '模型回答需核对'}</span>
               ) : (
                 <button className="ai-link" onClick={() => setProbe((n) => n + 1)}>
                   重新检测

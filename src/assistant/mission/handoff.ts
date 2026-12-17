@@ -1,6 +1,6 @@
 import { EXAMPLES } from '../../data/examples';
 import { DEMO_ROUTES } from '../../data/routes';
-import { moleculeIdentity, validateInput } from '../../lib/chemistry';
+import { moleculeIdentity, productSmiles, validateInput } from '../../lib/chemistry';
 import { validateOptions, validateResult } from '../../services/inference';
 import { missionBatchId, useWorkspace } from '../../store/useWorkspace';
 import type { InferenceOptions, InferenceResult, SynthesisRoute } from '../../types';
@@ -9,11 +9,53 @@ import { emptyExperiment } from '../../workflow/experiment';
 import { routeLinkFor } from '../../workflow/route-link';
 import { useWorkflow } from '../../workflow/store';
 import type { WorkflowDocument } from '../../workflow/types';
+import type { SpaceTarget } from '../bridge';
 
 type Stores = { workspace: typeof useWorkspace; workflow: typeof useWorkflow };
 export interface Retained {
   batchId: string;
   draftId?: string;
+}
+
+/** Resolve a retained mission by identity without opening or replacing a draft. */
+export function retainedTarget(
+  receipt: Retained,
+  result: InferenceResult,
+  routeId: string,
+  { workspace, workflow }: Stores = { workspace: useWorkspace, workflow: useWorkflow },
+): SpaceTarget {
+  const { batchId, draftId } = receipt;
+  const batch = workspace.getState().history.find((item) => item.id === batchId);
+  if (
+    batchId !== missionBatchId(result.id, result.source) ||
+    !batch?.result ||
+    batch.status !== 'succeeded' ||
+    batch.result.id !== result.id ||
+    batch.source !== result.source ||
+    batch.result.createdAt !== result.createdAt ||
+    batch.result.input.smiles !== result.input.smiles ||
+    batch.adoptedRouteId !== routeId ||
+    !batch.result.routes.some((r) => r.id === routeId)
+  )
+    throw Error('研究批次或采用路线已变化，请从推理历史选择。');
+  if (draftId) {
+    const state = workflow.getState();
+    const draft =
+      state.document.id === draftId
+        ? state.document
+        : state.drafts.find((d) => d.document.id === draftId)?.document;
+    const link = draft?.route;
+    if (
+      !link?.provenance ||
+      link.provenance.batchId !== batchId ||
+      link.provenance.resultId !== result.id ||
+      link.provenance.source !== result.source ||
+      link.routeId !== routeId ||
+      moleculeIdentity(link.target.smiles) !== moleculeIdentity(productSmiles(result.input))
+    )
+      throw Error('任务关联的实验已变化，请核对草稿来源。');
+  }
+  return { ...receipt, resultId: result.id, routeId };
 }
 
 function checkEvidence(result: InferenceResult, options: InferenceOptions) {

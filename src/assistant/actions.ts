@@ -5,6 +5,7 @@ import type { Rules } from '../scenarios/engine';
 import { isReview, names, reviewsRoute } from './bridge';
 import { useWorkspace } from '../store/useWorkspace';
 import { showLibrary } from '../enterprise/launch';
+import { spaceCanApply } from './space';
 
 export type OpenScenario = (id: string, rules?: Rules, focus?: string) => void;
 type Done = { note: string; next?: View; ask?: string; hide?: boolean };
@@ -18,7 +19,16 @@ export async function dispatchAction(
 ): Promise<Done> {
   if (scope.key !== expected) throw new Error('所引用的对象或条件已变化，请重新提问。');
   const p = scope.page;
-  if (cmd.kind === 'enterprise' && (p?.view === 'workflow' || (p?.view === 'routes' && p.selected && !p.stress))) {
+  if (cmd.kind === 'space' && p?.view === 'space') {
+    if (!spaceCanApply(p, cmd.change)) throw Error('当前空间没有对应对象，请重新选择。');
+    const problem = await p.apply(cmd.change);
+    if (problem) throw Error(problem);
+    return { note: '科研空间 · ' + cmd.label };
+  }
+  if (
+    cmd.kind === 'enterprise' &&
+    (p?.view === 'workflow' || (p?.view === 'routes' && p.selected && !p.stress))
+  ) {
     showLibrary(p.view, cmd.experimentId);
     return { note: '已打开企业实验库，确认后将新建本地草稿。', hide: true };
   }
@@ -108,7 +118,11 @@ export async function dispatchAction(
     }
     if (cmd.kind === 'step') {
       p.gotoStep(cmd.step);
-      return { note: '已切换到' + cmd.label, next: 'workflow', ask: cmd.step === 3 ? '核对物料和库存' : undefined };
+      return {
+        note: '已切换到' + cmd.label,
+        next: 'workflow',
+        ask: cmd.step === 3 ? '核对物料和库存' : undefined,
+      };
     }
     if (cmd.kind === 'locate' && p.document.nodes.some((n) => n.id === cmd.node)) {
       p.locate(cmd.node, cmd.field);

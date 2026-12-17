@@ -1,5 +1,6 @@
 import { allowRequest } from './access.mjs';
-import { languageConfig, runEnterprise } from './enterprise-llm.mjs';
+import { runEnterprise } from './enterprise-llm.mjs';
+import { modelSessions } from './model-sessions.mjs';
 import { fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
@@ -50,22 +51,20 @@ function valid(body) {
 }
 
 function mount(server) {
-  const config = languageConfig(process.env);
-  const enterpriseRequested = process.env.SYNAPSE_LLM_PROVIDER?.trim().toLowerCase() === 'deepseek';
+  const sessions = modelSessions(server, process.env);
   const inflight = new Set();
-  function availability() {
-    if (enterpriseRequested)
-      return {
-        available: config.provider === 'deepseek',
-        provider: 'deepseek',
-        model: 'DeepSeek',
-        local: false,
-      };
+  function availability({ config, requested, item, expired }) {
+    if (expired) return { available: false, provider: 'unavailable', model: '', local: false, expired: true };
+    if (['deepseek', 'compatible', 'deepseek-cloud'].includes(requested)) {
+      const model = item ? config.model : requested === 'compatible' ? '兼容模型' : 'DeepSeek';
+      return { available: config.provider === requested, provider: requested, model, local: false };
+    }
     if (config.provider === 'local')
       return { available: ready(), provider: 'local', model: 'Qwen3 1.7B', local: true };
     return { available: false, provider: 'unavailable', model: '', local: false };
   }
-  async function enterprise(body, res) {
+  async function enterprise(config, body, res) {
+    const label = config.provider === 'deepseek-cloud' ? 'DeepSeek 官方服务' : '内网模型';
     const controller = new AbortController();
     const { signal } = controller;
     inflight.add(controller);
@@ -83,19 +82,19 @@ function mount(server) {
     signal.addEventListener(
       'abort',
       () => {
-        emit('error', '内网模型请求已取消或超时。');
+        emit('error', label + '请求已取消或超时。');
         end();
       },
       { once: true },
     );
     res.once('close', cancel);
-    emit('status', '正在连接内网模型');
+    emit('status', '正在连接' + label);
     try {
       await runEnterprise(config, body, signal, emit);
       if (!signal.aborted) emit('done');
     } catch {
       // Upstream messages may include deployment URLs, credentials or data.
-      if (!signal.aborted) emit('error', '内网模型未能完成回答。请检查内网服务或使用工作台工具。');
+      if (!signal.aborted) emit('error', label + '未能完成回答，请检查模型设置或使用工作台工具。');
     } finally {
       end();
     }
@@ -159,7 +158,8 @@ function mount(server) {
     shutdown();
   });
   server.middlewares.use(async (req, res, next) => {
-    if (req.url !== endpoint) return next();
+    const settings = req.url === endpoint + '/settings';
+    if (!settings && req.url !== endpoint) return next();
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     const reject = (code) => {
@@ -167,9 +167,14 @@ function mount(server) {
       res.end('{}');
     };
     if (!allowRequest(req, server.trustedOrigin)) return reject(403);
-    if (req.method === 'GET') return res.end(JSON.stringify(availability()));
+    if (settings) return sessions.settings(req, res);
+    const selection = sessions.read(req);
+    const { config } = selection;
+    const state = availability(selection);
+    if (req.method === 'GET') return res.end(JSON.stringify(state));
     if (req.method !== 'POST') return reject(405);
-    if (!availability().available) return reject(503);
+    if (selection.expired) return reject(409);
+    if (!state.available) return reject(503);
     if (req.headers['x-synapse-llm'] && req.headers['x-synapse-llm'] !== config.provider) return reject(409);
     if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) return reject(415);
     let body;
@@ -185,13 +190,18 @@ function mount(server) {
       return reject(400);
     }
     if (!valid(body)) return reject(400);
-    if (flight || inflight.size >= 4) return reject(429);
-    clearTimeout(idle);
+    if (sessions.read(req).config !== config) return reject(409);
+    if (config.provider === 'local' ? flight : inflight.size >= 4) return reject(429);
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Synapse-LLM', config.provider);
-    if (config.provider === 'deepseek')
-      return enterprise({ ...body, choices: body.choices.map(({ id, label }) => ({ id, label })) }, res);
+    if (config.provider !== 'local')
+      return enterprise(
+        config,
+        { ...body, choices: body.choices.map(({ id, label }) => ({ id, label })) },
+        res,
+      );
+    clearTimeout(idle);
     res.write(JSON.stringify({ type: 'status', text: child ? '正在整理上下文' : '正在加载本机模型' }) + '\n');
     const id = randomUUID();
     flight = { id, res };

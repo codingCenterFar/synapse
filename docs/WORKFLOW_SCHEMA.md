@@ -4,21 +4,21 @@
 
 实现入口：`src/workflow/types.ts`、`adapter.ts`、`catalog.ts`、`store.ts`、`validation.ts` 与 `src/components/WorkflowDesigner.tsx`。
 
-## 真实附件与平台关系
+## 设备目录与平台关系
 
 用户原始 JSON 完整保存在 `src/data/user-workflow.json`。其中只有 3 个子操作，没有 `edges`、开始节点、结束节点，也没有引用的父平台画布节点。操作所属平台不能用来推断实验顺序。
 
-| 平台 ID | 平台 code | 平台名称 | 当前真实操作 |
+| 平台 ID | 平台 code | 平台名称 | 可手动添加的操作 |
 | --- | --- | --- | --- |
 | 2 | `NOD-CPP` | 过柱纯化平台 | `ACT-CPP-Parameters`，过柱 |
-| 3 | `NOD-SLP` | 固液提纯平台 | `ACT-SLP-Filter`，过滤；`ACT-SLP-Drying`，干燥实验 |
-| 4 | `NOD-REP` | 旋蒸预留平台 | 预留，无操作定义 |
-| 5 | `NOD-FRP` | 四釜反应平台 | 无操作定义 |
+| 3 | `NOD-SLP` | 固液提纯平台 | 过滤、干燥实验、淬灭实验、萃取实验 |
+| 4 | `NOD-REP` | 旋蒸平台 | 旋蒸任务 |
+| 5 | `NOD-FRP` | 四釜反应平台 | 液体加料、固体加料、反应 |
 | 6 | `NOD-HTRP` | 高通量反应平台 | 无操作定义 |
 | 7 | `NOD-DP` | 精馏平台 | 无操作定义 |
 | 8 | `NOD-VSP` | 西林瓶配液平台 | 无操作定义 |
 
-共 7 个平台、3 个真实操作、5 个暂无真实操作 schema 的平台。缺少 schema 的平台可以作为空容器添加，不会编造设备参数。
+共 7 类平台。手工目录提供 9 种操作，由 `src/workflow/operation-definitions.ts` 定义，不预填参数值。导入已有实验时沿用原始参数定义。三维空平台、设备目录预览和视图偏好不增加操作、连线或物料需求。
 
 ## 附件导入与旧版迁移
 

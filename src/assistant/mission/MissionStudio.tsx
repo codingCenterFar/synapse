@@ -33,6 +33,7 @@ import {
   X,
   Undo2,
 } from 'lucide-react';
+import {serviceName} from '../client';
 import { bundledLocation, modelLabel, replyLabel, routeLabel, type ResearchSource } from '../providers';
 import { intranetRouteEnabled } from '../../services/network';
 import { hasReference } from './analysis';
@@ -790,9 +791,14 @@ function Choices({ s }: { s: Research }) {
         </div>
       )}
       <div className="ms-prompts">
+        {complete && r.ranking?.chosen && (
+          <button onClick={() => s.save('space')} title="进入当前研究关联的分子、路线、实验和证据">
+            <Orbit size={14} /> {r.retained ? '进入科研空间' : '保留并进入科研空间'}
+          </button>
+        )}
         {complete && r.ranking?.chosen && !r.retained && (
-          <button onClick={()=>s.save(true)} title="保留本次研究，再选择 ACCS 实验作为独立草稿">
-            <Database size={14}/> 保留并选择企业实验
+          <button onClick={() => s.save('enterprise')} title="保留本次研究，再选择 ACCS 实验作为独立草稿">
+            <Database size={14} /> 保留并选择企业实验
           </button>
         )}
         {follow.map((q) => (
@@ -816,8 +822,8 @@ function Console({ s }: { s: Research }) {
           <i />
           {s.online
             ? modelLabel(s.service)
-            : s.service?.provider === 'deepseek'
-              ? '内网 DeepSeek 暂不可用'
+            : s.service?.expired?'连接已过期':s.service && !['local','unavailable'].includes(s.service.provider)
+              ? serviceName(s.service.provider)+' 暂不可用'
               : '本地工具'}
         </span>
       </div>

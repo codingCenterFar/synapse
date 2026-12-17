@@ -52,8 +52,8 @@
   border-radius: 18px;
   overflow: hidden;
   background:
-    radial-gradient(85% 30% at 96% 0, #8461fa12, transparent), linear-gradient(128deg, #63dede08, transparent 38%),
-    var(--panel-solid);
+    radial-gradient(85% 30% at 96% 0, #8461fa12, transparent),
+    linear-gradient(128deg, #63dede08, transparent 38%), var(--panel-solid);
   font-size: 13px;
   color: var(--ink);
   line-height: 1.6;
@@ -1070,5 +1070,59 @@ html[data-theme] .ai-composer textarea:focus-visible {
   }
   .ai-elements button:hover {
     transform: translateY(-1px);
+  }
+}
+.ai-privacy {
+  gap: 8px;
+}
+.ai-privacy span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-privacy span:last-child,
+.ai-privacy button {
+  flex: none;
+}
+.ai-privacy[data-provider='deepseek-cloud'] span:first-child {
+  color: var(--accent-text);
+}
+.ai-privacy[data-provider='deepseek-cloud'] i {
+  background: currentColor;
+}
+@media (max-width: 380px) {
+  .ai-top .ai-nav {
+    gap: 1px;
+  }
+  .ai-top .ai-nav button {
+    width: 34px;
+  }
+}
+
+.ai-top .ai-nav button.ai-settings {
+  width: auto;
+  padding-inline: 10px;
+  background: var(--ai-wash);
+  color: var(--accent-text);
+  border: 1px solid var(--ai-line);
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.assistant-panel .ai-id .ai-cloud-badge {
+  display: inline;
+  font-size: 11px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+@media (max-width: 366px) {
+  .ai-top .ai-nav button.ai-settings {
+    width: 34px;
+    padding: 0;
+  }
+  .ai-top .ai-settings span {
+    display: none;
   }
 }

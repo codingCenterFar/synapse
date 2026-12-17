@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EXAMPLES } from '../../data/examples';
 import { useWorkspace } from '../../store/useWorkspace';
 import { useConformer } from '../../spatial/preview';
-import { useAssistant, type Scope } from '../bridge';
-import { respond, assistantStatus, type AssistantStatus, type ModelProvider } from '../client';
+import { useAssistant, useSpaceTarget, type Scope } from '../bridge';
+import { respond, serviceName, assistantStatus, type AssistantStatus, type ModelProvider } from '../client';
 import { researchSource, type ResearchSource } from '../providers';
 import { concept, sceneAnswer } from '../scene';
 import { textOf } from '../threads';
@@ -23,10 +23,10 @@ import {
 } from './engine';
 import { initialLens, measurement } from './MoleculeStage';
 import { planGoal, steerGoal, type Goal } from './intent';
-import { retain } from './handoff';
+import { retain, retainedTarget } from './handoff';
 import { showLibrary } from '../../enterprise/launch';
 import { answerEvidence, report, evidenceText, type Evidence } from './insights';
-import type { View } from '../../components/StudioHeader';
+import { currentView, type View } from '../../components/StudioHeader';
 import type { OpenScenario } from '../actions';
 import { condition, blankRules, buildAtlas } from '../../scenarios/engine';
 
@@ -50,8 +50,8 @@ const dwell: Record<Step, number> = {
 };
 
 function startingTarget() {
-  const p = useAssistant.getState().pages.editor;
-  if (p?.view === 'editor' && p.smiles) {
+  const p = useAssistant.getState().pages[currentView()];
+  if ((p?.view === 'editor' || p?.view === 'space') && p.smiles) {
     const found = planGoal('研究当前分子', p.smiles, true);
     if (found && 'target' in found) return found.target;
   }
@@ -59,7 +59,7 @@ function startingTarget() {
 }
 
 function editorPreference() {
-  const page = useAssistant.getState().pages.editor;
+  const page = useAssistant.getState().pages[currentView()];
   return page?.view === 'editor' ? page.routePreference : undefined;
 }
 
@@ -369,19 +369,24 @@ export function useResearch(navigate: (view: View) => void, explore: OpenScenari
     a.click();
     setTimeout(() => URL.revokeObjectURL(file), 30000);
   }
-  function save(enterprise = false) {
-    if (!run?.result || !chosen || run.status !== 'complete' || run.retained) return;
+  function save(destination: 'workbench' | 'enterprise' | 'space' = 'workbench') {
+    if (!run?.result || !chosen || run.status !== 'complete' || (run.retained && destination !== 'space'))
+      return;
     try {
-      if (useWorkspace.getState().step === 'loading') throw new Error('工作台仍在推理，请等待完成再保留。');
-      const retained = retain(run.result, chosen, run.draft, inferenceSettings(run.goal));
-      setRun({ ...run, retained });
+      if (!run.retained && useWorkspace.getState().step === 'loading')
+        throw new Error('工作台仍在推理，请等待完成再保留。');
+      const retained = run.retained ?? retain(run.result, chosen, run.draft, inferenceSettings(run.goal));
+      if (!run.retained) setRun({ ...run, retained });
+      if (destination === 'space') {
+        useSpaceTarget.setState({ target: retainedTarget(retained, run.result, chosen.id) });
+      }
       cancelModel();
       setWarning('');
       useAssistant.getState().hide();
       hide(target.name + ' · 研究完成');
-      const destination=retained.draftId ? 'workflow' : 'routes';
-      navigate(destination);
-      if (enterprise) showLibrary(destination);
+      const page = retained.draftId ? 'workflow' : 'routes';
+      navigate(destination === 'space' ? 'space' : page);
+      if (destination === 'enterprise') showLibrary(page);
     } catch (e) {
       setWarning(e instanceof Error ? e.message : '保留失败，结果仍在任务中。');
     }
@@ -554,7 +559,7 @@ export function useResearch(navigate: (view: View) => void, explore: OpenScenari
     if (!online) {
       say(
         'tool',
-        (service?.provider === 'deepseek' ? '内网 DeepSeek' : '问答模型') +
+        serviceName(service?.provider) +
           '暂不可用。可继续询问当前进度、路线差异、依赖风险与材料记录。',
       );
       return;

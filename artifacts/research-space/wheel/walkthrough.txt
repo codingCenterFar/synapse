@@ -1,0 +1,44 @@
+atlas overview | 阿司匹林 | 1.00 | idle | 
+molecule-gate overview | 阿司匹林 | 1.76 | ready | 阿司匹林再放大一次进入
+molecule-travel molecule | C9H8O4 | 1.49 | idle | 
+molecule molecule | C9H8O4 | 1.16 | idle | 
+atom-gate molecule | C9H8O4 | 1.74 | ready | C · 5再放大一次进入
+atom-travel molecule | C · 5 | 1.11 | idle | 
+atom molecule | C · 5 | 1.00 | idle | 
+back-molecule-gate molecule | C · 5 | 0.72 | ready | 分子结构再缩小一次返回
+back-molecule-travel molecule | C9H8O4 | 1.16 | idle | 
+back-molecule molecule | C9H8O4 | 1.16 | idle | 
+back-atlas-gate molecule | C9H8O4 | 0.72 | ready | 研究全景再缩小一次返回
+back-atlas-travel overview | 阿司匹林 | 0.84 | idle | 
+back-atlas overview | 阿司匹林 | 1.00 | idle | 
+lab-gate overview | 阿司匹林 | 1.76 | ready | 旋蒸任务再放大一次进入
+lab-travel lab | 旋蒸任务 | 1.26 | idle | 
+lab lab | 旋蒸任务 | 1.00 | idle | 
+equipment-gate lab | 旋蒸任务 | 2.18 | ready | 旋蒸任务再放大一次进入
+equipment-travel equipment | 旋蒸任务 | 1.69 | idle | 
+equipment equipment | 旋蒸任务 | 1.00 | idle | 
+part-gate equipment | 旋蒸任务 | 1.74 | ready | 旋转瓶再放大一次进入
+part-travel equipment | 旋蒸任务 | 1.07 | idle | 
+part equipment | 旋蒸任务 | 1.00 | idle | 
+back-equipment-gate equipment | 旋蒸任务 | 0.72 | ready | 设备全貌再缩小一次返回
+back-equipment-travel equipment | 旋蒸任务 | 1.00 | idle | 
+back-equipment equipment | 旋蒸任务 | 1.00 | idle | 
+back-lab-gate equipment | 旋蒸任务 | 0.72 | ready | 实验全景再缩小一次返回
+back-lab-travel lab | 旋蒸任务 | 0.84 | idle | 
+back-lab lab | 旋蒸任务 | 1.00 | idle | 
+home-gate lab | 旋蒸任务 | 0.72 | ready | 研究全景再缩小一次返回
+home-travel overview | 阿司匹林 | 0.84 | idle | 
+home overview | 阿司匹林 | 1.00 | idle | 
+errors []
+
+retro 200
+evidence 200
+evidence records 2
+wheel to 评审 02 · 转化 02
+wheel to 评审 02 · 转化 02
+wheel to 研究证据
+wheel to 设备特写
+wheel to 实验全景
+wheel to 合成路线
+draft unchanged
+errors []

@@ -1,11 +1,16 @@
-import { lookup } from 'node:dns/promises';
+import dns from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
-import { request as http } from 'node:http';
-import { request as https } from 'node:https';
+import http from 'node:http';
+import https from 'node:https';
 import { chatPrompt, preferencePrompt, systemFor, toolPrompt } from './assistant-prompts.mjs';
 
-// Only an administrator can select the upstream. Never pass an endpoint,
-// credentials, headers, remote errors or the deployed model ID to the UI.
+class LanguageError extends Error {
+  constructor(code) {
+    super('Language service unavailable');
+    this.code = code;
+  }
+}
+
 const permitted = new BlockList();
 for (const [ip, bits] of [
   ['127.0.0.0', 8],
@@ -20,21 +25,55 @@ function privateAddress(ip) {
   return Boolean(isIP(ip)) && permitted.check(ip, isIP(ip) === 6 ? 'ipv6' : 'ipv4');
 }
 
+// Public cloud replies must resolve exclusively to global unicast addresses.
+// In particular, never allow link-local, shared, mapped or transition addresses.
+const special = new BlockList();
+for (const [ip, bits] of [
+  ['0.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['169.254.0.0', 16],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.88.99.0', 24],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 3],
+  ['2001::', 23],
+  ['2001:db8::', 32],
+  ['2002::', 16],
+  ['3fff::', 20],
+])
+  special.addSubnet(ip, bits, isIP(ip) === 6 ? 'ipv6' : 'ipv4');
+const unicastV6 = new BlockList();
+unicastV6.addSubnet('2000::', 3, 'ipv6');
+function publicAddress(ip) {
+  const family = isIP(ip);
+  if (!family || ip.includes('%') || privateAddress(ip)) return false;
+  if (family === 4) return !special.check(ip);
+  return unicastV6.check(ip, 'ipv6') && !special.check(ip, 'ipv6');
+}
+
 export function languageConfig(env) {
-  const provider = (env.SYNAPSE_LLM_PROVIDER || 'local').trim().toLowerCase();
-  if (provider === 'local') return { provider };
   const invalid = { provider: 'unavailable' };
-  if (provider !== 'deepseek') return invalid;
-  const model = env.SYNAPSE_LLM_MODEL?.trim();
+  const selection = env.SYNAPSE_LLM_PROVIDER || 'local';
+  if (typeof selection !== 'string') return invalid;
+  const provider = selection.trim().toLowerCase();
+  if (provider === 'local') return { provider };
+  if (!['deepseek', 'compatible', 'deepseek-cloud'].includes(provider)) return invalid;
+  if (typeof env.SYNAPSE_LLM_MODEL !== 'string' || typeof env.SYNAPSE_LLM_BASE_URL !== 'string')
+    return invalid;
+  const model = env.SYNAPSE_LLM_MODEL.trim();
   const key = env.SYNAPSE_LLM_API_KEY ?? '';
-  const raw = env.SYNAPSE_LLM_BASE_URL?.trim();
+  const raw = env.SYNAPSE_LLM_BASE_URL.trim();
   if (
     !raw ||
     raw.length > 1024 ||
     !model ||
     !/^[A-Za-z0-9][A-Za-z0-9_./:+-]{0,199}$/.test(model) ||
+    typeof key !== 'string' ||
     !/^[!-~]{0,2048}$/.test(key) ||
-    /[\s?#\\]/.test(raw)
+    /[\s?#\\\x00-\x1f\x7f]/.test(raw)
   )
     return invalid;
   let url;
@@ -53,28 +92,65 @@ export function languageConfig(env) {
   )
     return invalid;
   const host = url.hostname.replace(/^\[|\]$/g, '');
-  if (isIP(host) && !privateAddress(host)) return invalid;
-  let path = url.pathname.replace(/\/+$/, '') || '/v1';
+  let path = url.pathname.replace(/\/+$/, '');
+  if (provider === 'deepseek-cloud') {
+    // Check the original text too, before URL normalization can erase dot segments.
+    const official = /^https:\/\/api\.deepseek\.com(?::443)?(\/.*)?$/i.exec(raw);
+    if (!key || !official || !/^(?:\/v1)?(?:\/chat\/completions)?\/?$/.test(official[1] ?? ''))
+      return invalid;
+  } else {
+    if (isIP(host) && !privateAddress(host)) return invalid;
+    path ||= '/v1';
+  }
   if (!path.endsWith('/chat/completions')) path += '/chat/completions';
   return { provider, model, key, url, host, path };
 }
 
-// Pin the selected private address for all calls belonging to a turn.
-// Refuse mixed private/public DNS answers instead of trying other addresses.
-export async function resolvePrivate(host, resolve = lookup) {
-  if (host === 'localhost') return '127.0.0.1';
+// Pin one address for the whole turn. A single disallowed answer blocks the request.
+async function resolveAddress(host, allowed, resolve) {
   const records = isIP(host) ? [{ address: host }] : await resolve(host, { all: true, verbatim: true });
-  if (!records.length || records.some((r) => !privateAddress(r.address)))
-    throw new Error('Invalid intranet host');
+  if (!records.length || records.some((r) => !allowed(r.address))) throw new LanguageError('restricted');
   return (records.find((r) => isIP(r.address) === 4) ?? records[0]).address;
 }
 
-function connect({ url, key, host, path, model }, address, messages, stream, signal) {
+export async function resolvePrivate(host, resolve = dns.lookup) {
+  if (host === 'localhost') return '127.0.0.1';
+  return resolveAddress(host, privateAddress, resolve);
+}
+
+async function destination(config, signal) {
+  signal.throwIfAborted();
+  if (!['deepseek', 'compatible', 'deepseek-cloud'].includes(config?.provider))
+    throw new LanguageError('restricted');
+  // OS lookup can outlast a cancelled probe. Never open a socket afterwards.
+  let cancel;
+  const aborted = new Promise((_, reject) => {
+    cancel = () => reject(new LanguageError('timeout'));
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+  try {
+    const lookup =
+      config.provider === 'deepseek-cloud'
+        ? resolveAddress(config.host, publicAddress, dns.lookup)
+        : resolvePrivate(config.host);
+    return await Promise.race([lookup, aborted]);
+  } finally {
+    signal.removeEventListener('abort', cancel);
+  }
+}
+
+function connect({ url, key, host, path, model, provider }, address, messages, stream, signal, maxTokens) {
   const secure = url.protocol === 'https:';
-  const body = JSON.stringify({ model, messages, stream, max_tokens: stream ? 1536 : 512 });
+  const body = JSON.stringify({
+    model,
+    messages,
+    stream,
+    max_tokens: maxTokens ?? (stream ? 1536 : 512),
+    ...(provider === 'deepseek-cloud' ? { thinking: { type: 'disabled' } } : {}),
+  });
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
-    const request = (secure ? https : http)(
+    const request = (secure ? https : http).request(
       {
         hostname: address,
         port: url.port || (secure ? 443 : 80),
@@ -83,7 +159,9 @@ function connect({ url, key, host, path, model }, address, messages, stream, sig
         signal,
         // No redirects, proxy agents, forwarded cookies or unverified TLS.
         agent: false,
-        ...(secure ? { servername: isIP(host) ? '' : host, rejectUnauthorized: true } : {}),
+        ...(secure
+          ? { servername: isIP(host) ? '' : host, rejectUnauthorized: true, minVersion: 'TLSv1.2' }
+          : {}),
         headers: {
           Host: url.host,
           Accept: stream ? 'text/event-stream, application/json' : 'application/json',
@@ -106,16 +184,16 @@ function visibleOutput(config, address, emit) {
   let raw = '',
     sent = 0;
   return (part, final = false) => {
-    if (typeof part !== 'string' || raw.length + part.length > 16384) throw new Error('Invalid response');
+    if (typeof part !== 'string' || raw.length + part.length > 16384) throw new LanguageError('format');
     raw += part;
     const text = raw
       .replace(/<think\b[^>]*>[\s\S]*?(?:<\/think\s*>|$)/gi, '')
       .replace(/<(?:(?:t|th|thi|thin)|think(?:\s[^>]*)?)?$/i, '');
-    if (final && !text.trim()) throw new Error('Empty answer');
+    if (final && !text.trim()) throw new LanguageError('format');
     const lower = text.toLowerCase();
     let end = text.length;
     for (const value of hidden) {
-      if (lower.includes(value)) throw new Error('Private output');
+      if (lower.includes(value)) throw new LanguageError('format');
       if (final) continue;
       let n = Math.min(value.length - 1, text.length);
       while (n > 0 && !lower.endsWith(value.slice(0, n))) n--;
@@ -128,12 +206,21 @@ function visibleOutput(config, address, emit) {
   };
 }
 
-async function completion(config, address, messages, signal, output) {
-  const response = await connect(config, address, messages, !!output, signal);
+function statusCode(status) {
+  if (status === 401 || status === 403) return 'auth';
+  if (status === 402 || status === 429) return 'rate';
+  if (status === 408 || status === 504) return 'timeout';
+  if (status >= 300 && status < 400) return 'restricted';
+  if ([400, 404, 422].includes(status)) return 'model';
+  return status >= 500 ? 'network' : 'format';
+}
+
+async function completion(config, address, messages, signal, output, maxTokens) {
+  const response = await connect(config, address, messages, !!output, signal, maxTokens);
   const type = (response.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
   if (response.statusCode !== 200 || !['application/json', 'text/event-stream'].includes(type)) {
     response.destroy();
-    throw new Error('Intranet service unavailable');
+    throw new LanguageError(statusCode(response.statusCode));
   }
   let answer = '',
     buffer = '',
@@ -148,11 +235,16 @@ async function completion(config, address, messages, signal, output) {
       finished = true;
       return;
     }
-    const packet = JSON.parse(data);
-    if (packet.error || !Array.isArray(packet.choices)) throw new Error('Invalid completion');
+    let packet;
+    try {
+      packet = JSON.parse(data);
+    } catch {
+      throw new LanguageError('format');
+    }
+    if (packet?.error || !Array.isArray(packet?.choices)) throw new LanguageError('format');
     const choice = packet.choices[0];
     if (!choice) return;
-    if (choice.finish_reason && choice.finish_reason !== 'stop') throw new Error('Incomplete answer');
+    if (choice.finish_reason && choice.finish_reason !== 'stop') throw new LanguageError('format');
     const content = choice.delta?.content ?? choice.message?.content;
     if (content != null) push(content);
     if (choice.finish_reason === 'stop') finished = true;
@@ -165,7 +257,7 @@ async function completion(config, address, messages, signal, output) {
   response.setEncoding('utf8');
   for await (const chunk of response) {
     bytes += Buffer.byteLength(chunk);
-    if (bytes > 1024 * 1024) throw new Error('Oversized completion');
+    if (bytes > 1024 * 1024) throw new LanguageError('format');
     buffer += chunk;
     if (type === 'application/json') continue;
     const lines = buffer.split('\n');
@@ -177,10 +269,24 @@ async function completion(config, address, messages, signal, output) {
   if (type === 'application/json') consume(buffer);
   else {
     if (!finished) line(buffer);
-    if (!finished) throw new Error('Interrupted stream');
+    if (!finished) throw new LanguageError('format');
   }
   push('', true);
   return answer.trim();
+}
+
+// Probes take no prompt or page context and return neither text nor upstream errors.
+export async function probeLanguage(config, signal = AbortSignal.timeout(15000)) {
+  try {
+    const address = await destination(config, signal);
+    await completion(config, address, [{ role: 'user', content: 'Reply only OK.' }], signal, undefined, 16);
+    return true;
+  } catch (error) {
+    if (signal.aborted || ['ETIMEDOUT', 'ABORT_ERR'].includes(error?.code))
+      throw new LanguageError('timeout');
+    if (error instanceof LanguageError) throw error;
+    throw new LanguageError('network');
+  }
 }
 
 function decision(text, field) {
@@ -200,7 +306,7 @@ function decision(text, field) {
 }
 
 export async function runEnterprise(config, body, signal, emit) {
-  const address = await resolvePrivate(config.host);
+  const address = await destination(config, signal);
   const { question, history, context, choices } = body;
   const ask = (system, user, stream) =>
     completion(
@@ -244,6 +350,6 @@ export async function runEnterprise(config, body, signal, emit) {
       return;
     }
   }
-  emit('status', '内网模型正在回答');
+  emit('status', config.provider === 'deepseek-cloud' ? 'DeepSeek 官方模型正在回答' : '内网模型正在回答');
   await ask(systemFor(context), chatPrompt(context, history, question), (delta) => emit('delta', delta));
 }

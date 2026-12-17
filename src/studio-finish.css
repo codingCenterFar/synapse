@@ -44,7 +44,7 @@ html[data-theme] .studio-topbar {
   position: relative;
   align-self: center;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;
   background: var(--field);
   border: 1px solid var(--line);
@@ -67,7 +67,7 @@ html[data-theme] .studio-topbar {
   left: 4px;
   top: 4px;
   bottom: 4px;
-  width: calc((100% - 8px) / 4);
+  width: calc((100% - 8px) / 5);
   border-radius: 9px;
   background: linear-gradient(116deg, #8470ff40, #7f90ff1d);
   border: 1px solid #aaa0ff49;
@@ -372,4 +372,17 @@ html[data-theme='dark'] .example-tile .molecule-view [fill='rgb(48,80,248)'] {
       transform: rotate(-45deg);
     }
   }
+}
+
+@media (min-width:721px) {
+  html[data-theme] .studio-shell .studio-topbar {gap:clamp(8px,1.75vw,36px)}
+  .studio-topbar > .studio-navigation button {padding-inline:clamp(7px,1vw,19px)}
+}
+@media (min-width:721px) and (max-width:1120px){
+  .studio-shell .studio-topbar > .studio-navigation button svg{display:none}
+  .studio-shell .studio-topbar .command-trigger{display:none}
+}
+@media (min-width:721px) and (max-width:860px){
+  .studio-shell .studio-topbar > .studio-navigation button{padding-inline:5px;font-size:12px}
+  .studio-shell .studio-topbar .studio-brand{font-size:18px}
 }

@@ -151,7 +151,7 @@ export async function execute(run: Run, signal: AbortSignal): Promise<Run> {
         signal.addEventListener('abort', cancel, { once: true });
         try {
           const service = await assistantStatus(c.signal);
-          const policy = service.available ? await interpretPreference(goal.text, c.signal) : undefined;
+          const policy = service.available ? await interpretPreference(goal.text, c.signal, service.provider) : undefined;
           if (policy) {
             next.goal = { ...goal, preference: policy };
             interpretation =

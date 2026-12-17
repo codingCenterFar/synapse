@@ -45,12 +45,18 @@ export function sourcePreference(q: string): ResearchSource | undefined {
 
 export function modelLabel(status?: AssistantStatus) {
   if (!status || status.provider === 'unavailable') return '';
-  return status.model + ' · ' + (status.provider === 'deepseek' ? '内网' : bundledLocation());
+  if (status.provider === 'deepseek-cloud') return status.model + ' · 官方公网';
+  return status.model + ' · ' + (status.provider === 'local' ? bundledLocation() : '内网');
 }
 
 // Historical answers use their own response header, never today's model.
 export function replyLabel(provider?: ModelProvider, routed = false) {
-  const name =
-    provider === 'deepseek' ? 'DeepSeek · 内网' : provider === 'local' ? 'Qwen3 · ' + bundledLocation() : '';
+  const labels: Record<ModelProvider, string> = {
+    'deepseek-cloud': 'DeepSeek · 官方公网',
+    compatible: '兼容模型 · 内网',
+    deepseek: 'DeepSeek · 内网',
+    local: 'Qwen3 · ' + bundledLocation(),
+  };
+  const name = provider ? labels[provider] : '';
   return routed ? (name ? name + ' · 调用工具' : '模型调用工具') : name ? name + '生成' : '模型生成';
 }

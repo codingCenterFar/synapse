@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { attachEvidence } from '../evidence/record';
+import type { EvidenceBundle } from '../evidence/types';
 import { assertWorkflowCapacity, emptyWorkflow, importWorkflow, serializeWorkflow } from './adapter';
 import { createBoundaryNode, createOperationNode, createPlatformNode } from './catalog';
 import { assertExperimentBytes, createExperimentSerializer, DRAFTS_KEY, emptyExperiment, readDraftLibrary, restoreExperiment, writeDraftLibrary, type ExperimentMetadata, type ExperimentRecord } from './experiment';
@@ -45,6 +47,7 @@ interface WorkflowState extends ExperimentRecord {
   undo: () => void;
   redo: () => void;
   saveDraft: () => string | null;
+  saveEvidence: (expected: WorkflowDocument, evidence: EvidenceBundle) => string | null;
   saveTemplate: (name: string) => string | null;
   deleteTemplate: (id: string) => void;
 }
@@ -397,6 +400,11 @@ export function createWorkflowStore(storage?: StorageLike) {
         if (get().document === next) set({ selectedNodeId: null, selectedEdgeId: null });
       },
       saveDraft: () => editRecord(activeRecord()),
+      saveEvidence: (expected, evidence) => {
+        if (get().document !== expected) return '评审草稿已更改，请核对来源后重试。';
+        try { return commit(attachEvidence(expected, evidence)); }
+        catch (error) { return errorMessage(error); }
+      },
       saveTemplate: (name) => {
         if (!name.trim()) return '请输入模板名称。';
         const document = { ...workflowWithoutMappings(structuredClone(get().document)), name: name.trim(), route: undefined };

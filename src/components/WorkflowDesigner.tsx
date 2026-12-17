@@ -17,6 +17,7 @@ import { WorkflowOperationList } from './WorkflowOperationList';
 import { InspectMolecule } from '../spatial/InspectMolecule';
 import {AskHere} from '../assistant/Trigger';
 import { LabView } from '../lab/LabView';
+import { LabLinks } from '../lab/LabLinks';
 import { GalleryIndex, LabStart, LabGuide } from '../lab/Gallery';
 import { labProjection, positionFromLab, readLabView, rememberLabView } from '../lab/workbench';
 import PlatformSpace,{Apparatus} from './PlatformSpace';
@@ -484,7 +485,9 @@ function WorkflowWorkspace({ onBack, scene, setScene, focusRequest, active = tru
           {active && sceneActive && !showGallery &&
             <LabView key={doc.id} nodes={stations} edges={doc.edges} route={doc.route}
               choice={selectedNodeId} split={split} toggleSplit={toggleSplit} onSelect={selectStation}/>}
-        </div><div className="wf-canvas-foot" hidden={showGallery}>{showGallery?null:sceneActive?<><span>{reviewing||reviewOnly?'仅供结构评审 · 未分配设备' :emptyCount?'空平台仅展示归属 · 不控制设备':'仅展示操作和已有关联 · 不控制设备'}</span>{selected && <button type="button" onClick={()=>selectOperationFromList(selected.id)}>{reviewing?'前往评审':'前往参数'}</button>}</>:<><span><GripVertical size={13}/>拖动编排</span><span><Link2 size={13}/>{reviewOnly?'连线表示评审依赖':'连接节点上下圆点'}</span><span>使用缩放控件查看全图</span></>}</div>
+        </div><div className="wf-canvas-foot" hidden={showGallery}>{showGallery?null:sceneActive?<><span>{reviewing||reviewOnly?'仅供结构评审 · 未分配设备' :emptyCount?'空平台仅展示归属 · 不控制设备':'仅展示操作和已有关联 · 不控制设备'}</span>{active&&selected?.data.kind==='operation'&&!reviewing&&
+          <LabLinks key={doc.id} doc={reviewDocument} current={selected} select={selectStation} connect={connect}/>}
+        {selected && <button type="button" onClick={()=>selectOperationFromList(selected.id)}>{reviewing?'前往评审':'前往参数'}</button>}</>:<><span><GripVertical size={13}/>拖动编排</span><span><Link2 size={13}/>{reviewOnly?'连线表示评审依赖':'连接节点上下圆点'}</span><span>使用缩放控件查看全图</span></>}</div>
       </div>
 
       <aside className="wf-inspector" aria-label="流程属性"><div className="wf-inspector-title"><Settings2 size={17}/><h2 ref={inspectorHeading} tabIndex={-1}>{showGallery?'设备详情':reviewing ? '路线评审' : selected ? '操作配置' : selectedEdge ? '连线配置' :'流程概览'}</h2><button className="wf-button wf-primary" aria-expanded={validationOpen} aria-controls={validationOpen ? 'workflow-validation-results' : undefined} onClick={showValidation}><ShieldCheck size={16}/>校验流程</button>{selected && !sceneActive && <button className="wf-icon-button" aria-label="取消选择节点" onClick={() => store.select(null)}><PanelRightClose size={16}/></button>}</div><div className="wf-inspector-scroll" ref={inspectorContent}>

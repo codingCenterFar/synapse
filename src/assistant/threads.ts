@@ -1,5 +1,5 @@
 import type { Answer } from './logic';
-import type { Kind, ModelProvider } from './client';
+import { isProvider, type Kind, type ModelProvider } from './client';
 
 export type Turn = {
   id: string;
@@ -75,7 +75,7 @@ export function readThreads(): Thread[] {
             question: t.question,
             source: t.source,
             kind: t.kind,
-            provider: t.provider === 'local' || t.provider === 'deepseek' ? t.provider : undefined,
+            provider: isProvider(t.provider) ? t.provider : undefined,
             answer: { title: '', text: t.text },
             receipt: t.receipt,
           };

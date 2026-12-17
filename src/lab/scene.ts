@@ -69,6 +69,8 @@ export function createLab(
   scene.add(floor);
   const columns = stations.length === 4 ? 2 : Math.max(1, Math.min(3, stations.length)),
     rows = Math.ceil(stations.length / columns);
+  // Wide, shallow workbenches have room for wider lanes. Recompute the
+  // station bounds and the real edge geometry together when the pane resizes.
   const pods = stations.map((s, i) => {
     const group = rig.make(s),
       row = Math.floor(i / columns);
@@ -78,31 +80,46 @@ export function createLab(
     group.root.updateMatrixWorld(true);
     const bounds = [envelope(group.root, 0), envelope(group.unit, 0.45), envelope(group.cap, 1.13)];
     scene.add(group.root);
-    return { ...group, id: s.id, bounds };
+    return { ...group, id: s.id, bounds, lane: (i % columns) - (rowSize - 1) * 0.5 };
   });
   // These curves show explicit saved edges only, never an order inferred from the row.
-  const routes = links.flatMap(([a, b]) => {
-    const from = pods.find((p) => p.id === a),
-      to = pods.find((p) => p.id === b);
-    if (!from || !to || a === b) return [];
-    const delta = to.root.position.clone().sub(from.root.position).normalize();
-    const start = from.root.position.clone().addScaledVector(delta, 1.31);
-    start.y = 0.31;
-    const end = to.root.position.clone().addScaledVector(delta, -1.31);
-    end.y = 0.31;
-    const middle = start.clone().lerp(end, 0.5);
-    middle.y = 0.48;
-    const path = new T.CatmullRomCurve3([start, middle, end]);
-    const tube = new T.Mesh(
-      new T.TubeGeometry(path, 16, 0.028, 8, false),
-      new T.MeshBasicMaterial({ color: 0x49cfd4 }),
-    );
-    const arrow = new T.Mesh(new T.ConeGeometry(0.094, 0.21, 16), new T.MeshBasicMaterial({ color: 0xd8fffa }));
-    arrow.position.copy(path.getPointAt(0.68));
-    arrow.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), path.getTangentAt(0.68));
-    scene.add(tube, arrow);
-    return [{ tube, arrow, from, to }];
-  });
+  const buildRoutes = () =>
+    links.flatMap(([a, b]) => {
+      const from = pods.find((p) => p.id === a),
+        to = pods.find((p) => p.id === b);
+      if (!from || !to || a === b) return [];
+      const delta = to.root.position.clone().sub(from.root.position).normalize();
+      const start = from.root.position.clone().addScaledVector(delta, 1.31);
+      start.y = 0.31;
+      const end = to.root.position.clone().addScaledVector(delta, -1.31);
+      end.y = 0.31;
+      const middle = start.clone().lerp(end, 0.5);
+      middle.y = 0.48;
+      const path = new T.CatmullRomCurve3([start, middle, end]);
+      const tube = new T.Mesh(
+        new T.TubeGeometry(path, 16, 0.028, 8, false),
+        new T.MeshBasicMaterial({ color: 0x49cfd4 }),
+      );
+      const arrow = new T.Mesh(
+        new T.ConeGeometry(0.094, 0.21, 16),
+        new T.MeshBasicMaterial({ color: 0xd8fffa }),
+      );
+      arrow.position.copy(path.getPointAt(0.68));
+      arrow.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), path.getTangentAt(0.68));
+      scene.add(tube, arrow);
+      return [{ tube, arrow, from, to }];
+    });
+  let routes = buildRoutes();
+  let spacing = 3.5;
+  function freeRoutes() {
+    routes.forEach(({ tube, arrow }) => {
+      scene.remove(tube, arrow);
+      tube.geometry.dispose();
+      tube.material.dispose();
+      arrow.geometry.dispose();
+      arrow.material.dispose();
+    });
+  }
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0,
     height = 0,
@@ -127,7 +144,10 @@ export function createLab(
       .intersectObjects(
         pods
           .filter((p) => p.root.visible)
-          .flatMap((p) => [p.unit, ...p.root.children.filter((n) => n instanceof T.Mesh && !n.material.transparent)]),
+          .flatMap((p) => [
+            p.unit,
+            ...p.root.children.filter((n) => n instanceof T.Mesh && !n.material.transparent),
+          ]),
         true,
       )
       .find((hit) => hit.object instanceof T.Mesh)?.object.userData.station as string | undefined;
@@ -238,7 +258,8 @@ export function createLab(
       p.marker.scale.setScalar((p.id === hover ? 1.05 : 1) - 0.14 * arrival * arrival);
       p.marker.rotation.y = 0.72 * arrival * arrival;
     });
-    for (const { tube, arrow, from, to } of routes) tube.visible = arrow.visible = from.root.visible && to.root.visible;
+    for (const { tube, arrow, from, to } of routes)
+      tube.visible = arrow.visible = from.root.visible && to.root.visible;
     renderer.render(scene, camera);
     if (motion) request();
   }
@@ -249,8 +270,23 @@ export function createLab(
     width = w;
     height = h;
     camera.aspect = w / h;
+    const next =
+      3.5 + Math.round(T.MathUtils.clamp((camera.aspect - 1.45) * (rows > 1 ? 2.9 : 0.9), 0, 2.6) * 4) / 4;
+    if (next !== spacing && columns > 1) {
+      for (const pod of pods) {
+        const offset = new T.Vector3(pod.lane * (next - spacing), 0, 0);
+        pod.root.position.add(offset);
+        for (const { box } of pod.bounds) box.translate(offset);
+      }
+      spacing = next;
+      freeRoutes();
+      routes = buildRoutes();
+      fit();
+    }
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(2, Math.max(1.4, devicePixelRatio), Math.sqrt(3500000 / (width * height))));
+    renderer.setPixelRatio(
+      Math.min(2, Math.max(1.4, devicePixelRatio), Math.sqrt(3500000 / (width * height))),
+    );
     renderer.setSize(w, h, false);
     request();
   };
@@ -403,12 +439,7 @@ export function createLab(
           null;
       floor.geometry.dispose();
       floor.material.dispose();
-      routes.forEach(({ tube, arrow }) => {
-        tube.geometry.dispose();
-        tube.material.dispose();
-        arrow.geometry.dispose();
-        arrow.material.dispose();
-      });
+      freeRoutes();
       rig.dispose();
       renderer.dispose();
       touches.clear();

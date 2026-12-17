@@ -4,6 +4,7 @@ import type { View } from '../components/StudioHeader';
 import type { InferenceOptions, InferenceResult, SynthesisNode, SynthesisRoute } from '../types';
 import type { WorkflowDocument, WorkflowNode } from '../workflow/types';
 import type { ManualStockEntry } from '../workflow/materials';
+import type { EvidenceBundle } from '../evidence/types';
 import type { Atlas, Rules, Result } from '../scenarios/engine';
 
 import type { SpatialModel } from '../spatial/model';
@@ -23,7 +24,70 @@ export type Scene = {
   apply: (cmd: SceneCommand) => void;
 };
 
+export const spaceLevels = {
+  overview: '研究全景',
+  molecule: '分子结构',
+  routes: '合成路线',
+  lab: '实验全景',
+  equipment: '设备特写',
+  evidence: '研究证据',
+} as const;
+export type SpaceLevel = keyof typeof spaceLevels;
+export type SpaceCommand =
+  | { type: 'level'; level: SpaceLevel }
+  | { type: 'back' | 'reset' | 'focus' | 'split' | 'merge' | 'editDraft' }
+  | { type: 'project' | 'route' | 'operation' | 'reaction' | 'molecule'; id: string };
+export interface SpacePage {
+  view: 'space';
+  name: string;
+  level: SpaceLevel;
+  availableLevels?: readonly SpaceLevel[];
+  projectId?: string;
+  projects?: readonly { id: string; name: string }[];
+  /** Zero-based spatial index. Only the visible label uses one-based numbering. */
+  atom?: { index: number; element: string };
+  smiles?: string;
+  formula?: string;
+  batchId?: string;
+  result?: InferenceResult;
+  routeId?: string;
+  adoptedRouteId?: string;
+  document?: WorkflowDocument;
+  operations?: readonly WorkflowNode[];
+  nodeId?: string;
+  operationId?: string;
+  reactionId?: string;
+  bundle?: EvidenceBundle;
+  split?: boolean;
+  apply: (cmd: SpaceCommand) => void | string | null | Promise<void | string | null>;
+}
+
+/** A mission points at its retained records, never the most recent other draft. */
+export interface SpaceTarget {
+  batchId: string;
+  resultId: string;
+  routeId: string;
+  draftId?: string;
+}
+export const useSpaceTarget = create<{ target?: SpaceTarget; clear: (target: SpaceTarget) => void }>(
+  (set) => ({
+    clear: (target) => set((state) => (state.target === target ? { target: undefined } : state)),
+  }),
+);
+
+export function spaceOperations(page: SpacePage) {
+  return page.operations ?? page.document?.nodes.filter((n) => n.data.kind === 'operation') ?? [];
+}
+
+export const catalogPreview = (id?: string) => !!id?.startsWith('catalog:');
+export function projectCounts(page: SpacePage) {
+  const rows = page.projects ?? [];
+  const previews = rows.filter((row) => catalogPreview(row.id)).length;
+  return { real: rows.length - previews, previews };
+}
+
 export type ToolPage =
+  | SpacePage
   | {
       view: 'editor';
       name: string;
@@ -103,6 +167,7 @@ export type Scope = {
   loading?: boolean;
 };
 export const names: Record<View, string> = {
+  space: '科研空间',
   editor: '分子设计',
   routes: '路线探索',
   workflow: '实验编排',
@@ -133,19 +198,31 @@ interface Bridge {
   open: boolean;
   launch: number;
   seed?: string;
+  submitted?: { text: string; key: string };
   pages: Partial<Record<View, ToolPage>>;
   selection?: { route: SynthesisRoute; node: SynthesisNode };
   scene?: Scene;
   show: (seed?: string) => void;
+  ask: (text: string) => void;
   hide: () => void;
 }
 
-export const useAssistant = create<Bridge>((set) => ({
+export const useAssistant = create<Bridge>((set, get) => ({
   open: false,
   launch: 0,
   pages: {},
-  show: (seed) => set((s) => ({ open: true, launch: s.launch + 1, seed })),
-  hide: () => set({ open: false, seed: undefined }),
+  show: (seed) => set((s) => ({ open: true, launch: s.launch + 1, seed, submitted: undefined })),
+  ask: (text) => {
+    const scope = scopeFor('space', false, get());
+    if (!text.trim() || !scope.page) return get().show(text);
+    set((s) => ({
+      open: true,
+      launch: s.launch + 1,
+      seed: undefined,
+      submitted: { text: text.trim(), key: scope.key },
+    }));
+  },
+  hide: () => set({ open: false, seed: undefined, submitted: undefined }),
 }));
 
 // Each workspace publishes a read-only view of its actual state and a short
@@ -192,12 +269,70 @@ export function modelId(model: SpatialModel) {
 const keyOf = (...parts: unknown[]) => JSON.stringify(parts);
 export function scopeFor(view: View, loading: boolean, b: Bridge): Scope {
   const page = b.pages[view];
-  if (!page || loading) {
+  if (!page || (loading && page.view !== 'space')) {
     const name = loading ? '正在推理' : view === 'routes' ? '还没有候选路线' : '工作区准备中';
     return { view, name, key: keyOf(view, name), hint: names[view], loading };
   }
   const { name } = page;
   switch (page.view) {
+    case 'space': {
+      const route = page.result?.routes.find((r) => r.id === page.routeId);
+      const stations = spaceOperations(page);
+      const index = stations.findIndex((n) => n.id === page.operationId);
+      const station = index >= 0 ? stations[index] : undefined;
+      const step = route?.reactions.find((r) => r.id === page.reactionId);
+      const node = route?.nodes.find((n) => n.id === page.nodeId);
+      const project = page.projects?.find((n) => n.id === page.projectId);
+      const caption = {
+        overview: project ? (catalogPreview(project.id) ? '设备预览 · ' : '') + project.name : '',
+        molecule: page.atom
+          ? page.atom.element + ' · ' + (page.atom.index + 1)
+          : (node?.name ?? page.formula),
+        routes: route?.name,
+        lab: station?.data.operationName ?? page.document?.name,
+        equipment: station
+          ? String(index + 1).padStart(2, '0') + ' ' + station.data.operationName
+          : undefined,
+        evidence: step?.name ?? station?.data.operationName,
+      }[page.level];
+      return {
+        view,
+        name,
+        page,
+        node,
+        loading,
+        hint: [spaceLevels[page.level], caption, loading ? '推理进行中' : ''].filter(Boolean).join(' · '),
+        key: keyOf(
+          view,
+          name,
+          page.level,
+          page.availableLevels,
+          page.projectId,
+          page.smiles,
+          page.atom?.element,
+          page.atom?.index,
+          page.batchId,
+          page.result?.id,
+          page.result?.source,
+          page.routeId,
+          page.adoptedRouteId,
+          page.document?.id,
+          page.document?.updatedAt,
+          page.nodeId,
+          page.operationId,
+          page.reactionId,
+          page.split,
+          page.projects?.map((p) => [p.id, p.name]),
+          page.result?.routes.map((r) => r.id),
+          stations.map((n) => [n.id, n.data.reactionId]),
+          page.bundle && [
+            page.bundle.resultId,
+            page.bundle.routeId,
+            page.bundle.steps.map((s) => [s.reactionId, s.retrievedAt, s.state]),
+          ],
+        ),
+      };
+    }
     case 'editor': {
       const scene = page.smiles === b.scene?.smiles ? b.scene : undefined;
       const measurement = scene?.measurement;

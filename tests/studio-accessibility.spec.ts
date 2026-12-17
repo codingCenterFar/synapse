@@ -94,6 +94,10 @@ test('key feedback text meets 4.5:1 in both themes', async ({ page }, testInfo) 
   await page.getByRole('navigation', { name: '实验创建步骤' }).getByRole('button', { name: /物料核对与补料建议/ }).click();
   const issue = page.getByRole('button', { name: /实验名称尚未完成/ });
   await expect(issue).toBeVisible();
+  // The experiment workspace stores its own preference and defaults to dark.
+  if (await page.locator('html').getAttribute('data-theme') !== 'light')
+    await page.getByRole('button', {name:'切换为浅色玻璃态'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   ratios.lightIssue = await contrastOf(issue);
   await page.getByRole('button', { name: '切换为深色玻璃态' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

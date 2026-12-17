@@ -193,11 +193,12 @@ const Examples = memo(function Examples({ selected, disabled, onLoad }: Examples
 });
 
 interface DesignerProps {
+  transfer?:{smiles:string};
   active: boolean;
   onInfer: (input: MoleculeInput, source?: InferenceSource) => Promise<void>;
 }
 
-export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer }: DesignerProps) {
+export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer,transfer }: DesignerProps) {
   const editor = useRef<ChemicalEditorHandle>(null);
   const initialSmiles = useRef(useWorkspace.getState().input.smiles);
   const [mode, setMode] = useState<Mode>('draw');
@@ -276,6 +277,13 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
       if (request.current === current) setWorking(false);
     }
   }, [mode, ready, resetError]);
+
+  const received=useRef<DesignerProps['transfer']>();
+  useEffect(()=>{
+    if(!transfer || received.current===transfer || !active || (mode==='draw'&&!ready))return;
+    received.current=transfer;
+    void loadExample(transfer.smiles);
+  },[active,mode,ready,transfer,loadExample]);
 
   async function switchMode(next: Mode) {
     if (working || next === mode) return;

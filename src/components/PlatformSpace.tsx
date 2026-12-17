@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { Box, ChevronRight, Layers3, SlidersHorizontal } from 'lucide-react';
 import { LabView } from '../lab/LabView';
+import { labProjection } from '../lab/workbench';
+import { visibleFields } from '../workflow/parameter-schema';
 import type { WorkflowNode, WorkflowEdge } from '../workflow/types';
 import { Modal } from './ui/Modal';
 import './platform-space.css';
@@ -117,7 +119,9 @@ export default function PlatformSpace({
     return loose.children.length ? [...stacks, loose] : stacks;
   }, [nodes, open]);
   const operations = groups.flatMap((group) => group.children);
-  const target = operations.find((n) => n.id === chosen) ?? operations[0];
+  const { stations } = useMemo(() => labProjection(nodes), [nodes]);
+  const target = stations.find((n) => n.id === chosen) ?? stations[0];
+  const emptyPlatform = target && nodes.some(n=>n.id===target.id && n.data.kind==='platform');
   return (
     <>
       <button
@@ -142,7 +146,7 @@ export default function PlatformSpace({
           <div className="lab-full">
             {target ? (
               <LabView
-                nodes={nodes}
+                nodes={stations}
                 edges={edges}
                 choice={target.id}
                 onSelect={setChosen}
@@ -178,7 +182,9 @@ export default function PlatformSpace({
                           </button>
                         ))
                       ) : (
-                        <p>该平台还没有操作</p>
+                        <button type="button" aria-pressed={target?.id===group.id} onClick={()=>setChosen(group.id)}>
+                          <Box size={20}/> 查看空平台
+                        </button>
                       )}
                     </div>
                   </section>
@@ -190,7 +196,7 @@ export default function PlatformSpace({
                     <SlidersHorizontal size={15} />
                     {target.data.operationName}
                   </strong>
-                  {target.data.fields.slice(0, 5).map((field) => {
+                  {visibleFields(target.data.fields, target.data.parameters).slice(0, 5).map((field) => {
                     const value = target.data.parameters[field.key];
                     const display =
                       value && typeof value === 'object' ? ((value as { name?: string }).name ?? '对象') : value;
@@ -198,7 +204,7 @@ export default function PlatformSpace({
                       <div key={field.key}>
                         <span>{field.name || field.key}</span>
                         <b>
-                          {display == null || display === '' ? '待填写' : String(display)}{' '}
+                          {display == null || display === '' ? '待填写' : typeof display==='boolean' ? (display?'是':'否') : String(display)}{' '}
                           {field.meta_data?.unit ?? ''}
                         </b>
                       </div>
@@ -212,7 +218,7 @@ export default function PlatformSpace({
             <div className="lab-bottom">
               <div>
                 <strong>{target.data.operationName}</strong> · {target.data.fields.length} 项参数{' '}
-                <span>{target.data.reactionId ? '已关联反应' : '未关联反应'}</span>
+                <span>{emptyPlatform ? '尚未配置操作' : target.data.reactionId ? '已关联反应' : '未关联反应'}</span>
               </div>
               <button
                 className="button primary"
@@ -222,7 +228,7 @@ export default function PlatformSpace({
                   onSelect(target.id);
                 }}
               >
-                编辑所选操作
+                {emptyPlatform?'查看所选平台':'编辑所选操作'}
                 <ChevronRight size={15} />
               </button>
             </div>

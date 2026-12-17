@@ -8,7 +8,7 @@ import { builtinTemplate } from '../../workflow/catalog';
 import { DRAFTS_KEY } from '../../workflow/experiment';
 import { routeLinkFor } from '../../workflow/route-link';
 import { createWorkflowStore } from '../../workflow/store';
-import { retain } from './handoff';
+import { retain, retainedTarget } from './handoff';
 
 const options: InferenceOptions = { maxRoutes: 2, maxSteps: 4, strategy: 'available' };
 function setup() {
@@ -76,6 +76,27 @@ afterEach(() => {
 });
 
 describe('retaining a completed demo mission', () => {
+  it('opens the exact retained draft in research space without reactivating or replacing other work', async () => {
+    const stores = setup();
+    const result = await run();
+    const chosen = result.routes[0];
+    const receipt = retain(result, chosen, builtinTemplate('reference'), options, stores);
+    expect(stores.workflow.getState().createDraft()).toBeNull();
+    const other = stores.workflow.getState().document;
+    const before = [...stores.values.entries()];
+    expect(retainedTarget(receipt, result, chosen.id, stores)).toEqual({
+      ...receipt,
+      resultId: result.id,
+      routeId: chosen.id,
+    });
+    expect(stores.workflow.getState().document).toBe(other);
+    expect([...stores.values.entries()]).toEqual(before);
+    expect(() => retainedTarget({ ...receipt, draftId: other.id }, result, chosen.id, stores)).toThrow(
+      /草稿来源/,
+    );
+    stores.workspace.getState().selectRoute(result.routes[1].id);
+    expect(() => retainedTarget(receipt, result, chosen.id, stores)).toThrow(/采用路线/);
+  });
   it.each(EXAMPLES)(
     'retains the original $id result, ordering, adoption and settings without touching the canvas',
     async (example) => {

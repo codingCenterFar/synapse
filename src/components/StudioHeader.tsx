@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLibrary } from '../enterprise/launch';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Atom, ChevronRight, CircleHelp, GitBranch, Menu, Moon, Search, Sun, Workflow, Radar, X } from 'lucide-react';
+import { Atom, ChevronRight, CircleHelp, GitBranch, Menu, Moon, Search, Sun, Workflow, Radar, Orbit, X } from 'lucide-react';
 import { useWorkspace } from '../store/useWorkspace';
 import { InferenceHistory } from './InferenceHistory';
 import { Modal } from './ui/Modal';
@@ -9,6 +9,7 @@ import { Tip } from './ui/Tip';
 import { AssistantTrigger } from '../assistant/Trigger';
 
 const sections = [
+  { id: 'space', label: '科研空间', description: '在分子、路线、实验设备与证据之间连续探索', icon: Orbit },
   { id: 'editor', label: '分子设计', description: '画布或 SMILES 输入，3D 旋转、测距、4K 导出', icon: Atom },
   { id: 'routes', label: '路线探索', description: '对比候选、逐步聚焦、查看中间体与采用路线', icon: GitBranch },
   { id: 'workflow', label: '实验编排', description: '三维实验台、流程图、操作参数、物料核对与草稿', icon: Workflow },
@@ -52,8 +53,11 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
     try { return localStorage.getItem('synapse.lab.theme') === 'light' ? 'light' : 'dark'; }
     catch { return 'dark'; }
   });
+  const [spaceTheme,setSpaceTheme] = useState(()=>{
+    try {return localStorage.getItem('synapse.space.theme')==='dark'?'dark':'light';} catch {return 'light';}
+  });
   const previewTheme = useLibrary(s=>s.previewTheme);
-  const theme = view === 'workflow' ? (previewTheme ?? labTheme) : preference;
+  const theme = view === 'space' ? spaceTheme : view === 'workflow' ? (previewTheme ?? labTheme) : preference;
   useLayoutEffect(()=>{document.documentElement.dataset.theme=theme;},[theme]);
   const [dialog, setDialog] = useState<'command' | 'help' | 'navigation' | null>(null);
   const [query, setQuery] = useState('');
@@ -74,9 +78,10 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
     root.dataset.themeChanging = '';
     root.dataset.theme = next;
     requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeChanging));
-    if (view==='workflow') setLabTheme(next);
+    if(view==='space') setSpaceTheme(next);
+    else if (view==='workflow') setLabTheme(next);
     else setTheme(next);
-    try { localStorage.setItem(view==='workflow'?'synapse.lab.theme':'synapse.theme', next); } catch { /* Keep the current page usable in private mode. */ }
+    try { localStorage.setItem(view==='space'?'synapse.space.theme':view==='workflow'?'synapse.lab.theme':'synapse.theme', next); } catch { /* Keep the current page usable in private mode. */ }
   }
 
   useEffect(() => {

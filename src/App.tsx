@@ -5,6 +5,7 @@ import { MoleculeDesigner } from './components/MoleculeDesigner';
 import { currentView, StudioHeader, type View } from './components/StudioHeader';
 import { useWorkspace } from './store/useWorkspace';
 import { routeLinkFor } from './workflow/route-link';
+import type { SpaceEntry } from './research-space/context';
 import type { MoleculeInput } from './types';
 import type { Session } from './scenarios/sources';
 import type { Target } from './scenarios/engine';
@@ -14,6 +15,7 @@ import './assistant/entry.css';
 import { useMission } from './assistant/mission/launch';
 import { useLibrary, hideLibrary } from './enterprise/launch';
 
+const ResearchSpace = lazy(() => import('./research-space/ResearchSpace'));
 const RouteExplorer = lazy(() => import('./components/RouteExplorer'));
 const RouteHandoff = lazy(() => import('./components/RouteHandoff'));
 const ExperimentWizard = lazy(async () => {
@@ -85,7 +87,8 @@ function RouteStage({ navigate, sourceRoute, onExplore }: RouteStageProps) {
         const controller = new AbortController();
         const stop = () => controller.abort();
         const unsubscribe = useWorkspace.subscribe((s) => {
-          if (s.activeBatchId !== batch.id || s.selectedRouteId !== link.routeId || s.step === 'loading') stop();
+          if (s.activeBatchId !== batch.id || s.selectedRouteId !== link.routeId || s.step === 'loading')
+            stop();
         });
         window.addEventListener('hashchange', stop);
         try {
@@ -142,6 +145,9 @@ function RouteStage({ navigate, sourceRoute, onExplore }: RouteStageProps) {
 
 export default function App() {
   const [view, setView] = useState(currentView);
+  const previousView = useRef(view);
+  const entry = useRef<SpaceEntry>({});
+  const [transfer, setTransfer] = useState<{ smiles: string }>();
   const [sourceRoute, setSourceRoute] = useState<string>();
   const research = useRef<Session>();
   const missionLaunched = useMission((s) => s.ticket > 0);
@@ -153,13 +159,26 @@ export default function App() {
   const historyMessage = useWorkspace((state) => state.historyMessage);
 
   const changeView = useCallback((next: View) => {
+    const previous = previousView.current;
+    previousView.current = next;
+    if (next === 'space' && previous !== 'space') {
+      const page = useAssistant.getState().pages[previous];
+      entry.current = {
+        from: previous,
+        ...(page?.view === 'editor' && page.smiles && page.ready
+          ? { editor: { smiles: page.smiles, name: page.name, mode: 'molecule' } }
+          : {}),
+        ...(page?.view === 'routes' && page.preview ? { routeId: page.preview.id, batchId: page.batch } : {}),
+        ...(page?.view === 'strategy' ? { strategyId: page.target } : {}),
+      };
+    }
     if (useLibrary.getState().active?.view !== next) hideLibrary();
     const store = useWorkspace.getState();
     if (next !== 'routes') setSourceRoute(undefined);
     if (next === 'editor') {
       setEditorOpened(true);
       if (!store.error) store.backToEditor();
-    } else if (next !== 'routes' && store.step === 'loading') {
+    } else if (next !== 'routes' && next !== 'space' && store.step === 'loading') {
       store.cancelInference();
     }
     setView(next);
@@ -210,7 +229,7 @@ export default function App() {
   };
 
   return (
-    <div className={'studio-shell' + (dockOpen ? ' with-assistant' : '')}>
+    <div data-view={view} className={'studio-shell' + (dockOpen ? ' with-assistant' : '')}>
       <a
         href="#studio-main"
         className="skip-link"
@@ -223,13 +242,25 @@ export default function App() {
       </a>
       <StudioHeader view={view} navigate={navigate} />
       <main id="studio-main" ref={main} tabIndex={-1} className={`studio-main view-${view}`}>
-        {view !== 'workflow' && historyMessage && (
+        {view !== 'workflow' && view !== 'space' && historyMessage && (
           <p className="studio-storage-status" role="status">
             {historyMessage}
           </p>
         )}
-        {editorOpened && <MoleculeDesigner active={view === 'editor'} onInfer={infer} />}
+        {editorOpened && <MoleculeDesigner transfer={transfer} active={view === 'editor'} onInfer={infer} />}
         <Suspense fallback={<PanelLoading />}>
+          {view === 'space' && (
+            <ResearchSpace
+              design={(smiles) => {
+                setTransfer({ smiles });
+                navigate('editor');
+              }}
+              entry={entry.current}
+              navigate={navigate}
+              openRoute={returnFromExperiment}
+              explore={exploreBatch}
+            />
+          )}
           {view === 'routes' && (
             <RouteStage navigate={navigate} sourceRoute={sourceRoute} onExplore={exploreBatch} />
           )}

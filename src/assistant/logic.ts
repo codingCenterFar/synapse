@@ -19,7 +19,9 @@ import {
 } from '../scenarios/engine';
 import type { SynthesisRoute } from '../types';
 import { concept, sceneAnswer } from './scene';
-import type { Scope, ToolPage, SceneCommand } from './bridge';
+import type { Scope, ToolPage, SceneCommand, SpaceCommand } from './bridge';
+import { routeNumber } from './ordinal';
+import { spaceAnswer, spaceContext, spaceSuggestions } from './space';
 import {
   coverageLabel,
   coverageNote,
@@ -39,6 +41,7 @@ export type Action = { label: string; confirm?: boolean } & (
   | { kind: 'navigate'; to: View }
   | { kind: 'infer'; then?: string }
   | { kind: 'scene'; change: SceneCommand }
+  | { kind: 'space'; change: SpaceCommand }
   | { kind: 'draft' | 'template' | 'scan' | 'source' }
   | { kind: 'enterprise'; experimentId?: number }
   | { kind: 'preview' | 'adopt'; route: string }
@@ -75,7 +78,7 @@ const tools = {
   materials: '核对物料用量、库存与缺口',
   portfolio: '解释当前研究推演结果和条件',
   risk: '查找受限会失去候选的关键前体',
-  guide: '工作台四个页面的整体使用指引',
+  guide: '工作台各个页面的整体使用指引',
 };
 type Intent = keyof typeof tools;
 const action = (to: View): Action => ({ kind: 'navigate', to, label: '打开' + names[to] });
@@ -96,7 +99,11 @@ function metric(p: Page<'routes'>, route: SynthesisRoute) {
   return reviewsRoute(p.result, route) ? '参考库命中率 ' + coverageLabel(route) : '可得性 ' + route.availability + '%';
 }
 function draftAction(p: Page<'routes'>, route: SynthesisRoute): Action {
-  return { kind: 'draft', label: reviewsRoute(p.result, route) ? '新建评审草稿' : '新建实验草稿', confirm: true };
+  return {
+    kind: 'draft',
+    label: reviewsRoute(p.result, route) ? '新建评审草稿' : '新建实验草稿',
+    confirm: true,
+  };
 }
 function editorNote(p: Page<'editor'>) {
   if (p.demo) return '将使用本地演示数据，仅内置目标有预置候选。';
@@ -105,6 +112,15 @@ function editorNote(p: Page<'editor'>) {
   return '将向已配置的逆合成接口发送目标结构和推理设置。' + predictionNote;
 }
 export function menu(scope: Scope) {
+  if (scope.page?.view === 'space')
+    return [
+      { id: 'selected', label: '当前科研空间层级、选中的对象和可访问视图' },
+      { id: 'molecule', label: '当前分子结构和编号' },
+      { id: 'candidates', label: '当前推理批次与合成路线' },
+      { id: 'audit', label: '实验的参数问题和反应证据缺口' },
+      { id: 'materials', label: '草稿中有记录的物料与核对状态' },
+      { id: 'guide', label: '使用科研空间的方法' },
+    ];
   const ids: Intent[] = !scope.page
     ? ['guide']
     : scope.view === 'editor'
@@ -119,15 +135,24 @@ export function menu(scope: Scope) {
 
 export function suggestions(scope: Scope): string[] {
   const p = scope.page;
+  if (p?.view === 'space') return spaceSuggestions(p);
   if (scope.loading) return ['推理完成后做什么？'];
   if (!p) return ['怎么开始逆合成推理？', '工作台能做什么？'];
   if (p.view === 'editor')
-    return [scope.measurement ? '解释这次测距' : '解读当前分子', '帮我开始逆合成推理', '找出最短路线，带我建实验草稿'];
+    return [
+      scope.measurement ? '解释这次测距' : '解读当前分子',
+      '帮我开始逆合成推理',
+      '找出最短路线，带我建实验草稿',
+    ];
   if (p.view === 'routes') {
     if (p.stress) return ['这里为什么不能采用路线？'];
     if (!p.ordered.length) return ['这次为什么没有路线？', '如何更换目标？'];
     if (p.listing && !p.listing.items.length)
-      return ['列出全批次候选路线', p.selected ? '根据已采用路线创建实验' : '全批次哪条路线最短？', '带到研究推演'];
+      return [
+        '列出全批次候选路线',
+        p.selected ? '根据已采用路线创建实验' : '全批次哪条路线最短？',
+        '带到研究推演',
+      ];
     if (p.selected) return ['根据已采用路线创建实验', '比较这些候选', '带到研究推演'];
     return [scope.node ? '这个节点有什么作用？' : '比较这些候选', '哪条路线最短？', '采用当前预览路线'];
   }
@@ -155,7 +180,10 @@ function molecule(p: Page<'editor'>, scope: Scope, search: boolean, q: string): 
       actions: p.ready ? [{ kind: 'infer', label: '选择目标产物' }] : [],
     };
   if (!p.smiles)
-    return { title: '还没有有效目标', text: '请在画布绘制结构，或输入可识别的 SMILES。可以从右侧示例分子开始。' };
+    return {
+      title: '还没有有效目标',
+      text: '请在画布绘制结构，或输入可识别的 SMILES。可以从右侧示例分子开始。',
+    };
   const policy = {
     balanced: '综合平衡',
     shortest: '优先最短路线',
@@ -209,17 +237,6 @@ function molecule(p: Page<'editor'>, scope: Scope, search: boolean, q: string): 
 
 // An ordinal belongs to the visible page unless the user asks for the whole
 // batch. Parse the entire token before indexing, including out-of-range values.
-function routeNumber(token: string) {
-  if (/^\d+$/.test(token)) return Number(token);
-  const digits = '零一二三四五六七八九';
-  const parts = /^(?:([一二三四五六七八九])百)?(?:([一二三四五六七八九])?(十)|零)?([一二三四五六七八九])?$/.exec(
-    token.replaceAll('两', '二'),
-  );
-  if (!parts) return NaN;
-  const digit = (d: string) => (d ? digits.indexOf(d) : 0);
-  return 100 * digit(parts[1]) + (parts[3] ? 10 * (digit(parts[2]) || 1) : 0) + digit(parts[4]);
-}
-
 const wholeBatch =
   /全批次|全部批次|整个批次|本批次|本次候选|所有(?:的)?(?:候选|路线|方案)|全部(?:的)?(?:候选|路线|方案)|忽略筛选|不限本页/;
 const routeOrdinal =
@@ -229,7 +246,9 @@ const negative = /不(?!限本页)|别|暂缓|取消|拒绝|无需|放弃|勿|�
 function identifyRoutes(page: Page<'routes'>, q: string, all: SynthesisRoute[], context?: Topic) {
   // Avoid treating numbers inside an API-supplied route name as ordinals.
   const named = page.ordered.filter((r) => q.includes(r.name)).sort((a, b) => b.name.length - a.name.length);
-  const mentioned = named.filter((r) => !named.some((other) => other.name !== r.name && other.name.includes(r.name)));
+  const mentioned = named.filter(
+    (r) => !named.some((other) => other.name !== r.name && other.name.includes(r.name)),
+  );
   const text = mentioned
     .reduce((s, r) => s.replaceAll(r.name, ' '), q)
     .normalize('NFKC')
@@ -351,7 +370,11 @@ function routes(p: Page<'routes'>, s: Scope, q: string, context?: Topic, intent?
           actions: p.preview === adopted ? [] : [{ kind: 'preview', route: adopted.id, label: '定位已采用路线' }],
           follow: ['根据已采用路线创建实验'],
         }
-      : { title: '尚未采用路线', text: '先预览并确认一条候选，再创建关联实验。', follow: ['列出全批次候选路线'] };
+      : {
+          title: '尚未采用路线',
+          text: '先预览并确认一条候选，再创建关联实验。',
+          follow: ['列出全批次候选路线'],
+        };
   if (!all.length)
     return {
       title: '当前筛选没有匹配路线',
@@ -909,7 +932,12 @@ function workflow(p: Page<'workflow'>, q: string, context?: Topic, intent?: stri
   };
 }
 
-function scenarios(page: Page<'strategy'> | Page<'routes'>, q: string, context?: Topic, intent?: string): Answer {
+function scenarios(
+  page: Page<'strategy'> | Page<'routes'>,
+  q: string,
+  context?: Topic,
+  intent?: string,
+): Answer {
   const strategy = page.view === 'strategy';
   const atlas: Atlas = strategy
     ? page.atlas
@@ -1060,8 +1088,9 @@ const overview = (): Answer => ({
     ['02 路线探索', '比较与采用 · 记录来源'],
     ['03 实验编排', '检查流程 · 核对物料'],
     ['04 研究推演', '改变限制 · 比较影响'],
+    ['科研空间', '缩放层级 · 联动定位 · 追溯证据'],
   ],
-  actions: [action('editor'), action('strategy')],
+  actions: [action('editor'), action('space'), action('strategy')],
 });
 
 export function localAnswer(scope: Scope, question: string, context?: Topic, intent?: string): Answer | null {
@@ -1073,32 +1102,61 @@ export function localAnswer(scope: Scope, question: string, context?: Topic, int
       text: '正在跟随「' + scope.name + '」。可以直接问当前对象，也能用下方建议继续。',
       follow: suggestions(scope),
     };
+  if (
+    p?.view === 'space' &&
+    !/^(?:请|帮我)?(?:打开|进入|去|切换到|回到)(?:分子设计|路线探索|实验编排|研究推演)$/.test(q)
+  ) {
+    const answer = spaceAnswer(p, q, intent);
+    if (answer) return answer;
+  }
   const term = concept(q);
   if (term) return term;
   if (intent === 'guide' || /工作台能做什么|从分子到实验|整体流程|怎么使用工作台|你能做什么|使用指南/.test(q))
     return overview();
-  if (scope.loading)
+  if (scope.loading && scope.view !== 'space' && /(?:打开|进入|去|切换到|回到)科研空间/.test(q))
+    return {
+      title: '科研空间',
+      text: '进入空间后可继续浏览已有记录，等待当前推理完成。',
+      actions: [action('space')],
+    };
+  if (scope.loading && p?.view !== 'space')
     return { title: '推理仍在进行', text: '结果返回后可以让我比较候选。需要中止时请点工作区的取消按钮。' };
   if (/ACCS|企业实验|内网实验|实验库/i.test(q)) {
     if (p?.view === 'workflow' && p.document.accs && /来源|来自|追溯|当前.*编号/.test(q)) {
-      const {accs,route,nodes,edges}=p.document;
-      const ops=nodes.filter(n=>n.data.kind==='operation');
+      const { accs, route, nodes, edges } = p.document;
+      const ops = nodes.filter((n) => n.data.kind === 'operation');
       return {
         title: '企业实验 · '+accs.code,
         text: '当前为浏览器内的独立草稿。来源实验的状态和版本记录于导入时。',
-        facts: [['实验 ID', String(accs.id)],['版本', 'V'+accs.version],['来源状态', accs.status]],
-        rows: [['当前流程',ops.length+' 个操作 · '+edges.length+' 条连线'],
-          ['路线关联',route?route.routeName+' · '+ops.filter(n=>n.data.reactionId).length+' 个操作已关联':'独立实验']],
-        actions: [steps(2),steps(3)],
+        facts: [
+          ['实验 ID', String(accs.id)],
+          ['版本', 'V' + accs.version],
+          ['来源状态', accs.status],
+        ],
+        rows: [
+          ['当前流程', ops.length + ' 个操作 · ' + edges.length + ' 条连线'],
+          [
+            '路线关联',
+            route
+              ? route.routeName + ' · ' + ops.filter((n) => n.data.reactionId).length + ' 个操作已关联'
+              : '独立实验',
+          ],
+        ],
+        actions: [steps(2), steps(3)],
       };
     }
     if (p?.view === 'routes' && (!p.selected || p.stress))
-      return {title:'请先采用路线',text:'在普通候选列表中采用一条路线后，可以从企业实验库选择流程。'};
-    const id=Number(q.match(/(?:实验(?:库|编号)?|ACCS|ID|#)\s*[#：:]?\s*(\d{1,15})(?!\d)/i)?.[1]) || undefined;
-    return {title:'企业实验库',text:'可从 ACCS 读取详情或导入离线文件。关联反应后创建独立草稿，原实验保持不变。',
-      actions: p?.view==='workflow'||p?.view==='routes'
-        ? [{kind:'enterprise',label:id?'预览实验 #'+id:'打开企业实验库',experimentId:id}]
-        : [action('workflow')]};
+      return { title: '请先采用路线', text: '在普通候选列表中采用一条路线后，可以从企业实验库选择流程。' };
+    const id =
+      Number(q.match(/(?:实验(?:库|编号)?|ACCS|ID|#)\s*[#：:]?\s*(\d{1,15})(?!\d)/i)?.[1]) || undefined;
+    return {
+      title: '企业实验库',
+      text: '可从 ACCS 读取详情或导入离线文件。关联反应后创建独立草稿，原实验保持不变。',
+      actions:
+        p?.view === 'workflow' || p?.view === 'routes'
+          ? [{ kind: 'enterprise', label: id ? '预览实验 #' + id : '打开企业实验库', experimentId: id }]
+          : [action('workflow')],
+    };
   }
   const destination = (Object.keys(names) as View[]).find((v) => q.includes(names[v]));
   if (
@@ -1150,7 +1208,9 @@ export function localAnswer(scope: Scope, question: string, context?: Topic, int
     if (/不能外购|买不到|断供|禁用|全程排除|单点|最关键|前体依赖|不采购|无法采购/.test(q))
       return scenarios(p, q, context);
     if (
-      /数据来源|推理来源|什么模型|哪个模型|来源是什么|命中率|参考库|覆盖率|未命中|库存|成功率|评分依据|评分含义/.test(q)
+      /数据来源|推理来源|什么模型|哪个模型|来源是什么|命中率|参考库|覆盖率|未命中|库存|成功率|评分依据|评分含义/.test(
+        q,
+      )
     )
       return routes(p, scope, q, context, intent);
     if (
@@ -1187,6 +1247,7 @@ export function localAnswer(scope: Scope, question: string, context?: Topic, int
 export function contextText(scope: Scope) {
   const p = scope.page;
   if (!p) return scope.hint;
+  if (p.view === 'space') return spaceContext(p, scope.loading);
   const role = {
     editor: '当前画布目标分子的中文名称',
     routes: '本批次目标分子',
