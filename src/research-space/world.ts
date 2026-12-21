@@ -30,6 +30,7 @@ type EngineEvents = {
   optics: (zoom: number, motion: 'in' | 'out' | 'idle', progress: number) => void;
   pin: (id: string, x: number, y: number, alpha: number) => void;
   label: (index: number, text: string, x: number, y: number) => void;
+  inspect: (index: number, name: string) => void;
   probe: (text: string, x: number, y: number) => void;
   spinning: (on: boolean) => void;
   fail: () => void;
@@ -148,6 +149,7 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     spinning = false,
     hover = '';
   let hoverAtom: number | undefined;
+  let hoverPart: string | undefined;
   let flowAt = 0;
   const v = new T.Vector3(),
     center = new T.Vector3();
@@ -470,9 +472,20 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
       lastPick = '';
       hoverAtom = undefined;
     }
+    // Re-enter the saved camera directly. Replaying the initial fly-in from
+    // the origin would make a restored device look like a different object.
+    const resumed = !current && !!returning;
+    if (resumed) {
+      Object.assign(eye, goal);
+      for (const b of bodies.values()) {
+        b.start.copy(b.end);
+        b.s0 = b.s1;
+        b.newly = false;
+      }
+    }
     if (changed || reset) partPose = returning?.part;
     returning = undefined;
-    animateAt = performance.now();
+    animateAt = performance.now() - (resumed ? 610 : 0);
     duration = passage ? (changed ? 1120 : 720) : current ? 490 : 610;
     progress = 0;
     renderer.shadowMap.needsUpdate = true;
@@ -481,6 +494,7 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     if (changed) {
       canvas.style.cursor = 'grab';
       hoverAtom = undefined;
+      hoverPart = undefined;
       hover = '';
       rotate(false);
     }
@@ -661,10 +675,12 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
       if (active && b.anchors && current.level === 'equipment' && t > 0.76 && !passage) {
         for (const point of b.anchors.slice(0, 3)) {
           const [ax, ay, ok] = locate(point.object);
-          if (ok) {
-            events.label(labels, point.name, Number(ax), Number(ay));
-            labels++;
-          }
+          events.label(labels++, ok ? point.name : '', Number(ax), Number(ay));
+          if (!ok || point.name !== (hoverPart || current.part)) continue;
+          point.object.getWorldPosition(atomCircle.position);
+          atomCircle.quaternion.copy(cam.quaternion);
+          atomCircle.scale.setScalar((dist / stageHeight) * 3.6);
+          atomCircle.visible = true;
         }
       }
     }
@@ -722,7 +738,7 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     renderer.render(scene, cam);
     if (pendingFit && !passage) {
       pendingFit = false;
-      arrange(current, false, false);
+      if (!partPose) arrange(current, false, false);
     }
     if (t < 1 || moving || (spinning && !mq.matches)) request();
   }
@@ -742,13 +758,13 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     renderer.setPixelRatio(Math.min(2, Math.max(1.25, devicePixelRatio), Math.sqrt(3250000 / (w * h))));
     renderer.setSize(w, h, false);
     if (current && passage) pendingFit = true;
-    else if (current) arrange(current, false, false);
+    else if (current && !partPose) arrange(current, false, false);
     request();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  function pick(e: MouseEvent) {
+  function pick(e: MouseEvent): Aim | undefined {
     const box = canvas.getBoundingClientRect();
     pointer.set(((e.clientX - box.left) / width) * 2 - 1, 1 - ((e.clientY - box.top) / height) * 2);
     ray.setFromCamera(pointer, cam);
@@ -761,7 +777,22 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
       if (p.userData.noPick) continue;
       while (p?.parent && p.parent !== scene) p = p.parent;
       const b = instances.find((i) => i.root === p);
-      if (b) return { id: b.item.id, atom: hit.object.userData.atom as number | undefined };
+      if (!b) continue;
+      const target: Aim = { id: b.item.id, atom: hit.object.userData.atom as number | undefined };
+      if (current?.level === 'equipment' && b.anchors?.length) {
+        // Meshes are batched by finish inside each physical part. Match the
+        // actual ray hit within that part, never a neighbouring assembly.
+        let distance = 1.22 * b.root.scale.x;
+        for (const [index, marker] of b.anchors.entries()) {
+          if (marker.object.parent !== hit.object.parent) continue;
+          const d = marker.object.getWorldPosition(v).distanceTo(hit.point);
+          if (d < distance) {
+            target.anchor = { index, name: marker.name };
+            distance = d;
+          }
+        }
+      }
+      return target;
     }
   }
   const touches = new Map<number, T.Vector2>();
@@ -830,9 +861,10 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     if (!touches.has(e.pointerId)) {
       const hit = pick(e);
       const id = hit?.id ?? '';
-      if (hover !== id || hoverAtom !== hit?.atom) {
+      if (hover !== id || hoverAtom !== hit?.atom || hoverPart !== hit?.anchor?.name) {
         hover = id;
         hoverAtom = hit?.atom;
+        hoverPart = hit?.anchor?.name;
         canvas.style.cursor = id ? 'pointer' : 'grab';
         request();
       }
@@ -856,6 +888,7 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     drag.moved ||= Math.hypot(dx, dy) >= 5;
     if (!drag.moved) return;
     hoverAtom = undefined;
+    hoverPart = undefined;
     if (drag.pan) pan(drag.offset.clone().sub(inPlane(dx, dy, eye.zoom)));
     else {
       eye.yaw = goal.yaw = drag.yaw - dx * 0.0078;
@@ -888,7 +921,10 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
           target.id === lastPick &&
           now - lastTime < 390 &&
           Math.hypot(e.clientX - lastX, e.clientY - lastY) < 10;
-        events.choose(target.id, enter, target.atom);
+        if (target.anchor && !enter) {
+          hoverPart = undefined;
+          events.inspect(target.anchor.index, target.anchor.name);
+        } else if (enter || !current?.part) events.choose(target.id, enter, target.atom);
         lastPick = enter ? '' : target.id;
         lastTime = now;
         lastX = e.clientX;
@@ -933,10 +969,11 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
   function partFlight(end: ViewPose, reverse: boolean) {
     const pivot = reverse ? eye : end;
     if (!mq.matches) {
-      // Only the camera travels here. Do not replay the entry of the device.
+      // An assistant can retarget a part while its station is still arriving.
+      // Continue from its current pose, without replaying the entrance.
       for (const b of bodies.values()) {
-        b.start.copy(b.end);
-        b.s0 = b.s1;
+        b.start.copy(b.root.position);
+        b.s0 = b.root.scale.x;
         b.newly = false;
       }
       passage = { from: { ...eye }, pivot: { x: pivot.x, y: pivot.y, z: pivot.z }, reverse, reveal: false };
@@ -979,6 +1016,7 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
     if (showing) feedback();
   }
   function leave() {
+    hoverPart = undefined;
     disarm();
     hover = '';
     hoverAtom = undefined;
@@ -1051,6 +1089,11 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
   document.addEventListener('visibilitychange', onVisibility);
   return {
     update,
+    refresh: request,
+    partIndex(name: string) {
+      const item = current?.items.find((i) => i.id === current?.selected);
+      return item ? (bodies.get(shapeKey(item))?.anchors?.findIndex((a) => a.name === name) ?? -1) : -1;
+    },
     thumbnail: shots.take,
     snapshot() {
       return origin ?? snapshot();
@@ -1072,8 +1115,14 @@ export function openWorld(canvas: HTMLCanvasElement, events: EngineEvents) {
       const item = current?.items.find((i) => i.id === current?.selected);
       const b = item && bodies.get(shapeKey(item));
       const anchor = b?.anchors?.[index];
-      if (!anchor) return;
-      const p = anchor.object.getWorldPosition(new T.Vector3());
+      if (!anchor || !b) return;
+      // During a level change the root still occupies its previous slot and
+      // the moving component may be halfway through its separation. Aim at
+      // the final coordinates on the detail plinth, never that transient hit.
+      b.split?.(goal.split);
+      const p = b.root.worldToLocal(anchor.object.getWorldPosition(new T.Vector3()));
+      p.multiplyScalar(b.s1).add(b.end);
+      b.split?.(eye.split);
       rotate(false);
       disarm();
       partPose ??= origin?.pose ?? { ...goal };

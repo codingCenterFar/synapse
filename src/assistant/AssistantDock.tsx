@@ -1,3 +1,4 @@
+import { defaultStudy, multiRequest, openStudy, parkedCommand, useStudyBadge } from '../parallel/entry';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -44,11 +45,18 @@ import { localAnswer, suggestions, type Action, type Answer } from './logic';
 import { emptyThread, memoryOf, readThreads, remember, storeThreads, textOf, type Turn } from './threads';
 import { Orb } from './Orb';
 import { useMission } from './mission/launch';
+import { openLens } from '../research-lens/launch';
+import { campaignIntent, privateCampaignText } from '../parallel/campaign-intent';
+import { existingStudyCommand, programIntent } from '../parallel/program-intent';
 import { planGoal } from './mission/intent';
 import { Orbit } from 'lucide-react';
 import { ElementBar, ToolList, quickTools, useKeyboardViewport } from './QuickTools';
 import { ModelSettings } from './ModelSettings';
 import './dock.css';
+import { FormAssistant } from './FormAssistant';
+import { formSession, matchesForm, saveOnly } from './form-plan';
+import { impactPrompt, previewAnswer, questionAboutForm } from './form-followup';
+import { useFormTask } from './useFormTask';
 
 interface Props {
   view: View;
@@ -68,6 +76,7 @@ const scopeNow = () =>
   scopeFor(currentView(), useWorkspace.getState().step === 'loading', useAssistant.getState());
 
 function sourceLabel(s: Scope) {
+  if (s.lens) return '科研空间 · ' + s.name + ' · ' + s.hint;
   const page = s.page;
   if (page?.view !== 'routes' || page.stress || page.result.source !== 'api') return pageLabel(s);
   return [
@@ -158,6 +167,44 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
   const [applying, setApplying] = useState(false);
   const [pending, setPending] = useState<{ id: string; action: Action }>();
   const [history, setHistory] = useState(false);
+  const edit = useFormTask(here, open);
+  const form = edit.visible ? edit.task : undefined;
+  const held = edit.parked ? edit.task : undefined;
+  function openForm(session = formSession(scopeNow(), '', true), reset = false) {
+    if (!session || busy || applying) return;
+    setTools(false);
+    setPending(undefined);
+    setHistory(false);
+    setInline(undefined);
+    edit.begin(session, reset);
+  }
+  function leaveForm() {
+    edit.pause();
+    requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  }
+  function discardForm() {
+    edit.clear();
+    requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  }
+  function resumeForm() {
+    if (edit.detached) edit.returnToOperation();
+    else if (held && matchesForm(held.session, scopeNow().page))
+      openForm({ ...held.session, instruction: '' });
+  }
+  function discussForm(question: string) {
+    const task = edit.task;
+    if (!task || !edit.active || !matchesForm(task.session, scopeNow().page)) return;
+    leaveForm();
+    add({
+      id: crypto.randomUUID(),
+      question,
+      source: '修改预览 · 仅本页可见',
+      kind: 'tool',
+      privateReview: true,
+      answer: previewAnswer(task.session, edit.prepared.review, edit.prepared.failure),
+    });
+  }
+
   const [deleting, setDeleting] = useState('');
   const [copied, setCopied] = useState('');
   const [warning, setWarning] = useState('');
@@ -213,6 +260,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     else document.getElementById('assistant-launch')?.focus({ preventScroll: true });
   };
   function close() {
+    edit.pause();
     setSettings(false);
     setTools(false);
     setPending(undefined);
@@ -253,13 +301,23 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     };
   }, [open, probe]);
   useLayoutEffect(() => {
-    if (!open || lastLaunch.current === launch) return;
+    if (!open) {
+      edit.pause();
+      return;
+    }
+    if (lastLaunch.current === launch) return;
     lastLaunch.current = launch;
     lastFocus.current = document.activeElement as HTMLElement;
     setHistory(false);
     setDeleting('');
     setTools(false);
     setPending(undefined);
+    if (agent.formLaunch) {
+      if (!busy && !applying) openForm();
+      else setWarning('请等本轮操作完成后再打开智能填表。');
+      return;
+    }
+    edit.pause();
     if (seed) {
       if (question.trim() && question !== seed) setInline({ q: seed, key: here.key });
       else {
@@ -296,15 +354,19 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       if (document.activeElement?.closest('.assistant-panel select')) return;
       if (!document.activeElement?.closest('.assistant-panel')) return;
       e.preventDefault();
-      if (pending) setPending(undefined);
+      if (form) leaveForm();
+      else if (pending) setPending(undefined);
       else if (history) setHistory(false);
       else close();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [open, floating, history, pending, tools]);
+  }, [open, floating, history, pending, tools, form]);
   useLayoutEffect(() => {
-    if (open && bottom.current && !history) scrollEnd();
+    // This runs during layout. Keep it strictly DOM-only, since a pending turn
+    // can be replayed by a synchronous workspace update during a dock resize.
+    if (open && bottom.current && !history && feed.current)
+      feed.current.scrollTop = feed.current.scrollHeight;
   }, [turns, pending, busy, open, history, expanded, view]);
   useLayoutEffect(() => {
     const el = input.current;
@@ -354,6 +416,30 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     return () => document.removeEventListener('pointerdown', outside);
   }, [toolOpen]);
 
+  function prepareCampaign(text: string, program = false) {
+    if (privateCampaignText(text)) {
+      setWarning('研究请求未发送。请移除密钥、口令或服务地址后再核对。');
+      return;
+    }
+    setWarning('');
+    setPending(undefined);
+    setInline(undefined);
+    setTools(false);
+    setExpanded(false);
+    if (question.trim() === text) {
+      setQuestion('');
+      drafts.current.delete(active.id);
+    }
+    hide();
+    openLens(program ? { station: true, programText: text } : { station: true, campaignText: text });
+  }
+  function openResearchPreview(text: string) {
+    if (existingStudyCommand(text)) return false;
+    const program = programIntent(text);
+    if (!program && !campaignIntent(text)) return false;
+    prepareCampaign(text, program);
+    return true;
+  }
   async function send(value: string, force?: Mode) {
     const q = value.trim();
     if (q === '/' && !busy && !applying) {
@@ -362,8 +448,149 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       return;
     }
     if (!q || busy || settings || controller.current || applying || q.length > 2000) return;
+    // Local review takes precedence even while a chat model is selected.
+    // No raw research/budget request in chat history, outbound turns or URLs.
     const scope = scopeNow();
-    if (!force && (!available || mode !== 'chat')) {
+    if (/预算|经费/.test(q) && privateCampaignText(q)) {
+      setWarning('研究请求未发送。请移除密钥、口令或服务地址后再核对。');
+      return;
+    }
+    if(/^(?:请|帮我)?(?:打开|进入|开始|查看|回到)?(?:自主发现|科研发现|资料挖掘|导入研究资料|从(?:我的|已导入的|导入的)?(?:资料|文献|专利|实验数据)(?:中|里)?(?:挖掘|发现|探索)(?:新的?)?(?:研究)?方向)[。！!]*$/.test(q.replace(/\s/g,'')) && scope.lens?.title!=='自主发现'){
+      setQuestion('');setPending(undefined);setTools(false);hide();return openLens({frontier:true});
+    }
+    if(/^(?:请|帮我)?(?:打开|进入|开始|查看|回到)?(?:持续研讨|服务器研讨|多模型研讨|后台研讨|常驻研讨)[。！!]*$/.test(q.replace(/\s/g,''))){
+      setQuestion('');setPending(undefined);setTools(false);hide();return openLens({seminar:true});
+    }
+    if (scope.lens?.campaignCommand?.(q)) {
+      setQuestion('');
+      setTools(false);
+      setInline(undefined);
+      setPending(undefined);
+      hide();
+      return;
+    }
+    if (openResearchPreview(q)) return;
+    const localBudget =
+      /预算|经费/.test(q) &&
+      (scope.lens?.title === '服务器值守' || (existingStudyCommand(q) && campaignIntent(q)));
+    const requestStudy = (text?: string) => {
+      const page = scope.page;
+      setPending(undefined);
+      setQuestion('');
+      setInline(undefined);
+      setTools(false);
+      setExpanded(false);
+      hide();
+      openStudy({
+        text,
+        start: !!text,
+        target:
+          page?.view === 'editor' || page?.view === 'space'
+            ? page.smiles
+            : page?.view === 'routes'
+              ? (page.result.input.targetSmiles ?? page.result.input.smiles)
+              : page?.view === 'workflow'
+                ? page.document.route?.target.smiles
+                : undefined,
+        source: page?.view === 'editor' ? page.routePreference : undefined,
+      });
+    };
+    if (
+      force !== 'chat' &&
+      /^(?:进入|打开|查看|回到)?(?:服务器值守|实验值守|值守台|值守通知|后台值守)[。！!]*$/.test(
+        q.replace(/\s/g, ''),
+      )
+    ) {
+      setPending(undefined);
+      setQuestion('');
+      setTools(false);
+      setExpanded(false);
+      hide();
+      return openLens({ station: true });
+    }
+    if (scope.lens?.submit && (['自主发现','持续研讨'].includes(scope.lens.title)|| localBudget || (force !== 'chat' && (!available || mode !== 'chat')))) {
+      const reply = scope.lens.submit(q);
+      if (reply) {
+        if (question.trim() === q || question === '/') setQuestion('');
+        setPending(undefined);
+        setTools(false);
+        setInline(undefined);
+        add({
+          id: crypto.randomUUID(),
+          kind: 'tool',
+          privateReview: true,
+          question: q,
+          source: ['服务器值守','自主发现','持续研讨'].includes(scope.lens.title) ? scope.lens.title : '多分支研究',
+          key: scopeNow().key,
+          answer: reply,
+        });
+        return;
+      }
+    }
+    if (localBudget) {
+      setWarning('未启动新研究。请在服务器值守台选中已有项目，再查看或调整预算。');
+      return;
+    }
+    if (!scope.lens?.submit && force !== 'chat' && (force === 'auto' || !available || mode !== 'chat')) {
+      if (
+        /^(?:打开|进入|回到|继续|查看)?(?:多分支研究|并行研究|多策略研究)(?:工作台|工作室|任务)?[。！!]*$/.test(
+          q,
+        )
+      )
+        return requestStudy();
+      if (!scope.lens && useStudyBadge.getState().total && parkedCommand(q)) {
+        setPending(undefined);
+        setQuestion('');
+        setInline(undefined);
+        setTools(false);
+        setExpanded(false);
+        hide();
+        return openStudy({ command: q });
+      }
+      if (
+        /^(?:(?:开始)?(?:跟踪|绑定)(?:ACCS|实验)(?:实验)?#?[1-9]\d{0,15}|(?:打开|查看)(?:实验闭环|科研闭环|实验进度|实测依据|下一轮草稿)|暂停跟踪|继续跟踪|查看复盘|查看偏差)$/i.test(
+          q.replace(/\s+/g, ''),
+        ) ||
+        /^(?:打开|设置|配置|查看)(?:模型池|能力空间|团队进化|研究挑战|实验结果|协作网络|(?:P[1-8]的?)?(?:能力画像|模型画像|成长记录))[。！!]*$/i.test(
+          q.replace(/\s/g, ''),
+        )
+      ) {
+        setPending(undefined);
+        setQuestion('');
+        setTools(false);
+        setExpanded(false);
+        hide();
+        return openStudy({ command: q });
+      }
+      if (multiRequest(q)) return requestStudy(q);
+    }
+    if (scope.page?.view === 'workflow' || scope.page?.view === 'space') {
+      const proposal = formSession(scope, q);
+      const resume = held && matchesForm(held.session, scope.page);
+      const asking = resume && held.buffer.proposal && questionAboutForm(q, held.session);
+      if (asking && !proposal) {
+        if (question.trim() === q || question === '/') setQuestion('');
+        discussForm(q);
+        return;
+      }
+      if (
+        resume &&
+        /^(?:回到|继续|返回|查看|打开|恢复)(?:刚才的?|当前的?)?(?:修改预览|修改方案|待确认方案|填表|修改|预览)[。！!]*$/.test(
+          q,
+        )
+      ) {
+        if (question.trim() === q || question === '/') setQuestion('');
+        resumeForm();
+        return;
+      }
+      if (proposal && (resume || (force ?? (available ? mode : 'tools')) !== 'chat')) {
+        if (question.trim() === q || question === '/') setQuestion('');
+        if (resume && saveOnly(q)) openForm({ ...held.session, instruction: q });
+        else openForm(proposal);
+        return;
+      }
+    }
+    if (!scope.lens && !force && (!available || mode !== 'chat')) {
       const page = scope.page;
       const structure = page?.view === 'editor' || page?.view === 'space' ? page.smiles : undefined;
       const explicitGoal =
@@ -374,6 +601,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       const goal = spatialCommand
         ? null
         : planGoal(q, structure, false, page?.view === 'editor' ? page.routePreference : undefined);
+      if (goal && !('error' in goal) && defaultStudy(q, goal)) return requestStudy(q);
       if (goal) {
         setPending(undefined);
         setQuestion('');
@@ -411,14 +639,24 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
     setTools(false);
     setInline(undefined);
     if (question.trim() === q || question === '/') setQuestion('');
-    add({ id, question: q, key: scope.key, source: sourceLabel(scope), progress: '正在读取当前工作区' });
+    add({
+      id,
+      question: q,
+      privateReview: !!scope.lens,
+      key: scope.key,
+      source: sourceLabel(scope),
+      progress: '正在读取当前工作区',
+    });
     const deadline = setTimeout(() => run.abort('timeout'), 93000);
     try {
       const response = await respond({
         scope,
         question: q,
         topic,
-        history: memoryOf(turns),
+        // A general model question during review must not inherit fields,
+        // existing draft values, or earlier material checks via chat history.
+        history: held || edit.detached || scope.lens ? '' : memoryOf(turns),
+        evidence: held || edit.detached ? '当前表单仅在本地核对，不提供原值或修改建议。' : undefined,
         mode: force ?? (available ? mode : 'tools'),
         available,
         provider: service?.provider,
@@ -507,7 +745,15 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       if (!inScope(turn, current)) throw new Error('当前对象已变化，请重新提问。');
       const result = await dispatchAction(cmd, turn.key, current, navigate, explore);
       patch(turn.id, { receipt: result.note });
-      if (result.hide || ((cmd.kind === 'scene' || cmd.kind === 'lab' || cmd.kind === 'space') && floating)) {
+      if (
+        result.hide ||
+        ((cmd.kind === 'scene' ||
+          cmd.kind === 'lab' ||
+          cmd.kind === 'space' ||
+          cmd.kind === 'lens' ||
+          cmd.kind === 'inspect') &&
+          floating)
+      ) {
         hide();
         setExpanded(false);
         return;
@@ -515,13 +761,18 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
       if (result.ask && result.next) {
         // Wait for the new workspace to publish its state; never answer using the previous page.
         for (let i = 0; i < 50; i++) {
-          await new Promise((resolve) => setTimeout(resolve, 40));
+          if (cmd.kind !== 'lens' || i > 0) await new Promise((resolve) => setTimeout(resolve, 40));
           const next = scopeNow();
+          if (cmd.kind === 'lens' && !next.lens) break;
           if (next.view !== result.next) break;
           if (
-            !next.page ||
+            (!next.page && !next.lens) ||
             next.loading ||
-            (next.key === turn.key && cmd.kind !== 'scenario' && cmd.kind !== 'step' && cmd.kind !== 'lab')
+            (next.key === turn.key &&
+              cmd.kind !== 'lens' &&
+              cmd.kind !== 'scenario' &&
+              cmd.kind !== 'step' &&
+              cmd.kind !== 'lab')
           )
             continue;
           const reply = localAnswer(next, result.ask);
@@ -530,6 +781,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
               id: crypto.randomUUID(),
               question: '',
               source: sourceLabel(next),
+              privateReview: !!next.lens,
               key: next.key,
               answer: reply,
               kind: 'tool',
@@ -571,7 +823,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
             title="模型设置"
             aria-label="模型设置"
             aria-haspopup="dialog"
-            disabled={busy || applying}
+            disabled={busy || applying || !!form}
             onClick={() => {
               setTools(false);
               setSettings(true);
@@ -584,7 +836,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
             type="button"
             title="新对话"
             aria-label="新对话"
-            disabled={busy || applying}
+            disabled={busy || applying || !!form}
             onClick={() => switchThread()}
           >
             <Plus />
@@ -594,7 +846,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
             title="本页对话"
             aria-label="查看对话历史"
             aria-pressed={history}
-            disabled={busy || applying}
+            disabled={busy || applying || !!form}
             onClick={() => setHistory(!history)}
           >
             <History />
@@ -633,7 +885,35 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
           }}
         />
       )}
-      {history ? (
+      {form ? (
+        <FormAssistant
+          key={edit.version}
+          session={form.session}
+          buffer={form.buffer}
+          prepared={edit.prepared}
+          update={edit.change}
+          compact={floating}
+          onLocate={close}
+          onDiscuss={discussForm}
+          onCancel={discardForm}
+          scope={here}
+          current={scopeNow}
+          service={checking ? undefined : service}
+          onBack={leaveForm}
+          onReload={() => openForm(undefined, true)}
+          onSaved={(receipt) => {
+            edit.clear();
+            add({
+              id: crypto.randomUUID(),
+              kind: 'tool',
+              question: '',
+              source: '智能填表 · 本地草稿',
+              answer: { title: '表单已保存', text: receipt },
+              receipt: '已写入此浏览器，未向企业系统或设备发送指令。',
+            });
+          }}
+        />
+      ) : history ? (
         <div className="ai-histories">
           <button className="ai-link" onClick={() => setHistory(false)}>
             <ChevronLeft />
@@ -685,11 +965,68 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
               </small>
               <strong title={here.hint}>{here.hint}</strong>
             </div>
-            <span className="ai-sync">
-              <i />
-              跟随中
-            </span>
+            {held ? (
+              <span className="ai-sync">
+                <i />
+                已暂存
+              </span>
+            ) : edit.page ? (
+              <button className="fa-open" disabled={busy || applying} onClick={() => openForm()}>
+                <Sparkles />
+                智能填表
+              </button>
+            ) : (
+              <span className="ai-sync">
+                <i />
+                跟随中
+              </span>
+            )}
           </div>
+          {edit.detached && edit.task && (
+            <div className="fa-held">
+              <button
+                type="button"
+                aria-label="返回修改预览"
+                disabled={busy || applying}
+                onClick={resumeForm}
+              >
+                <ShieldCheck />
+                <span>
+                  <strong>回到{edit.task.session.title}</strong>
+                  <small>科研空间的修改尚未写入</small>
+                </span>
+                <ArrowRight />
+              </button>
+            </div>
+          )}
+          {held && (
+            <div className="fa-held">
+              <button
+                type="button"
+                disabled={busy || applying}
+                aria-label="返回修改预览"
+                onClick={resumeForm}
+              >
+                <ShieldCheck />
+                <span>
+                  <strong>
+                    {held.buffer.proposal ? '继续核对' : '继续填写'} · {held.session.title}
+                  </strong>
+                  <small>
+                    {held.buffer.proposal
+                      ? (edit.prepared.review?.changes.length ?? 0) + ' 项变更 · 未写入'
+                      : '已保留输入'}
+                  </small>
+                </span>
+                <ArrowRight />
+              </button>
+              {held.buffer.proposal && (
+                <button type="button" disabled={busy || applying} onClick={() => discussForm(impactPrompt)}>
+                  查看影响
+                </button>
+              )}
+            </div>
+          )}
           {here.scene && (
             <ElementBar
               scene={here.scene}
@@ -719,12 +1056,29 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
               setDetached(!bottom.current);
             }}
           >
-            {!turns.length ? (
+            {!turns.length && held ? (
+              <div className="fa-prompts">
+                <h3>带着修改继续讨论</h3>
+                <p>勾选和补充内容都已暂存。询问拟修改的字段，或直接说出新值。</p>
+                {held.buffer.proposal && (
+                  <button type="button" onClick={() => discussForm('哪些内容还没有提交？')}>
+                    哪些内容还没有提交？
+                    <ArrowRight />
+                  </button>
+                )}
+              </div>
+            ) : !turns.length ? (
               <div className="ai-welcome">
                 <div className="ai-emblem">
                   <Orb />
                 </div>
-                <h2>{answerTitle(view)}</h2>
+                <h2>
+                  {here.lens?.submit
+                    ? '一起比较研究分支'
+                    : here.lens
+                      ? '一起核对这次变化'
+                      : answerTitle(view)}
+                </h2>
                 <p>
                   直接提问，或从当前页面继续。
                   <br />
@@ -741,6 +1095,16 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                       </button>
                     );
                   })}
+                  <button type="button" disabled={busy || applying} onClick={() => prepareCampaign('')}>
+                    <ShieldCheck />
+                    从目标和预算发起研究
+                    <ArrowRight />
+                  </button>
+                  <button type="button" disabled={busy || applying} onClick={() => prepareCampaign('', true)}>
+                    <GitBranch />
+                    从方向和预算发起探索
+                    <ArrowRight />
+                  </button>
                 </div>
               </div>
             ) : (
@@ -749,7 +1113,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                 const enabled = recent && !turn.receipt && !turn.problem && inScope(turn, here);
                 const a = turn.answer;
                 return (
-                  <article className="ai-turn" key={turn.id}>
+                  <article className="ai-turn" data-preview-answer={turn.privateReview} key={turn.id}>
                     {turn.question && <div className="ai-question">{turn.question}</div>}
                     <div className="ai-label">
                       <Orb small />
@@ -831,7 +1195,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                         ))}
                       </div>
                     ) : null}
-                    {recent && !applying && !busy && !pending && turn.question && (
+                    {recent && !applying && !busy && !pending && turn.question && !turn.privateReview && (
                       <div className="ai-retry">
                         <button className="ai-link" onClick={() => send(turn.question)}>
                           <RefreshCw />
@@ -873,7 +1237,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                 </button>
               </div>
             )}
-            {!!turns.length && !pending && !busy && !applying && !inline && !toolOpen && (
+            {!!turns.length && !held && !pending && !busy && !applying && !inline && !toolOpen && (
               <div className="ai-follow">
                 {follow.map((text) => (
                   <button key={text} title={text} aria-label={text} onClick={() => send(text, 'auto')}>
@@ -899,7 +1263,17 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                 rows={2}
                 maxLength={2000}
                 aria-label="向研究助理提问"
-                placeholder={busy ? '可以继续输入下一个问题…' : '说一个研究目标，或输入 / 选择工具…'}
+                placeholder={
+                  busy
+                    ? '可以继续输入下一个问题…'
+                    : held
+                      ? '询问这次修改，或继续补充字段…'
+                      : here.lens
+                        ? here.lens.submit
+                          ? '提问，或说「暂停 B」「C 最多两步」…'
+                          : '问当前差异，或对比第一条和第二条路线…'
+                        : '说一个研究目标，或输入 / 选择工具…'
+                }
                 onKeyDown={askKey}
                 value={question}
                 onChange={(e) => {
@@ -928,12 +1302,16 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
                 <button
                   type="button"
                   className="ai-mission-trigger"
+                  hidden={!!here.lens}
+                  style={here.lens ? { display: 'none' } : undefined}
                   disabled={busy || applying}
                   title={
                     question.trim() ? '以输入内容为研究目标，启动自主研究' : '打开工作室，先设定研究目标'
                   }
                   onClick={() => {
                     const raw = question.trim();
+                    if (openResearchPreview(raw)) return;
+                    if (existingStudyCommand(raw) && campaignIntent(raw)) return void send(raw, 'tools');
                     const editor = here.page?.view === 'editor' ? here.page : undefined;
                     const goal =
                       raw && raw !== '/'
@@ -1053,7 +1431,10 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => {
-            if (tools) {
+            if (form) {
+              e.preventDefault();
+              leaveForm();
+            } else if (tools) {
               e.preventDefault();
               setTools(false);
               input.current?.focus();

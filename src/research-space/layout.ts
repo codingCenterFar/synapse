@@ -21,6 +21,7 @@ export interface Exhibit {
   focus: boolean;
   dark: boolean;
   atom?: number;
+  part?: string;
   envelope?: boolean;
 }
 export interface Placement {

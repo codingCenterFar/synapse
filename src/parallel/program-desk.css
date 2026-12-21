@@ -1,0 +1,240 @@
+.kp-grid .ps-visual {
+  overflow: hidden;
+}
+.kp-title {
+  min-height: 35px;
+}
+.kp-inspector h2 {
+  letter-spacing: 0.01em;
+  line-height: 1.36;
+}
+.kp-inspector .kp-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--field);
+}
+.kp-inspector .kp-target,
+.kp-inspector .kp-paper {
+  background: linear-gradient(124deg, var(--ps-tint), transparent), var(--field);
+}
+.kp-box > b {
+  color: var(--pa);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kp-paper code {
+  font:
+    11px/1.55 ui-monospace,
+    monospace;
+  color: var(--pc);
+  user-select: all;
+}
+.kp-structure {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  border: 1px solid var(--ps-line);
+  background: var(--ps-plate);
+  border-radius: 12px;
+  padding: 7px;
+}
+.kp-structure svg {
+  max-width: 100%;
+}
+.kp-structure > div {
+  display: grid;
+  justify-content: center;
+}
+.kp-structure strong,
+.kp-value strong {
+  color: var(--pc);
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-weight: 625;
+}
+.kp-controls .ps-button {
+  flex: auto;
+  padding-inline: 9px;
+}
+.kp-value {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kp-gauge {
+  display: flex;
+  align-items: stretch;
+  height: 11px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ps-line);
+}
+.kp-gauge button,
+.kp-tile {
+  --color: var(--pc);
+  flex: none;
+}
+.kp-gauge button:nth-child(2),
+.kp-list button:nth-of-type(2) {
+  --color: var(--pa);
+}
+.kp-gauge button:nth-child(3),
+.kp-list button:nth-of-type(3) {
+  --color: var(--pb);
+}
+.kp-gauge button {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  border-right: 2px solid var(--field);
+  color: var(--color);
+  background: repeating-linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--color) 50%, transparent) 0 3px,
+    transparent 3px 6px
+  );
+}
+.kp-gauge button i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.kp-gauge button:hover {
+  filter: brightness(1.2);
+}
+.kp-inspector .kp-list {
+  display: grid;
+  gap: 7px;
+}
+.kp-tile,
+.kp-chip {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--ps-line);
+  border-radius: 11px;
+  padding: 11px;
+  min-width: 0;
+  width: 100%;
+  background: var(--field);
+  color: var(--ink);
+  text-align: left;
+}
+.kp-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 14px;
+  gap: 9px;
+  align-items: center;
+}
+.kp-tile i {
+  border-radius: 9px;
+  color: var(--color);
+  background: color-mix(in srgb, var(--color) 12%, transparent);
+  padding: 8px 6px;
+  font:
+    600 12px/1.2 ui-monospace,
+    monospace;
+}
+.kp-tile span {
+  display: grid;
+  gap: 2px;
+}
+.kp-tile strong {
+  color: var(--color);
+  font-size: 14px;
+}
+.kp-tile[data-status='shortlist'] {
+  --color: var(--muted);
+}
+.kp-chip {
+  font-size: 12px;
+  line-height: 1.55;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+}
+.kp-chip svg {
+  flex: none;
+  color: var(--pa);
+}
+.kp-tile:is([aria-pressed='true'], :hover),
+.kp-chip:hover {
+  border-color: var(--pa);
+  background: var(--ps-tint);
+}
+.sv-shell .ps-actions .kp-start {
+  border-color: color-mix(in srgb, var(--pa) 50%, transparent);
+  background: var(--ps-tint);
+  color: var(--pa);
+}
+@container parallel (max-width:930px) {
+  .kp-grid {
+    --ps-height: clamp(475px, 65dvh, 720px);
+  }
+  .kp-grid .ps-stage {
+    min-height: 380px;
+  }
+}
+@container parallel (max-width:530px) {
+  .kp-grid {
+    --ps-height: clamp(450px, 59dvh, 530px);
+  }
+  .kp-controls .ps-button {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  .sv-shell .ps-actions .kp-start > svg {
+    display: none;
+  }
+  .kp-inspector .kp-box {
+    padding: 11px;
+  }
+  .sv-shell[data-campaign='true'] .ps-actions .cp-start {
+    display: none;
+  }
+}
+
+.kp-transfer {
+  border-top: 1px solid var(--ps-line);
+  padding-top: 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.kp-transfer > span {
+  display: grid;
+  gap: 3px;
+}
+.kp-transfer strong {
+  font-size: 13px;
+  color: var(--pc);
+}
+.kp-transfer button {
+  font-size: 12px;
+  white-space: nowrap;
+  flex: none;
+}
+.kp-structure .molecule-view {
+  max-width: 100%;
+}
+html[data-theme='dark'] .kp-structure .molecule-view [stroke='rgb(0,0,0)'] {
+  stroke: #e1e8ff;
+}
+html[data-theme='dark'] .kp-structure .molecule-view [fill='rgb(0,0,0)'] {
+  fill: #e1e8ff;
+}
+html[data-theme='dark'] .kp-structure .molecule-view [fill='rgb(255,13,13)'] {
+  fill: #ff928a;
+}
+html[data-theme='dark'] .kp-structure .molecule-view [fill='rgb(48,80,248)'] {
+  fill: #8cbaff;
+}

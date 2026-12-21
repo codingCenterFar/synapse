@@ -1,4 +1,4 @@
-import { externalRetro, canUseService, intranetRouteEnabled } from './network';
+import { serviceFetch, externalRetro, canUseService, intranetRouteEnabled } from './network';
 import { EXAMPLES } from '../data/examples';
 import { DEMO_ROUTES } from '../data/routes';
 import { moleculeIdentity, productSmiles, validateInput } from '../lib/chemistry';
@@ -292,7 +292,7 @@ export async function inferRoutes(
               name: input.name,
             }
           : input;
-      const response = await fetch(endpoint, {
+      const response = await serviceFetch(endpoint, {
         ...(local || intranet ? ({ cache: 'no-store', credentials: 'omit', redirect: 'error' } as const) : {}),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

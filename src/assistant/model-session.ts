@@ -64,7 +64,13 @@ const errors: Record<string, string> = {
   invalid: '模型配置无效。请核对地址、模型名称和密钥格式。',
   reenter: '连接已变化或失效，请重新填写密钥。',
 };
-async function settings(signal: AbortSignal, body?: ModelSettingsInput) {
+// Callers supply the entire header set so a member connection never inherits
+// the assistant's token, including when the member has no session yet.
+export async function connectionSettings(
+  signal: AbortSignal,
+  headers: Record<string, string>,
+  body?: object,
+) {
   if (!canUseService()) throw new Error('请通过本机或受信任的内网工作台设置模型。');
   let response: Response;
   try {
@@ -74,7 +80,7 @@ async function settings(signal: AbortSignal, body?: ModelSettingsInput) {
       redirect: 'error',
       cache: 'no-store',
       method: body ? 'POST' : 'GET',
-      headers: { ...modelSessionHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) },
+      headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -93,13 +99,13 @@ async function settings(signal: AbortSignal, body?: ModelSettingsInput) {
 }
 
 export async function readSettings(signal: AbortSignal): Promise<ModelSettingsInfo> {
-  return settings(signal);
+  return connectionSettings(signal, modelSessionHeaders());
 }
 export async function changeSettings(
   body: ModelSettingsInput,
   signal: AbortSignal,
 ): Promise<{ elapsedMs: number }> {
-  const data = await settings(signal, body);
+  const data = await connectionSettings(signal, modelSessionHeaders(), body);
   signal.throwIfAborted();
   if (body.action === 'apply') {
     if (!valid(data.session)) throw new Error('未能建立模型会话，请重试。');

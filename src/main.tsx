@@ -8,6 +8,7 @@ import './glass.css';
 import './studio-layout.css';
 import './bench.css';
 import './studio-finish.css';
+import './form-controls.css';
 
 // No external navigation from citations or third-party widgets in offline mode.
 if (offline()) {

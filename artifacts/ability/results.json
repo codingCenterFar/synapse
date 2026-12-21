@@ -1,0 +1,108 @@
+{
+  "environment": "macOS Chrome. Three simulated deployments, actual workbench services, AiZynthFinder and offline evidence. The separate bundled Qwen score is a real run.",
+  "assessments": [
+    {
+      "model": "Aurora-Plan",
+      "correct": 14,
+      "total": 18
+    },
+    {
+      "model": "Helix-Material",
+      "correct": 15,
+      "total": 18
+    },
+    {
+      "model": "Spectra-Review",
+      "correct": 12,
+      "total": 18
+    }
+  ],
+  "before": [
+    "主持匹配 · 规划占 68%，目标专长占 32% · P1 80.0，P2 80.0，P3 40.0",
+    "P1 主持组队 · 统筹规划调度分 80（测评基线）",
+    "P1 决定组建 2 人主研组 · 1 位待命",
+    "P1 → 专利核查员 · 主持与复盘 · 文献核查调度分 80（测评基线）",
+    "P2 → 供应评审员 · 原料评估调度分 80（测评基线）",
+    "P3 加入复核 · 主研选择不同 · 独立复核调度分 80（测评基线）",
+    "P3 复核 A · 来源一致 · 返回待命"
+  ],
+  "after": [
+    "主持匹配 · 规划占 68%，目标专长占 32% · P1 80.7，P2 81.6，P3 40.0",
+    "P2 主持组队 · 统筹规划调度分 80（基线 80，表现 0，偏好 0）",
+    "P2 决定组建 2 人主研组 · 1 位待命",
+    "P2 → 供应评审员 · 主持与复盘 · 原料评估调度分 85（基线 80，表现 +3，偏好 +2）",
+    "P1 → 专利核查员 · 文献核查调度分 81（基线 80，表现 +3，偏好 -2）"
+  ],
+  "records": [
+    [
+      {
+        "skills": [
+          "literature",
+          "reasoning",
+          "planning"
+        ],
+        "accepted": 4,
+        "reviewed": 4,
+        "kind": "study"
+      },
+      {
+        "skills": [
+          "literature",
+          "reasoning",
+          "planning"
+        ],
+        "accepted": 0,
+        "reviewed": 1,
+        "kind": "ruling"
+      }
+    ],
+    [
+      {
+        "skills": [
+          "materials",
+          "reasoning"
+        ],
+        "accepted": 4,
+        "reviewed": 4,
+        "kind": "study"
+      },
+      {
+        "skills": [
+          "materials",
+          "reasoning"
+        ],
+        "accepted": 1,
+        "reviewed": 1,
+        "kind": "ruling"
+      }
+    ],
+    [
+      {
+        "skills": [
+          "review"
+        ],
+        "accepted": 1,
+        "reviewed": 1,
+        "kind": "study"
+      },
+      {
+        "skills": [
+          "review"
+        ],
+        "accepted": 0,
+        "reviewed": 1,
+        "kind": "ruling"
+      }
+    ]
+  ],
+  "widths": [
+    320,
+    390,
+    1440
+  ],
+  "votes": {
+    "R1": "A",
+    "R2": "B"
+  },
+  "human": "B"
+}

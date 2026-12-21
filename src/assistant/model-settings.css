@@ -1,46 +1,64 @@
 html[data-theme] .ui-modal.model-settings {
-  --model-edge: color-mix(in srgb, var(--accent-text) 22%, transparent);
+  --model-edge: color-mix(in srgb, var(--accent) 44%, var(--line));
   --model-wash: color-mix(in srgb, var(--accent-text) 7%, transparent);
-  --model-warn: #ffc884;
-  --model-error: #ffabb7;
-  --model-pad: 23px;
-  width: 558px;
-  padding: var(--model-pad);
-  background: radial-gradient(ellipse 72% 35% at 102% 0%, var(--model-wash), transparent), var(--panel-solid);
-  line-height: 1.54;
+  --model-ring: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  --model-pad: 24px;
+  width: 568px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 17px 0 0;
   color: var(--ink);
-  font-size: 13px;
+  background: radial-gradient(ellipse 74% 40% at 100% 0%, var(--aura-a), transparent), var(--panel-solid);
+  font-size: var(--studio-text);
+  line-height: 1.5;
   overflow-wrap: anywhere;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scroll-padding-bottom: 78px;
 }
-html[data-theme='light'] .ui-modal.model-settings {
-  --model-warn: #8a500b;
-  --model-error: #ad304c;
-}
-.model-settings .ui-modal-heading {
-  min-height: 34px;
+.model-settings .ui-modal-heading,
+.model-settings .ui-modal-description,
+.model-loading,
+.model-footer {
+  flex: none;
+  padding-inline: var(--model-pad);
 }
 .model-settings .ui-modal-heading h2 {
-  font-size: 19px;
-  font-weight: 630;
+  font-size: 20px;
+  font-weight: 650;
+}
+.model-settings .ui-modal-heading .icon-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  margin-right: -8px;
 }
 .model-settings .ui-modal-description {
-  margin-top: 1px;
-  line-height: 1.56;
+  margin: 0;
+  line-height: 1.5;
+  font-size: var(--studio-label);
 }
-.model-settings svg {
-  flex-shrink: 0;
+.model-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding: 12px;
+  padding: 15px var(--model-pad) 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
 }
 .model-loading,
 .model-current,
+.model-current span,
 .model-options button,
 .model-default,
 .model-field-head,
+.model-key-state,
 .model-field > label,
 .model-check,
 .model-presets,
+.model-presets button,
 .model-note,
 .model-feedback,
 .model-actions,
@@ -50,371 +68,472 @@ html[data-theme='light'] .ui-modal.model-settings {
   gap: 8px;
 }
 .model-loading {
-  justify-content: center;
-  min-height: 104px;
-  color: var(--muted);
   flex-wrap: wrap;
+  justify-content: center;
+  min-height: 116px;
+  color: var(--muted);
 }
 .model-loading [role='alert'] {
-  color: var(--model-error);
+  color: var(--status-negative);
 }
 .model-current {
-  margin: 15px 0 12px;
-  color: var(--muted);
+  gap: 12px;
+  overflow: hidden;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 14px;
+  background: linear-gradient(110deg, var(--accent-soft), transparent 55%, var(--aura-b)), var(--field);
+  box-shadow: inset 0 1px 0 var(--glass-glint);
+}
+.model-current-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--accent-text);
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 10px 12px;
+  box-shadow: inset 0 1px 0 var(--glass-glint);
 }
-.model-current span,
+.model-current span {
+  color: var(--muted);
+  font-size: var(--studio-label);
+}
 .model-current small {
-  flex: none;
+  font-size: inherit;
+  font-weight: 550;
+  color: var(--accent-text);
+  padding-left: 8px;
+  border-left: 1px solid var(--model-edge);
+  line-height: 1.1;
 }
 .model-current strong {
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 620;
+  font-size: 16px;
 }
-.model-current small {
-  margin-left: auto;
-  font-size: 11px;
-  border: 1px solid var(--model-edge);
-  border-radius: 999px;
-  background: var(--model-wash);
+.model-network {
+  width: 27%;
+  margin: -12px -14px -12px auto;
   color: var(--accent-text);
-  padding: 2px 8px;
+  opacity: 0.72;
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+.model-current[data-expired='true'] :is(.model-current-icon, small),
+.model-warn {
+  color: var(--status-attention);
 }
 .model-options {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.28fr;
-  gap: 4px;
+  grid-template-columns: 1fr 1fr 1.25fr;
   padding: 4px;
-  margin: 11px 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
+  gap: 4px;
+  border-radius: 14px;
   background: var(--field);
+  border: 1px solid var(--line);
 }
 .model-options button,
 .model-presets button,
-.model-actions .model-reset,
-.model-actions .model-cancel {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid transparent;
-  border-radius: 9px;
-  min-width: 0;
+.model-clear,
+.model-actions :is(.model-reset, .model-cancel) {
   justify-content: center;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
   padding: 5px 8px;
-  line-height: 1.45;
-  min-height: 37px;
+  min-height: 40px;
+  min-width: 0;
+  font-weight: 550;
+  line-height: 1.4;
   white-space: nowrap;
 }
-.model-options button {
-  gap: 6px;
-  font-weight: 570;
-}
 .model-options button svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 .model-options button:hover:enabled,
 .model-presets button:hover:enabled,
+.model-clear:hover:enabled,
 .model-actions :is(.model-cancel, .model-reset):hover:enabled {
   background: var(--model-wash);
   color: var(--ink);
 }
-.model-options button[aria-pressed='true'],
-.model-presets button[aria-pressed='true'] {
+.model-settings :is(.model-options, .model-presets) button[aria-pressed='true'] {
+  background: linear-gradient(120deg, var(--accent-soft), var(--model-wash)), var(--panel-solid);
   color: var(--accent-text);
-  background: var(--accent-soft);
   border-color: var(--model-edge);
-}
-.model-options button[aria-pressed='true'] {
-  box-shadow: inset 0 1px 0 var(--glass-glint);
+  box-shadow:
+    inset 0 1px 0 var(--glass-glint),
+    0 2px 6px var(--aura-a);
 }
 .model-default {
-  padding: 15px;
-  border-radius: 12px;
+  color: var(--muted);
+  gap: 9px;
   align-items: flex-start;
-  gap: 13px;
-  background: linear-gradient(105deg, var(--model-wash), var(--field));
-  border: 1px solid var(--line);
-}
-.model-default > svg {
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 11px;
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  padding-block: 2px;
 }
 .model-default strong {
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--ink);
 }
-.model-default p {
-  margin-top: 3px;
-  color: var(--muted);
+.model-default p + p,
+.model-default strong + p {
+  margin-top: 4px;
 }
-.model-fields {
+.model-default > svg,
+.model-scope svg {
+  color: var(--online);
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.model-fields,
+.model-field {
   border: 0;
   min-width: 0;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 11px;
+  gap: 14px;
 }
 .model-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 6px;
 }
-.model-field-head,
 .model-field > label {
   justify-content: space-between;
-  min-height: 21px;
 }
 .model-field label {
-  font-weight: 560;
+  font-weight: 600;
+  line-height: 20px;
 }
-.model-field small {
+.model-field small,
+.model-endpoint,
+.model-settings .model-check {
   color: var(--muted);
-  font-weight: 400;
-  font-size: 12px;
+  font-weight: 450;
+  font-size: var(--studio-label);
 }
-.model-field-head small {
-  margin-left: 4px;
+.model-field-head {
+  flex-wrap: wrap;
 }
-.model-field :is(input:not([type='checkbox']), select) {
+.model-field-head .model-check {
+  margin: -8px 0 -6px auto;
+}
+.model-key-state {
+  gap: 4px;
+  min-height: 20px;
+}
+.model-key-state:not([data-mode='empty']) {
+  border-radius: 6px;
+  padding: 0 6px;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  font-weight: 550;
+}
+.model-key-state[data-mode='reuse'] {
+  color: var(--status-positive);
+  background: var(--status-positive-bg);
+}
+.model-control {
+  position: relative;
+  min-width: 0;
+}
+.model-control > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 0.16s;
+}
+.model-control > svg:last-child {
+  left: auto;
+  right: 14px;
+  width: 15px;
+}
+.model-control :is(input, select) {
   width: 100%;
   min-width: 0;
-  max-width: 100%;
-  height: 40px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  color: var(--ink);
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--line), var(--muted) 12%);
+  border-radius: 10px;
+  padding: 0 12px 0 40px;
   background: var(--field);
+  color: var(--ink);
   font-size: 14px;
   text-overflow: ellipsis;
   transition:
     border-color 0.16s,
-    box-shadow 0.16s;
+    box-shadow 0.16s,
+    background-color 0.16s;
 }
-.model-field :is(input:not([type='checkbox']), select):focus {
-  border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--model-wash);
+.model-control :is(select, input:not(:last-child)) {
+  padding-right: 42px;
 }
-.model-field select option {
+.model-control select {
+  appearance: none;
+  cursor: pointer;
+}
+.model-control select option {
   color: var(--ink);
   background: var(--panel-solid);
 }
-.model-field input::placeholder {
+.model-control input::placeholder {
   color: var(--muted);
-  font-weight: 400;
   font-size: 13px;
+  font-weight: 400;
 }
-.model-field input:read-only:not([type='checkbox']) {
+.model-control input[readonly],
+.model-secret input:disabled {
   color: var(--muted);
+  background: var(--model-wash);
 }
-.model-secret {
-  position: relative;
+.model-control :is(input, select):enabled:hover {
+  border-color: var(--model-edge);
 }
-.model-secret input[type='password'] {
-  padding-left: 36px;
+.model-control:focus-within > svg:first-child {
+  color: var(--accent-text);
 }
-.model-secret > svg {
+html[data-theme] .model-settings :is(button, input, select):focus-visible,
+html[data-theme] .model-control :is(input, select):focus {
+  outline: 2px solid transparent;
+  border-color: var(--accent);
+  box-shadow: var(--model-ring);
+}
+.model-clear {
   position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
+  right: 2px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 40px;
 }
 .model-presets {
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
-  margin-top: 2px;
 }
 .model-presets button {
-  min-height: 27px;
-  font-size: 12px;
+  font-size: var(--studio-label);
   border-color: var(--line);
-  border-radius: 7px;
-  padding: 3px 9px;
+  gap: 5px;
+  min-width: 132px;
 }
 .model-settings .model-check {
-  font-weight: 470;
   cursor: pointer;
+  min-height: 40px;
   gap: 7px;
-  font-size: 12px;
 }
 .model-check input {
-  width: 16px;
-  height: 16px;
-  flex: none;
+  width: 17px;
+  height: 17px;
   margin: 0;
+  flex: none;
   accent-color: var(--accent);
+  cursor: pointer;
+  border-radius: 4px;
 }
 .model-consent {
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--model-warn) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--model-warn) 24%, transparent);
+  padding: 0 12px 10px;
+  background: color-mix(in srgb, var(--status-attention-bg) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-attention) 24%, transparent);
   border-radius: 10px;
 }
 .model-consent .model-check {
+  color: var(--status-attention);
+  font-size: var(--studio-text);
   font-weight: 600;
-  color: var(--model-warn);
-  font-size: 13px;
 }
 .model-consent p {
-  font-size: 12px;
-  margin: 4px 0 0 23px;
   color: var(--muted);
+  font-size: var(--studio-label);
+  margin: -2px 0 0 24px;
 }
 .model-note,
 .model-feedback {
-  font-size: 12px;
-  color: var(--muted);
   align-items: flex-start;
   gap: 7px;
+  font-size: var(--studio-label);
+}
+.model-note:not(.model-warn) {
+  color: var(--muted);
 }
 .model-note svg,
 .model-feedback svg {
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
 }
-.model-warn {
-  color: var(--model-warn);
+.model-footer {
+  padding-block: 14px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--field);
 }
-.model-scope {
-  margin-top: 9px;
-}
-.model-scope svg {
-  color: var(--online);
+.model-feedback,
+.model-probe {
+  margin-bottom: 11px;
 }
 .model-feedback {
-  margin-top: 9px;
-  color: var(--online);
-  font-weight: 550;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--status-positive-bg);
+  color: var(--status-positive);
+  font-weight: 520;
+}
+.model-feedback b {
+  font-variant-numeric: tabular-nums;
 }
 .model-feedback[role='alert'] {
-  color: var(--model-error);
+  color: var(--status-negative);
+  background: var(--status-negative-bg);
+}
+.model-feedback.is-busy {
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 .model-actions {
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 .model-actions .model-reset {
   margin-right: auto;
   color: var(--accent-text);
-  padding-inline: 4px;
+  padding-inline: 5px;
   gap: 5px;
 }
-.model-actions .button {
-  min-height: 39px;
-  font-size: 13px;
-  padding: 8px 13px;
+html[data-theme] .model-actions .button {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: var(--studio-text);
+  border-radius: 10px;
+  gap: 6px;
 }
-.model-spin {
-  animation: model-settings-spin 0.9s linear infinite;
+@media (max-width: 560px) {
+  html[data-theme] .ui-modal.model-settings {
+    --model-pad: 16px;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding-top: 10px;
+  }
+  .model-body {
+    gap: 12px;
+    padding-block: 12px 14px;
+  }
+  .model-current {
+    padding: 9px 10px;
+    gap: 9px;
+  }
+  .model-current-icon {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+  }
+  .model-current strong {
+    font-size: 15px;
+  }
+  .model-options {
+    gap: 2px;
+  }
+  .model-options button {
+    min-height: 53px;
+    flex-direction: column;
+    padding: 5px 1px;
+    gap: 4px;
+    font-size: var(--studio-label);
+  }
+  .model-fields {
+    gap: 12px;
+  }
+  .model-control :is(input, select) {
+    font-size: 16px;
+  }
+  .model-presets button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .model-footer {
+    padding-block: 10px 13px;
+  }
+  .model-actions {
+    gap: 5px;
+  }
+  .model-actions :is(.model-cancel, .model-reset),
+  html[data-theme] .model-actions .button {
+    min-height: 42px;
+    padding: 7px 9px;
+    font-size: var(--studio-label);
+  }
+  .model-actions .model-cancel,
+  .model-actions .model-reset {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 412px) {
+  .model-actions:has(.model-reset) .button svg {
+    display: none;
+  }
+}
+@media (max-width: 354px) {
+  html[data-theme] .ui-modal.model-settings {
+    --model-pad: 12px;
+  }
+  .model-options button {
+    font-size: 11px;
+  }
+  .model-actions:has(.model-reset) .button {
+    flex: 1 0 42%;
+  }
+  .model-actions:has(.model-reset) .model-cancel {
+    margin-left: 30%;
+  }
+  .model-presets button svg {
+    display: none;
+  }
+}
+/* Short landscape windows leave too little room between a fixed title and actions. */
+@media (max-height: 470px) {
+  html[data-theme] .ui-modal.model-settings {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .model-body {
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .model-spin {
+    animation: model-settings-spin 0.9s linear infinite;
+  }
+  .model-fields,
+  .model-feedback {
+    animation: model-settings-enter 0.18s ease-out;
+  }
 }
 @keyframes model-settings-spin {
   to {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 560px) {
-  html[data-theme] .ui-modal.model-settings {
-    --model-pad: 16px;
-    max-width: calc(100vw - 20px);
-    max-height: calc(100dvh - 22px);
-  }
-  .model-current {
-    margin-block: 12px;
-    padding: 9px;
-  }
-  .model-options {
-    margin: 9px 0 13px;
-    gap: 3px;
-  }
-  .model-options button {
-    min-height: 51px;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 12px;
-    padding: 5px 1px;
-  }
-  .model-field :is(input:not([type='checkbox']), select) {
-    height: 44px;
-    font-size: 16px;
-  }
-  .model-settings .model-check {
-    min-height: 30px;
-  }
-  .model-presets button {
-    min-height: 34px;
-    padding-inline: 8px;
-  }
-  .model-default {
-    padding: 12px;
-    gap: 9px;
-  }
-  .model-fields {
-    gap: 9px;
-  }
-  .model-actions {
-    gap: 5px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-    padding-top: 10px;
-  }
-  .model-actions button,
-  .model-actions .button {
-    padding: 8px 9px;
-    min-height: 42px;
-    font-size: 12px;
-  }
-  .model-actions .model-cancel {
-    padding-inline: 4px;
-  }
-  .model-actions .model-reset {
-    padding-inline: 2px;
-  }
-}
-@media (max-height: 740px) {
-  .model-actions {
-    position: sticky;
-    bottom: calc(-1 * var(--model-pad));
-    background: var(--panel-solid);
-    padding-bottom: 10px;
-    margin-bottom: -10px;
-    z-index: 1;
-  }
-}
-@media (max-width: 350px) {
-  .model-actions:has(.model-reset) .button {
-    flex: 1 0 39%;
-  }
-  .model-actions:has(.model-reset) .model-cancel {
-    margin-left: 20%;
-  }
-  .model-options button {
-    font-size: 11px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .model-spin {
-    animation: none;
+@keyframes model-settings-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
   }
 }
 
-.model-endpoint {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0;
+/* Let the form body scroll before the active connection summary gets compressed. */
+.model-settings .model-body {
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+.model-settings .model-current > div {
+  min-width: 0;
+}
+.model-settings .model-current strong {
+  display: block;
+  overflow-wrap: anywhere;
 }

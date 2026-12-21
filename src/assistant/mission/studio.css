@@ -1998,3 +1998,10 @@ html[data-theme] .ms-inputarea textarea:focus-visible {
     left: -23px;
   }
 }
+
+.ms-studio .ms-run-tools .ms-fork-launch{
+ color:var(--ms-glow);
+ background:linear-gradient(108deg,#5d46d12c,#45eccb10);
+ border:1px solid #5de8c944;
+}
+.ms-examples .ms-fork-goal>span{background:#68edda24;color:var(--ms-glow)}

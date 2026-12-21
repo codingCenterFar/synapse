@@ -1,9 +1,9 @@
 import {
-  Component, lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef,
+  Component, lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef,
   useState, type KeyboardEvent, type ReactNode,
 } from 'react';
 import * as Select from '@radix-ui/react-select';
-import { Atom, Box, Check, ChevronDown, ChevronRight, CircleAlert, Copy, Cpu, FileCode2, GitBranch, LoaderCircle, Play, Settings2, Sparkles, X } from 'lucide-react';
+import { Atom, Box, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Copy, Cpu, FileCode2, GitBranch, Info, LoaderCircle, Minus, Play, Plus, Scan, Settings2, Sparkles, TextSelect, X } from 'lucide-react';
 import { Molecule } from 'openchemlib';
 import { EXAMPLES } from '../data/examples';
 import { moleculeIdentity, productSmiles, reactionProducts, validateInput } from '../lib/chemistry';
@@ -21,6 +21,7 @@ import { useAssistantPage } from '../assistant/bridge';
 import {AskHere} from '../assistant/Trigger';
 import { useMission } from '../assistant/mission/launch';
 import './inference-source.css';
+import './molecule-forms.css';
 
 const DrawingEditor = memo(lazy(() => import('../lib/chemistry-bootstrap').then(module => module.loadChemicalEditor())));
 const SpatialViewer = lazy(() => import('../spatial/SpatialViewer'));
@@ -84,8 +85,10 @@ const strategies = [
   { value: 'shortest', label: '优先最短路线' },
   { value: 'available', label: '优先原料可得性' },
 ];
-const routeCounts = [1, 2, 3, 5, 8, 10, 12, 30, 60, 120].map(value => ({ value: String(value), label: value + ' 条候选路线' }));
+const countOption = (value: number) => ({ value: String(value), label: value + ' 条候选路线' });
+const routeCounts = [1, 2, 3, 5, 8, 10, 12, 30, 60, 120].map(countOption);
 const localRouteCounts = routeCounts.filter(option => Number(option.value) <= 12);
+const depthMarks = Array.from({ length: 12 }, (_, index) => index + 1);
 type Mode = 'draw' | 'smiles';
 
 function inputFor(text: string): MoleculeInput {
@@ -132,39 +135,72 @@ function ExplorationSettings({source, options, pendingProduct}: {source: Inferen
   const setOptions = useWorkspace(state => state.setOptions);
   const demo = source === 'demo';
   const {maxRoutes} = options;
+  const presets = source === 'local' ? localRouteCounts : routeCounts;
+  // A restored batch may have requested a count between two common presets.
+  const counts = presets.some(item => Number(item.value) === maxRoutes) ? presets :
+    [...presets, countOption(maxRoutes)].sort((a, b) => Number(a.value) - Number(b.value));
+  const previous = counts.filter(item => Number(item.value) < maxRoutes).at(-1);
+  const next = counts.find(item => Number(item.value) > maxRoutes);
+  const local = source === 'local' && !pendingProduct;
+  const strategyHelp = {
+    balanced: '按综合评分比较候选路线。',
+    shortest: '优先展示反应步数较少的路线。',
+    available: local ? '比较起始原料在参考库中的命中比例。' : '优先展示原料可得性评分较高的路线。',
+  };
   const note = {
     demo:'仅支持内置示例，评分与可得性均为演示值。',
     local:'AiZynthFinder · '+bundledLocation()+'预测。命中率来自 PaRoutes 参考库，实际库存待核对。',
     remote:intranet?'目标和设置将交给内网路线服务。失败时不会切换到其他模型或演示数据。':'推理会将目标发送至已配置的模型接口。',
   };
-  return <section className="surface settings-card" aria-labelledby="design-settings-title">
+  return <section className="surface settings-card exploration-form" aria-labelledby="design-settings-title">
     <div className="card-heading">
       <Settings2 size={16} aria-hidden="true"/>
       <h2 id="design-settings-title" tabIndex={-1}>探索设置</h2>
-      <span className="settings-source" aria-live="polite">{pendingProduct?'待选择产物':sourceNames[source]}</span>
+      <span className="settings-source" aria-live="polite"><Cpu size={14} aria-hidden="true"/>{pendingProduct?'待选择产物':sourceNames[source]}</span>
     </div>
-    <SelectField id="strategy" label="路线推荐策略" value={options.strategy} options={source==='local'&&!pendingProduct?strategies.map(v=>v.value==='available'?{...v,label:'优先参考库命中率'}:v):strategies}
-      onChange={value => setOptions({ strategy: value as InferenceOptions['strategy'] })}/>
+    <div className="field-stack">
+      <SelectField id="strategy" label="路线推荐策略" value={options.strategy} aria-describedby="strategy-help"
+        options={local ? strategies.map(v => v.value === 'available' ? {...v, label: '优先参考库命中率'} : v) : strategies}
+        onChange={value => setOptions({ strategy: value as InferenceOptions['strategy'] })}/>
+      <p id="strategy-help">{strategyHelp[options.strategy]}</p>
+    </div>
     <div className="field-stack">
       <span className="field-label" id="route-count-label">候选路线数量</span>
       {demo ? <div className="route-count-options" role="group" aria-labelledby="route-count-label">
         {[1, 2, 3].map(value =>
           <button key={value} type="button" aria-pressed={maxRoutes === value} onClick={() => setOptions({ maxRoutes: value })}>
+            {maxRoutes === value && <Check aria-hidden="true" size={14}/>}
             {value} 条
           </button>
         )}
-      </div> : <SelectField ariaLabel="更多候选路线数量" value={String(maxRoutes)}
-        onChange={value => setOptions({ maxRoutes: Number(value) })} options={source === 'local' ? localRouteCounts : routeCounts}/>}
+      </div> : <div className="route-count-stepper" role="group" aria-labelledby="route-count-label">
+        <button type="button" aria-label="减少候选路线数量" disabled={!previous}
+          title={previous?.label} onClick={() => previous && setOptions({maxRoutes: Number(previous.value)})}>
+          <Minus size={15} aria-hidden="true"/>
+        </button>
+        <SelectField ariaLabel="更多候选路线数量" value={String(maxRoutes)}
+          onChange={value => setOptions({ maxRoutes: Number(value) })} options={counts}/>
+        <button type="button" aria-label="增加候选路线数量" disabled={!next}
+          title={next?.label} onClick={() => next && setOptions({maxRoutes: Number(next.value)})}>
+          <Plus size={15} aria-hidden="true"/>
+        </button>
+      </div>}
     </div>
-    <div>
+    <div className="reaction-depth">
       <div className="depth-label">
         <label htmlFor="depth">最大反应步数</label><output htmlFor="depth">{options.maxSteps} 步</output>
       </div>
       <input id="depth" className="depth-slider" type="range" min={1} max={12} value={options.maxSteps}
+        aria-valuetext={options.maxSteps + ' 步'}
         style={{ backgroundSize: ((options.maxSteps - 1) / 11) * 100 + '% 4px, 100% 4px' }}
         onChange={event => setOptions({ maxSteps: event.target.valueAsNumber })}/>
+      <div className="depth-scale" aria-hidden="true">
+        {depthMarks.map(step => <span key={step} data-active={step <= options.maxSteps}>
+          {step === 1 || step % 3 === 0 ? step : ''}
+        </span>)}
+      </div>
     </div>
-    <p className="settings-source-note">{pendingProduct?'选择目标产物后，按实际分子匹配工作台模型或内置示例。':note[source]}</p>
+    <p className="settings-source-note"><Info aria-hidden="true" size={14}/>{pendingProduct?'选择目标产物后，按实际分子匹配工作台模型或内置示例。':note[source]}</p>
   </section>;
 }
 
@@ -200,7 +236,10 @@ interface DesignerProps {
 
 export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer,transfer }: DesignerProps) {
   const editor = useRef<ChemicalEditorHandle>(null);
-  const initialSmiles = useRef(useWorkspace.getState().input.smiles);
+  // A cold canvas must initialise from the selected intermediate. Loading
+  // the batch target first would expose a stale molecule before the handoff.
+  const initialSmiles = useRef(transfer?.smiles ?? useWorkspace.getState().input.smiles);
+  const received = useRef<DesignerProps['transfer']>(transfer);
   const [mode, setMode] = useState<Mode>('draw');
   const [choice, setChoice] = useState<SourceChoice>('auto');
   const [spatial, setSpatial] = useState(true);
@@ -224,6 +263,20 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
     return { products, target: products.length > 1 ? null : describeTarget(productSmiles(input)) };
   }, [deferredSmiles]);
   const { target, products } = preview;
+  const inputIssue = useMemo(() => {
+    if (mode !== 'smiles' || !deferredSmiles.trim()) return '';
+    const input = inputFor(deferredSmiles);
+    if (input.mode === 'molecule' && target) return '';
+    // A drawable product alone doesn't guarantee that the reactant side parses.
+    try {
+      validateInput(input, { requireProductChoice: false });
+      return '';
+    } catch (cause) {
+      return cause instanceof Error ? cause.message : '请检查结构格式。';
+    }
+  }, [mode, deferredSmiles, target]);
+  const updating = smiles !== deferredSmiles;
+  const invalid = !updating && !!inputIssue;
   const source = resolveSource(choice, target?.id);
   const preference: ResearchSource | undefined = choice === 'auto' ? undefined : choice === 'remote' ? 'intranet' : choice;
   const researchSource = preference ?? (intranet ? 'intranet' : 'local');
@@ -278,8 +331,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
     }
   }, [mode, ready, resetError]);
 
-  const received=useRef<DesignerProps['transfer']>();
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(!transfer || received.current===transfer || !active || (mode==='draw'&&!ready))return;
     received.current=transfer;
     void loadExample(transfer.smiles);
@@ -385,8 +437,8 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
         <div className="structure-panel-header">
           <div className="design-view-options">
           <div className="input-tabs" role="tablist" aria-label="分子输入方式" onKeyDown={navigateTabs}>
-            <button id="tab-draw" role="tab" tabIndex={mode === 'draw' ? 0 : -1} aria-selected={mode === 'draw'} aria-controls="draw-panel" onClick={() => void switchMode('draw')}><Atom size={16}/>画布绘制</button>
-            <button id="tab-smiles" role="tab" tabIndex={mode === 'smiles' ? 0 : -1} aria-selected={mode === 'smiles'} aria-controls="smiles-panel" onClick={() => void switchMode('smiles')}><FileCode2 size={16}/>SMILES</button>
+            <button id="tab-draw" disabled={working} role="tab" tabIndex={mode === 'draw' ? 0 : -1} aria-selected={mode === 'draw'} aria-controls="draw-panel" onClick={() => void switchMode('draw')}><Atom size={16}/>画布绘制</button>
+            <button id="tab-smiles" disabled={working} role="tab" tabIndex={mode === 'smiles' ? 0 : -1} aria-selected={mode === 'smiles'} aria-controls="smiles-panel" onClick={() => void switchMode('smiles')}><FileCode2 size={16}/>SMILES</button>
           </div>
           <button className="design-3d" type="button" aria-pressed={spatial} aria-label="三维联动预览" title={spatial ? '收起三维预览，展开二维编辑' : '三维联动预览'} onClick={()=>setSpatial(prev=>!prev)}><Box size={16}/>3D</button>
           </div>
@@ -416,7 +468,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
           </div>
         </div>
         {error && <div className="error-banner" role="alert">
-          <CircleAlert size={17}/><span>{error}</span>
+          <CircleAlert size={17}/><span id="design-error">{error}</span>
           <button className="icon-button" aria-label="关闭错误" onClick={resetError}><X size={17}/></button>
         </div>}
         <div className={`design-bench ${spatial ? 'with-spatial' : ''}`}>
@@ -435,22 +487,53 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
           {mode === 'smiles' && <div className="smiles-studio">
             <div className="smiles-label">
               <label htmlFor="smiles-input">SMILES / Reaction SMILES</label>
+              <Tip label="全选 SMILES">
+                <button type="button" className="icon-button" aria-label="全选 SMILES" disabled={!smiles}
+                  onClick={() => { inputField.current?.focus(); inputField.current?.select(); }}>
+                  <TextSelect size={16}/>
+                </button>
+              </Tip>
               <Tip label={copied ? '已复制' : '复制 SMILES'}>
                 <button type="button" className="icon-button" aria-label={copied ? '已复制' : '复制 SMILES'} disabled={!smiles} onClick={copyInput}>
                   {copied ? <Check size={16}/> : <Copy size={16}/>}
                 </button>
               </Tip>
             </div>
-            <textarea id="smiles-input" ref={inputField} aria-describedby="smiles-format" value={smiles} spellCheck={false}
+            <textarea id="smiles-input" ref={inputField} aria-describedby={error ? 'smiles-format design-error' : 'smiles-format'}
+              aria-invalid={invalid} aria-keyshortcuts="Control+Enter Meta+Enter" rows={3}
+              value={smiles} spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off"
               onChange={event => { resetError(); setCopied(false); setSmiles(event.target.value); }}
-              onKeyDown={event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !event.nativeEvent.isComposing) void start(); }}
+              onKeyDown={event => {
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void start();
+                }
+              }}
               placeholder="例如 CC(=O)Oc1ccccc1C(=O)O"/>
-            <p id="smiles-format">反应物 &gt; 试剂 &gt; 产物。多个产物时，推理前选择目标。</p>
-            <div className="live-structure">
+            <div className="smiles-guide">
+              <div className="structure-input-meta">
+                <span>{smiles.length.toLocaleString('zh-CN')} 字符</span>
+                <span><kbd>Ctrl / ⌘</kbd> + <kbd>Enter</kbd> 推理</span>
+              </div>
+              <p id="smiles-format" data-invalid={invalid && !error}>
+                {invalid && !error ? inputIssue : '反应物 > 试剂 > 产物。多个产物时，推理前选择目标。'}
+              </p>
+            </div>
+            <div className="live-structure structure-plate" aria-busy={updating}>
+              <div className="structure-caption">
+                <span><Scan size={15} aria-hidden="true"/>{products.length > 1 ? '产物预览' : '二维结构'}</span>
+                <span role="status" data-invalid={invalid} data-ready={!invalid && !updating && !!target}>
+                  {updating ? '更新中' : invalid ? <><CircleAlert size={14}/>检查输入</> :
+                    products.length > 1 ? '待选择产物' : target ? <><CircleCheck size={14}/>已识别</> : '待输入'}
+                </span>
+              </div>
               {products.length > 1 ? <div className="product-previews">{products.slice(0, 6).map((product, index) =>
-                <MoleculeView key={index} smiles={product} width={150} height={105}/>
-              )}</div> : target ? <MoleculeView smiles={target.smiles} width={365} height={252}/>
-                : <p>{smiles.trim() ? '暂时无法预览，请检查结构格式。' : '输入结构后在这里预览。'}</p>}
+                <div key={index}><MoleculeView smiles={product} width={150} height={105}/><span>产物 {index + 1}</span></div>
+              )}{products.length > 6 && <small>显示前 6 个，共 {products.length} 个产物</small>}</div>
+                : target ? <MoleculeView smiles={target.smiles} width={226} height={172} className="design-depiction"/>
+                : <div className="structure-empty"><Atom size={35} aria-hidden="true"/>
+                  <p>{smiles.trim() ? '暂时无法预览，请检查结构格式。' : '输入结构后在这里预览。'}</p>
+                </div>}
             </div>
           </div>}
         </div>
@@ -460,7 +543,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
         </div>
         <div className="structure-status">
           <AskHere question="解读当前分子" label="问当前分子"/>
-          <span><span className={`status-indicator ${ready || mode === 'smiles' ? 'online' : ''}`}/>{mode === 'smiles' ? 'SMILES 输入模式' : ready ? '编辑器就绪' : '绘图引擎加载中'}</span>
+          <span><span className={`status-indicator ${ready || mode === 'smiles' ? 'online' : ''}`}/>{mode === 'smiles' ? 'SMILES 输入模式' : working ? '正在同步结构' : ready ? '编辑器就绪' : '绘图引擎加载中'}</span>
           <span>{smiles.includes('>') ? '反应结构' : '分子结构'}<span className="status-separator"/>{target ? `${target.atoms} 个原子 · ${target.bonds} 个键` : products.length > 1 ? '待选择产物' : '尚未定义结构'}</span>
         </div>
       </div>

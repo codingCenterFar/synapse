@@ -1,0 +1,92 @@
+.sv-aside .sv-dispatch {
+  --flow: var(--pc);
+  padding: 14px;
+  border-radius: 14px;
+  gap: 11px;
+  border: 1px solid color-mix(in srgb, var(--flow) 38%, var(--line));
+  background:
+    linear-gradient(128deg, color-mix(in srgb, var(--flow) 10%, transparent), transparent 95%), var(--field);
+}
+.sv-dispatch[data-state='pending'],
+.sv-dispatch[data-stop='true'] {
+  --flow: var(--pb);
+}
+.sv-dispatch .sv-line > b,
+.sv-dispatch .sv-receipt {
+  color: var(--flow);
+}
+.sv-dispatch ol {
+  display: flex;
+  list-style: none;
+  margin: 2px 0;
+  padding: 0;
+}
+.sv-dispatch li {
+  display: grid;
+  position: relative;
+  flex: 1;
+  justify-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.sv-dispatch li:not(:last-child)::after {
+  position: absolute;
+  content: '';
+  height: 1px;
+  left: calc(50% + 14px);
+  right: calc(-50% + 14px);
+  top: 10px;
+  background: var(--ps-line);
+}
+.sv-dispatch li[data-done='true']::after {
+  background: var(--pc);
+}
+.sv-dispatch li[data-done='true'] {
+  color: var(--pc);
+}
+.sv-dispatch i {
+  display: grid;
+  place-items: center;
+  font:
+    600 10px ui-monospace,
+    monospace;
+  border: 1px solid var(--ps-line);
+  border-radius: 50%;
+  height: 21px;
+  width: 21px;
+}
+.sv-dispatch li[aria-current='step'] {
+  color: var(--flow);
+  font-weight: 640;
+}
+.sv-dispatch li[aria-current='step'] i,
+.sv-dispatch li[data-done='true'] i {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 9%, var(--field));
+}
+.sv-dispatch li[aria-current='step'] i {
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 9%, transparent);
+}
+.sv-aside .sv-dispatch .ps-button {
+  min-height: 38px;
+}
+.sv-go-review {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--pa);
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-dispatch:is([data-state='approved'], [data-state='sending'], [data-state='verifying'])
+    li[aria-current='step']
+    i {
+    animation: sv-beacon 1.5s infinite;
+  }
+  @keyframes sv-beacon {
+    to {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+}

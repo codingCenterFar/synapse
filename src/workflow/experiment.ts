@@ -18,6 +18,13 @@ export interface ExperimentMetadata {
   updatedAt: string;
 }
 
+export const metadataLimits = { name: 80, owner: 60, project: 120, purpose: 2000, notes: 4000 };
+export type ReviewedEdit =
+  | { kind: 'basic'; patch: Partial<Pick<ExperimentMetadata, keyof typeof metadataLimits>> }
+  | { kind: 'parameters'; nodeId: string; parameters: Record<string, unknown>; link?: { reactionId?: string } }
+  | { kind: 'stocks'; stocks: Record<string, ManualStockEntry> }
+  | { kind: 'save' };
+
 export interface ExperimentRecord {
   document: WorkflowDocument;
   metadata: ExperimentMetadata;

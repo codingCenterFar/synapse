@@ -1,0 +1,376 @@
+{
+  "scope": "Local synthetic data, actual offline route inference. Separate station test with synthetic ACCS and role responses. No production requests.",
+  "frontier": {
+    "steps": [
+      {
+        "id": "01-start",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "0",
+        "counts": "0\n方向\n0\n候选\n0\n资料\n0\n暂存",
+        "frame": "等待首批资料"
+      },
+      {
+        "id": "02-import",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "0",
+        "counts": "0\n方向\n0\n候选\n0\n资料\n0\n暂存",
+        "frame": "等待首批资料"
+      },
+      {
+        "id": "03-research",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "counts": "2\n方向\n9\n候选\n7\n资料\n0\n暂存",
+        "frame": "导入 7 条资料"
+      },
+      {
+        "id": "04-paper",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "5",
+        "frame": "导入 7 条资料"
+      },
+      {
+        "id": "05-hypothesis",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "frame": "导入 7 条资料"
+      },
+      {
+        "id": "06-molecule",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "1",
+        "frame": "导入 7 条资料"
+      },
+      {
+        "id": "07-growth",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "4",
+        "frame": "继续衍生 · C9H10O2 · MRNJY"
+      },
+      {
+        "id": "08-pin",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "5",
+        "frame": "优先 · C9H10O2 · MRNJY"
+      },
+      {
+        "id": "09-model",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "5",
+        "frame": "本机复核 1 个候选"
+      },
+      {
+        "id": "10-hold",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "5",
+        "counts": "2\n方向\n13\n候选\n7\n资料\n0\n暂存",
+        "frame": "恢复 · C9H10O2 · MRNJY"
+      },
+      {
+        "id": "11-new",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "5",
+        "counts": "3\n方向\n16\n候选\n9\n资料\n0\n暂存",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "12-assistant",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "counts": "3\n方向\n16\n候选\n9\n资料\n0\n暂存",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "13-history",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "3",
+        "counts": "2\n方向\n13\n候选\n7\n资料\n0\n暂存",
+        "frame": "恢复 · C9H10O2 · MRNJY"
+      },
+      {
+        "id": "14-mobile",
+        "width": 390,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "4",
+        "counts": "3\n方向\n16\n候选\n9\n资料\n0\n暂存",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "15-detail",
+        "width": 390,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "16-light",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "counts": "3\n方向\n16\n候选\n9\n资料\n0\n暂存",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "17-autonomy",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "counts": "3\n方向\n16\n候选\n9\n资料\n0\n暂存",
+        "frame": "处理暂停期间的 2 条资料"
+      },
+      {
+        "id": "18-automatic",
+        "width": 1480,
+        "overflow": 0,
+        "renderer": "spatial",
+        "models": "6",
+        "frame": "透明树脂 · 模型标记可解 5 条路线 · 新增 4 个设计"
+      },
+      {
+        "id": "19-preview",
+        "width": 1480,
+        "overflow": 0
+      }
+    ],
+    "calls": [
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/retro"
+    ],
+    "errors": []
+  },
+  "station": {
+    "passed": true,
+    "stage": "返回自主发现并手动同步",
+    "result": {
+      "design": "d-0818ytk0twndru",
+      "family": "聚酯薄膜",
+      "status": 201,
+      "submitted": 2,
+      "experiments": [
+        {
+          "id": 7303,
+          "origin": "A1",
+          "round": 1,
+          "steps": 3,
+          "sources": 8,
+          "at": "2026-12-20T04:28:20.782Z",
+          "offline": false
+        },
+        {
+          "id": 7304,
+          "origin": "A1",
+          "round": 1,
+          "steps": 3,
+          "sources": 10,
+          "at": "2026-12-20T04:28:24.799Z",
+          "offline": false
+        }
+      ],
+      "number": 7303,
+      "value": 91,
+      "state": "achieved",
+      "budgetCents": 62500,
+      "charge": 25000,
+      "sources": 4,
+      "selectionCount": 5,
+      "feedback": 1
+    },
+    "modelCalls": [
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:27:51.941Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:27:51.941Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:28:13.586Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:28:13.586Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:28:13.890Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:28:13.890Z",
+        "offline": false,
+        "choice": "Evidence"
+      }
+    ],
+    "events": [],
+    "shots": [
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "04-upload",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "05-mined",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial"
+      },
+      {
+        "name": "06-selected",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "07-consent",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "08-screening",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 5,
+        "renderer": "spatial",
+        "timeline": "结构与路线预筛 · 1 / 5 · C9H8O4 · HDUFF"
+      },
+      {
+        "name": "09-tracking",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 13,
+        "renderer": "spatial",
+        "timeline": "C9H8O5 · 0YAL3 · A1 · 收到 ACCS #7304，预留转为已用。"
+      },
+      {
+        "name": "10-achieved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 13,
+        "renderer": "spatial",
+        "timeline": "C9H8O5 · WNDRU 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "11-link",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial"
+      },
+      {
+        "name": "12-synced",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial"
+      },
+      {
+        "name": "13-integrated",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "14-reading",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 1,
+        "renderer": "spatial"
+      },
+      {
+        "name": "15-reloaded",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial"
+      }
+    ],
+    "requests": [
+      "/__synapse/station/login",
+      "/__synapse/station/discoveries"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  }
+}

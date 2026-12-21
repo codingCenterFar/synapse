@@ -1,6 +1,20 @@
-import { useState } from 'react';
-import { ArrowRight, Atom, Check, ChevronRight, FlaskConical, Search } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Atom,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleAlert,
+  Cpu,
+  FlaskConical,
+  Search,
+} from 'lucide-react';
+import { Molecule } from 'openchemlib';
 import { Modal } from '../components/ui/Modal';
+import { MoleculeView } from '../components/MoleculeView';
+import '../components/molecule-forms.css';
+import { bundledLocation } from '../assistant/providers';
 import { EXAMPLES } from '../data/examples';
 import type { View } from '../components/StudioHeader';
 import type { MoleculeInput } from '../types';
@@ -9,11 +23,15 @@ import { intranetRouteEnabled } from '../services/network';
 import type { EvidenceBundle, StepEvidence } from '../evidence/types';
 import { EvidenceDialog } from '../evidence/Desk';
 import type { SpaceLevel } from '../assistant/bridge';
+import { useContinuity } from '../assistant/continuity';
+import { parameterInputs } from '../assistant/form-parameters';
+import { pendingDeviceEdit } from './device-fields';
 import type { ResearchSpace, SpaceNode } from './data';
 import { cursorFor, type Cursor, type SpaceContext } from './navigation';
 import { WorkflowParameters } from '../components/WorkflowParameters';
 import { useWorkflow } from '../workflow/store';
 import { validateWorkflow } from '../workflow/validation';
+import { parameterId } from '../workflow/parameter-schema';
 import { REVIEW_OPERATION_CODE } from '../workflow/adapter';
 import { OPERATIONS } from '../workflow/catalog';
 
@@ -52,6 +70,7 @@ interface Actions {
   design: (smiles: string) => void;
 }
 type Props = {
+  fieldPath?: string;
   currentSmiles?: string;
   panel?: Panel;
   cursor: Cursor;
@@ -64,18 +83,51 @@ type Props = {
   loading: boolean;
 };
 const pad = (n: number) => String(n).padStart(2, '0');
+
+function readTarget(value: string) {
+  if (!value.trim()) throw Error('请输入分子 SMILES 或选择一个示例。');
+  if (value.includes('>')) throw Error('请只填目标分子。完整反应式可在分子设计中输入。');
+  const input = validateInput({ mode: 'molecule', smiles: value });
+  const molecule = Molecule.fromSmiles(input.smiles);
+  const identity = molecule.getIDCode();
+  const example = EXAMPLES.find((item) => moleculeIdentity(item.smiles) === identity);
+  input.name = example?.name;
+  return { input, example, molecule };
+}
+
+function targetPreview(value: string) {
+  const length = value.trim().length;
+  if (!length) return { hint: '输入分子 SMILES 或选择下方示例。' };
+  // Avoid expensive depictions while pasting long records. Submit still validates the full input.
+  if (length > 4096 && length <= 50000) return { hint: '长结构将在打开或推理时校验。' };
+  try {
+    const { input, example, molecule } = readTarget(value);
+    return {
+      input,
+      example,
+      formula: example?.formula ?? molecule.getMolecularFormula().formula,
+      atoms: molecule.getAllAtoms(),
+      bonds: molecule.getAllBonds(),
+    };
+  } catch (e) {
+    return { issue: e instanceof Error ? e.message : '请输入有效的单分子 SMILES。' };
+  }
+}
+
 function Target({ s, actions: a, loading, currentSmiles }: Props) {
   const [value, set] = useState(currentSmiles ?? s.target?.smiles ?? '');
   const [error, fail] = useState('');
+  const deferred = useDeferredValue(value);
+  const preview = useMemo(() => targetPreview(deferred), [deferred]);
+  const updating = value !== deferred;
+  const invalid = !updating && (!!preview.issue || (!preview.input && !!error));
   const intranet = intranetRouteEnabled();
   const [source, choose] = useState<'demo' | 'local' | 'remote'>(intranet ? 'remote' : 'local');
   function submit(infer: boolean) {
     try {
-      const input = validateInput({ mode: 'molecule', smiles: value });
-      const example = EXAMPLES.find((e) => moleculeIdentity(e.smiles) === moleculeIdentity(input.smiles));
+      const { input, example } = readTarget(value);
       if (infer && source === 'demo' && !example)
-        throw Error('此结构没有演示路线，请选择本机或已配置的内网模型。');
-      input.name = example?.name;
+        throw Error('此结构没有演示路线，请选择' + bundledLocation() + '或已配置的内网模型。');
       if (infer) a.infer(input, source);
       else a.observe(input);
     } catch (e) {
@@ -83,26 +135,65 @@ function Target({ s, actions: a, loading, currentSmiles }: Props) {
     }
   }
   return (
-    <>
-      <p>打开结构只用于查看。点击推理后生成独立批次，原有绘图和草稿保留。</p>
-      <label>
-        分子 SMILES
+    <div className="rs-target-form">
+      <p>查看结构不会启动推理。开始推理会生成独立批次，保留原有绘图和草稿。</p>
+      <div className="rs-target-input">
+        <div className="structure-input-meta">
+          <label htmlFor="rs-target-smiles">分子 SMILES</label>
+          <span>{value.length.toLocaleString('zh-CN')} 字符</span>
+        </div>
         <textarea
+          id="rs-target-smiles"
           aria-label="空间目标 SMILES"
+          aria-invalid={invalid}
+          aria-describedby="rs-target-preview"
           spellCheck={false}
+          autoCorrect="off"
+          autoCapitalize="none"
+          autoComplete="off"
+          placeholder="例如 CC(=O)Oc1ccccc1C(=O)O"
           value={value}
           onChange={(e) => {
             set(e.target.value);
             fail('');
           }}
-          rows={3}
+          rows={2}
         />
-      </label>
-      <div className="rs-examples">
+      </div>
+      <div
+        id="rs-target-preview"
+        className="structure-plate rs-target-preview"
+        aria-busy={updating}
+        data-invalid={invalid}
+      >
+        {!updating && preview.input ? (
+          <>
+            <div aria-hidden="true">
+              <MoleculeView smiles={preview.input.smiles} width={142} height={94} />
+            </div>
+            <div>
+              <strong>{preview.input.name ?? '自定义目标'}</strong>
+              <span>{preview.formula}</span>
+              <small>
+                {preview.atoms} 个原子 · {preview.bonds} 个键
+              </small>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>{invalid ? <CircleAlert aria-hidden="true" /> : <Atom aria-hidden="true" />}</div>
+            <p role={invalid && error ? 'alert' : undefined}>
+              {updating ? '正在读取结构…' : error || preview.issue || preview.hint}
+            </p>
+          </>
+        )}
+      </div>
+      <div className="rs-examples" role="group" aria-label="示例分子">
         {EXAMPLES.map((e) => (
           <button
             key={e.id}
-            aria-pressed={value === e.smiles}
+            type="button"
+            aria-pressed={!updating && preview.example?.id === e.id}
             onClick={() => {
               set(e.smiles);
               fail('');
@@ -112,69 +203,142 @@ function Target({ s, actions: a, loading, currentSmiles }: Props) {
           </button>
         ))}
       </div>
-      <label>
-        路线服务
-        <select value={source} onChange={(e) => choose(e.target.value as typeof source)}>
-          {intranet && <option value="remote">内网路线服务</option>}
-          <option value="local">本机逆合成模型</option>
-          <option value="demo">内置演示</option>
-        </select>
-      </label>
-      <p>
-        {source === 'remote'
-          ? '目标结构和设置将通过已配置的内网服务处理。'
-          : source === 'demo'
-            ? '仅提供内置示例路线，不调用模型。'
-            : '仅在本机计算。模型候选需要独立核实。'}
-      </p>
-      {error && <p role="alert">{error}</p>}
+      <div className="rs-target-service">
+        <label htmlFor="rs-target-source">路线服务</label>
+        <div>
+          <Cpu aria-hidden="true" />
+          <select
+            id="rs-target-source"
+            value={source}
+            aria-describedby="rs-service-hint"
+            onChange={(e) => {
+              choose(e.target.value as typeof source);
+              fail('');
+            }}
+          >
+            {intranet && <option value="remote">内网路线服务</option>}
+            <option value="local">{bundledLocation()}逆合成模型</option>
+            <option value="demo">内置演示</option>
+          </select>
+          <ChevronDown aria-hidden="true" />
+        </div>
+        <p id="rs-service-hint">
+          {source === 'remote'
+            ? '目标结构和设置将通过已配置的内网服务处理。'
+            : source === 'demo'
+              ? '仅提供内置示例路线，不调用模型。'
+              : '使用工作台内置模型计算。候选路线需要独立核实。'}
+        </p>
+      </div>
+      {error && preview.input && (
+        <p role="alert">
+          <CircleAlert aria-hidden="true" />
+          {error}
+        </p>
+      )}
       <div className="rs-dialog-actions">
-        <button onClick={() => submit(false)}>查看结构</button>
-        <button className="primary" disabled={loading} onClick={() => submit(true)}>
+        <button type="button" onClick={() => submit(false)}>
+          <Atom aria-hidden="true" />
+          查看结构
+        </button>
+        <button type="button" className="primary" disabled={loading} onClick={() => submit(true)}>
           开始推理 <ArrowRight />
         </button>
       </div>
-    </>
+    </div>
   );
 }
-function Parameters({ s, actions: a }: Props) {
+function Parameters({ s, actions: a, fieldPath, busy, loading }: Props) {
   const op = s.op,
     doc = s.doc;
-  const [values, set] = useState(() => structuredClone(op?.data.parameters ?? {}));
-  const [reaction, link] = useState(op?.data.reactionId ?? '');
+  const handoff = useContinuity((state) => state.handoff);
+  const staged = pendingDeviceEdit(handoff, doc, op);
+  const [values, set] = useState(() => structuredClone(staged?.parameters ?? op?.data.parameters ?? {}));
+  const [reaction, link] = useState(() => (staged ? staged.reactionId : op?.data.reactionId) ?? '');
   const [error, fail] = useState('');
   const baseline = useState(doc)[0];
+  useEffect(() => {
+    if (!op || !fieldPath) return;
+    const frame = requestAnimationFrame(() => {
+      const field = document.getElementById(parameterId(op.id, fieldPath));
+      const control = field?.querySelector<HTMLElement>('input,button,textarea') ?? field;
+      control?.focus({ preventScroll: true });
+      control?.scrollIntoView({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [op?.id, fieldPath]);
   if (!op) return <p>请先选择操作。</p>;
   const schema = s.fromLibrary
     ? (OPERATIONS.find((o) => o.code === op.data.operationCode)?.fields ?? [])
     : op.data.fields;
   const review = op.data.operationCode === REVIEW_OPERATION_CODE;
-  const active = doc?.id === useWorkflow.getState().document.id;
+  const active = doc === useWorkflow.getState().document;
+  const conflict = active && handoff && !staged && handoff.document.id === doc?.id;
+  const other =
+    conflict && handoff.nodeId !== op.id ? s.operations.find((n) => n.id === handoff.nodeId) : undefined;
+  function update(nextValues: Record<string, unknown>, nextReaction: string) {
+    if (!op || !baseline || baseline !== useWorkflow.getState().document) {
+      fail('草稿已变化，请重新打开参数后核对。');
+      return;
+    }
+    set(nextValues);
+    link(nextReaction);
+    fail('');
+    const memory = useContinuity.getState();
+    if (
+      JSON.stringify(nextValues) === JSON.stringify(op.data.parameters) &&
+      nextReaction === (op.data.reactionId ?? '')
+    ) {
+      if (staged) memory.discard();
+    } else memory.stash(baseline, op.id, nextValues, nextReaction || undefined);
+  }
+  function continueInEditor() {
+    if (!op || !baseline || baseline !== useWorkflow.getState().document) {
+      fail('草稿已变化，请重新打开参数后核对。');
+      return;
+    }
+    if (staged) useContinuity.getState().carry(baseline, op.id, values, reaction || undefined);
+    a.editDraft();
+  }
   function save() {
     const store = useWorkflow.getState();
     if (!op || !baseline || store.document !== baseline) {
       fail('草稿已更新。请重新打开参数后核对。');
       return;
     }
+    const candidate = { ...op, data: { ...op.data, parameters: values } };
+    const prior = new Map(parameterInputs(op).map((f) => [f.id, f]));
+    const changed = new Set(
+      parameterInputs(candidate)
+        .filter((f) => f.value !== prior.get(f.id)?.value || f.unit !== prior.get(f.id)?.unit)
+        .map((f) => f.id),
+    );
     const issue = validateWorkflow({
       ...baseline,
-      nodes: baseline.nodes.map((n) =>
-        n.id === op.id ? { ...n, data: { ...n.data, parameters: values } } : n,
-      ),
-    }).find((i) => i.nodeId === op.id && i.field && i.severity === 'error');
+      nodes: baseline.nodes.map((n) => (n.id === op.id ? candidate : n)),
+    }).find(
+      (i) =>
+        i.nodeId === op.id &&
+        i.field &&
+        i.severity === 'error' &&
+        (changed.has(i.field) || i.code === 'review-evidence'),
+    );
     if (issue) {
       fail(issue.message);
       return;
     }
-    store.patchNode(op.id, {
+    store.select(op.id);
+    const failure = store.submitReviewed(store, {
+      kind: 'parameters',
+      nodeId: op.id,
       parameters: values,
-      ...(!review && baseline.route ? { reactionId: reaction || undefined } : {}),
+      ...(!review && baseline.route ? { link: { reactionId: reaction || undefined } } : {}),
     });
-    const current = useWorkflow.getState();
-    if (current.storageMessage) {
-      fail(current.storageMessage);
+    if (failure) {
+      fail(failure);
       return;
     }
+    if (staged) useContinuity.getState().discard();
     a.show();
     a.notice('已更新本地草稿，可在实验编排中撤销。');
   }
@@ -184,7 +348,21 @@ function Parameters({ s, actions: a }: Props) {
       <p>
         {op.data.operationCode} · {s.fromLibrary ? '设备预览' : doc?.name}
       </p>
-      {!active || s.fromLibrary || op.data.kind === 'platform' ? (
+      {other ? (
+        <>
+          <p>「{other.data.operationName}」有暂存的修改，请先保存或放弃该操作的修改。</p>
+          <button className="primary" onClick={() => a.selectOp(other.id, 'equipment')}>
+            返回暂存操作
+          </button>
+        </>
+      ) : conflict ? (
+        <>
+          <p role="alert">暂存操作已变化，请在实验编排中核对最新草稿。</p>
+          <button className="primary" onClick={a.editDraft}>
+            完整编辑器
+          </button>
+        </>
+      ) : !active || s.fromLibrary || op.data.kind === 'platform' ? (
         <>
           <p>
             {s.fromLibrary
@@ -208,7 +386,7 @@ function Parameters({ s, actions: a }: Props) {
           {doc?.route && !review && (
             <label>
               关联反应
-              <select value={reaction} onChange={(e) => link(e.target.value)}>
+              <select value={reaction} onChange={(e) => update(values, e.target.value)}>
                 <option value="">暂不关联</option>
                 {doc.route.reactions.map((r, i) => (
                   <option key={r.id} value={r.id}>
@@ -224,12 +402,32 @@ function Parameters({ s, actions: a }: Props) {
               fields={schema}
               values={values}
               issues={new Map()}
-              onChange={(key, v) => set((prev) => ({ ...prev, [key]: v }))}
+              onPoint={(id, path) => {
+                if (doc) useContinuity.getState().point(doc.id, id, path);
+              }}
+              onChange={(key, v) => update({ ...values, [key]: v }, reaction)}
             />
           </div>
           {error && <p role="alert">{error}</p>}
+          {staged && (
+            <div className="rs-unsaved" role="status">
+              <span>暂存中 · 关闭后保留，尚未写入草稿</span>
+              <button
+                onClick={() => {
+                  useContinuity.getState().discard();
+                  set(structuredClone(op.data.parameters));
+                  link(op.data.reactionId ?? '');
+                  fail('');
+                }}
+              >
+                放弃修改
+              </button>
+            </div>
+          )}
           <div className="rs-dialog-actions">
-            <button onClick={a.editDraft}>完整编辑器</button>
+            <button onClick={continueInEditor} disabled={busy || loading}>
+              完整编辑器
+            </button>
             <button className="primary" onClick={save}>
               保存到草稿
             </button>
@@ -517,7 +715,17 @@ export function Panels(props: Props) {
   const { panel, actions: a } = props;
   if (!panel) return null;
   return (
-    <Modal open onClose={() => a.show()} className="rs-modal" title={titles[panel]}>
+    <Modal
+      open
+      onClose={() => a.show()}
+      className={
+        'rs-modal' +
+        (panel === 'parameters' && props.cursor.level === 'equipment' && !props.s.fromLibrary
+          ? ' rs-parameter-sheet'
+          : '')
+      }
+      title={titles[panel]}
+    >
       {panel === 'design' ? (
         <>
           <p>在分子设计中载入当前结构会替换编辑器输入。推理历史和实验草稿保持不变。</p>

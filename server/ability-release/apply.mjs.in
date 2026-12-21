@@ -1,0 +1,105 @@
+// Uses only the shipped Node runtime and the validated release checker.
+import { createHash } from 'node:crypto';
+import { constants } from 'node:fs';
+import { copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rename, statfs, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const release = @@CONFIG@@;
+const sha = data => createHash('sha256').update(data).digest('hex');
+const exclusive = (source, dest) => copyFile(source, dest, constants.COPYFILE_EXCL);
+
+async function requireAbsent(path) {
+  try { await lstat(path); }
+  catch (e) { if (e.code === 'ENOENT') return; throw e; }
+  throw Error('目标已存在，请保留原目录并在另一个空目录中升级。' + path);
+}
+async function directory(path) {
+  const s = await lstat(path);
+  if (!s.isDirectory() || s.isSymbolicLink()) throw Error('需要真实目录，不能使用链接。' + path);
+}
+async function checked(path, expected) {
+  const s = await lstat(path);
+  if (!s.isFile() || s.isSymbolicLink() || s.size > 16 * 1024 * 1024) throw Error('文件格式不正确。' + path);
+  const bytes = await readFile(path);
+  if (sha(bytes) !== expected) throw Error('文件指纹与指定版本不符。' + path);
+  return bytes;
+}
+
+export async function install(copy = exclusive) {
+  const update = await realpath(dirname(fileURLToPath(import.meta.url)));
+  const parent = dirname(update);
+  const base = join(parent, release.base);
+  const target = join(parent, release.target);
+  const payload = join(update,'payload');
+  await requireAbsent(target);
+  await directory(base);
+  await directory(payload);
+  await directory(join(payload,'server'));
+  const verifier = join(payload,'server','verify-pack.mjs');
+  await checked(verifier,release.verifier);
+  const { verifyPack, requireRuntime, validatePath } = await import(pathToFileURL(verifier).href);
+
+  async function manifest(root, expected) {
+    const data = await checked(join(root,'SHA256SUMS'), expected);
+    const table = new Map();
+    for (const line of data.toString('utf8').trimEnd().split(/\r?\n/)) {
+      const row = /^([a-f0-9]{64})  (.+)$/.exec(line);
+      if (!row) throw Error('校验清单格式无效。');
+      validatePath(row[2]);
+      table.set(row[2], row[1]);
+    }
+    return table;
+  }
+  const original = await manifest(base,release.baseline);
+  const changes = await manifest(payload,release.patch);
+  // Only the exact, pre-station ModelPool manifest lacks the newer files.
+  // Its complete contents are still verified below. Both the composed file
+  // list and the installed tree must pass the current full runtime checks.
+  if (release.base !== 'Synapse-Windows-x64-ModelPool' ||
+      release.baseline !== '32edb791210251697ed0f31c700b15c8e80eab6fdb476b5d72a2586d51e6aeee')
+    requireRuntime([...original.keys()]);
+  console.log('1/3 核对原始 ModelPool 目录和更新文件。');
+  await verifyPack(base);
+  await verifyPack(payload);
+  const files = new Map([...original].filter(([name]) => !name.startsWith('dist/')));
+  for (const [name, hash] of changes) files.set(name,hash);
+  const names = [...files.keys()].sort();
+  requireRuntime(names);
+  const finalList = names.map(name=>files.get(name)+'  '+name+'\n').join('');
+  if (sha(finalList) !== release.final) throw Error('更新文件与本次发布不匹配。');
+  if (process.platform === 'win32') {
+    const { bavail, bsize } = await statfs(parent);
+    if (bavail*bsize < release.bytes + 128*1024*1024) throw Error('磁盘空间不足，请至少预留 3 GB。');
+  }
+  console.log('2/3 在全新目录中组装应用。旧目录将保留。');
+  const scratch = await mkdtemp(join(parent,'.@@RELEASE@@-'));
+  try {
+    // Copy only manifest members. No dependencies on user configuration,
+    // absolute paths, directory enumeration or old web bundles.
+    for (const name of names) {
+      const source = changes.has(name) ? payload : base;
+      const parts = name.split('/');
+      const dst = join(scratch,...parts);
+      await mkdir(dirname(dst),{ recursive:true });
+      await copy(join(source,...parts),dst);
+    }
+    await writeFile(join(scratch,'SHA256SUMS'),finalList,{flag:'wx'});
+    console.log('3/3 核对完整新版 SHA-256 清单和 Windows x64 文件。');
+    const result = await verifyPack(scratch);
+    if (result.bytes !== release.bytes || result.files !== names.length) throw Error('最终文件统计不匹配。');
+    await requireAbsent(target);
+    await rename(scratch,target);
+    console.log('升级完成，共 '+result.files+' 个文件，'+result.bytes+' 字节。');
+    console.log('请先运行新目录中的 verify.cmd，通过后再运行 start.cmd。');
+    console.log(target);
+  } catch (e) {
+    console.error('升级未完成，请勿运行此临时目录中的程序。'+scratch);
+    throw e;
+  }
+}
+
+if (import.meta.main) install().catch(e=>{
+  console.error('未完成升级。'+e.message);
+  process.exitCode=1;
+});

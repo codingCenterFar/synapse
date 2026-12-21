@@ -287,7 +287,7 @@ test('space gallery is read-only until an explicit handoff, with reversible deta
   await button(page, '编辑操作').click();
   await expect(page.locator('.wf-selected-hero')).toContainText('旋蒸任务');
   await button(page, '科研空间').click();
-  await level(page, 'lab');
+  await level(page, 'equipment');
   await expect(page.locator('.rs-titles')).toContainText('旋蒸任务');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(420);

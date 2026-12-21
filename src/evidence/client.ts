@@ -1,5 +1,5 @@
 import type { InferenceResult, SynthesisRoute } from '../types';
-import { canUseService } from '../services/network';
+import { serviceFetch, canUseService } from '../services/network';
 import { validateBundle } from './record';
 import type { EvidenceBundle } from './types';
 
@@ -39,7 +39,7 @@ export async function retrieveEvidence(
   signal.addEventListener('abort', cancel, { once: true });
   const timeout = setTimeout(cancel, 28000);
   try {
-    const response = await fetch('/__synapse/evidence', {
+    const response = await serviceFetch('/__synapse/evidence', {
       method: 'POST',
       signal: active.signal,
       credentials: 'omit',

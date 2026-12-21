@@ -1,0 +1,116 @@
+{
+  "scope": "Chrome on macOS. Loopback model services use synthetic replies. Only the mixed run uses the bundled Qwen for R2. No production enterprise endpoint or Windows runtime tested.",
+  "scenarios": {
+    "discussion": {
+      "simulatedGateways": 2,
+      "bundledQwen": 0,
+      "routeBackend": "AiZynthFinder",
+      "evidence": "offline",
+      "initialVotes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "initialDecision": "split",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ],
+      "phaseResponses": {
+        "design": 1,
+        "independent": 2,
+        "propose": 2,
+        "challenge": 2,
+        "verify": 2,
+        "respond": 1,
+        "review": 1,
+        "ballot": 2
+      },
+      "verificationMessages": 2,
+      "humanChoice": "B",
+      "replyBy": "R2"
+    },
+    "review": {
+      "simulatedGateways": 2,
+      "bundledQwen": 0,
+      "routeBackend": "AiZynthFinder",
+      "evidence": "offline",
+      "initialVotes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "initialDecision": "split",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ],
+      "phaseResponses": {
+        "design": 1,
+        "independent": 2,
+        "propose": 2,
+        "challenge": 2,
+        "verify": 3,
+        "review": 1,
+        "ballot": 4
+      },
+      "verificationMessages": 2,
+      "humanChoice": "B",
+      "afterNewReview": "split"
+    },
+    "rebind": {
+      "simulatedGateways": 4,
+      "bundledQwen": 0,
+      "routeBackend": "AiZynthFinder",
+      "evidence": "offline",
+      "initialVotes": {
+        "R1": "A",
+        "R2": "B",
+        "R3": "B",
+        "R4": "D"
+      },
+      "initialDecision": "split",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ],
+      "phaseResponses": {
+        "design": 1,
+        "independent": 5,
+        "propose": 5,
+        "challenge": 5,
+        "verify": 5,
+        "review": 2,
+        "ballot": 8
+      },
+      "verificationMessages": 4,
+      "humanChoice": "B",
+      "reassessedSeat": "R3"
+    },
+    "local": {
+      "simulatedGateways": 1,
+      "bundledQwen": 1,
+      "routeBackend": "AiZynthFinder",
+      "evidence": "offline",
+      "initialVotes": {
+        "R1": "A",
+        "R2": "A"
+      },
+      "initialDecision": "unanimous",
+      "viewportWidths": [
+        1440
+      ],
+      "phaseResponses": {
+        "design": 1,
+        "independent": 2,
+        "propose": 2,
+        "challenge": 2,
+        "verify": 2,
+        "review": 1,
+        "ballot": 2
+      },
+      "verificationMessages": 2
+    }
+  }
+}

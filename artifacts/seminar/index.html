@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>持续研讨 · 四轮实录 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1536/978;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:13px/1.45 system-ui;padding:8px 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+article{border:1px solid #8ab7ff33;background:#97c6fc08;padding:18px;border-radius:16px;margin:20px 0}article h2{margin:0 0 10px;font-size:16px}article ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));margin:0;padding:0;list-style:none;gap:12px}article li{display:grid;padding-left:12px;border-left:2px solid #5acebd;color:#c5d3e9}article p{max-width:none;margin:14px 0 0}.summary{color:#c3d5ea;box-shadow:inset 0 0 0 1px #5be6ca44;background:#1c3b4f55;padding:10px 16px;border-radius:12px;font-variant-numeric:tabular-nums}.summary strong{display:block;font-size:21px;color:#6ee6db}.summary span{display:block;font-size:12px}</style>
+</head>
+<body><main>
+<header><div><small>SYNAPSE STUDIO　/　持续研讨</small><h1>两席模型，四轮研讨，一次人工裁决</h1>
+<p>Chrome 实录 · 资料与两席评议回复为测试数据。原文定位、服务器调度、结构校验与本机逆合成模型实际运行。</p></div>
+<a href="explore.html">打开只读三维体验　↗</a></header>
+<section><video controls playsinline preload="metadata" poster="tree.png" src="start.webm" aria-label="启动、关闭浏览器和重新登录后的四轮研讨"></video>
+<nav aria-label="跳到录屏章节"><button data-video="start" data-at="0"><time>A　00:00</time>登录专用测试工作台</button>
+<button data-video="start" data-at="5"><time>A　00:05</time>资料选择与模型授权</button>
+<button data-video="start" data-at="9"><time>A　00:09</time>独立提案与交叉质疑</button>
+<button data-video="start" data-at="16"><time>A　00:16</time>第一轮本机复核</button>
+<button data-video="finish" data-at="0"><time>B　00:00</time>全新浏览器重新登录</button>
+<button data-video="finish" data-at="4"><time>B　00:04</time>第二轮分票</button>
+<button data-video="finish" data-at="7"><time>B　00:07</time>逐字定位引文</button>
+<button data-video="finish" data-at="9"><time>B　00:09</time>聚焦并对照修订案</button>
+<button data-video="finish" data-at="11"><time>B　00:11</time>人工裁决</button>
+<button data-video="finish" data-at="14"><time>B　00:14</time>暂停并提交研究意见</button>
+<button data-video="finish" data-at="30"><time>B　00:30</time>第四轮与历史轨迹</button>
+<button data-video="finish" data-at="36"><time>B　00:36</time>手机与浅色显示</button></nav></section>
+<article><h2>两段录屏之间浏览器已关闭　<small>本机接口记录 · UTC +8</small></h2><ol><li><time>14:44:50</time>服务重启，恢复第一轮记录</li><li><time>14:45:48</time>两席分别研读第二轮原文</li><li><time>14:45:50</time>收到质疑，各自回应并修订</li><li><time>14:45:52</time>票数相等，通知研究者裁决</li></ol><p>每轮每席独立完成四个阶段，共 32 次模型接口调用。第二轮的 8 次调用和一条通知均在关页期间发生。重新登录后选择 S2，并在暂停期间为后续轮次加入新意见。没有向真实企业系统提交实验。</p></article>
+<footer><p>交互回放与录屏来自相互独立的隔离验收。两轮测试的时间及任务编号不同。</p><div>
+<a href="grant.png">授权</a><a href="first.png">首轮</a><a href="challenges.png">质疑</a><a href="citation.png">引文核验</a><a href="focus.png">结构</a><a href="vote.png">裁决</a><a href="steering.png">介入</a><a href="tree.png">知识树</a><a href="mobile.png">窄屏</a><a href="light.png">浅色</a><a href="verification.json">记录</a>
+</div></footer></main><script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+let part='start';
+function show(){
+ const current=chapters.filter(b=>b.dataset.video===part&&Number(b.dataset.at)<=video.currentTime).at(-1);
+ chapters.forEach(b=>b.setAttribute('aria-current',String(b===current)));
+}
+function play(button){
+ const next=button.dataset.video;
+ if(next!==part){part=next;video.src=part+'.webm';video.removeAttribute('poster')}
+ video.currentTime=Number(button.dataset.at);
+ if(matchMedia('(max-width:900px)').matches)video.scrollIntoView({block:'start'});
+ video.play().catch(()=>{});show();
+}
+chapters.forEach(b=>b.onclick=()=>play(b));
+video.onended=()=>{if(part==='start')play(chapters.find(b=>b.dataset.video==='finish'))};
+video.addEventListener('timeupdate',show);show();
+</script></body></html>

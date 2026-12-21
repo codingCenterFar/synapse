@@ -1,0 +1,336 @@
+/* One field surface and focus treatment shared by the editable workspaces. */
+html[data-theme] {
+  --form-edge: color-mix(in srgb, var(--muted) 14%, var(--line));
+  --form-field: color-mix(in srgb, var(--field) 88%, var(--panel-solid));
+  --form-accent: color-mix(in srgb, var(--accent-text) 74%, var(--accent));
+  --form-ring: color-mix(in srgb, var(--accent) 17%, transparent);
+}
+html[data-theme='light'] {
+  --form-field: #ffffffda;
+}
+html[data-theme]
+  :is(
+    .exp-field,
+    .exp-stock-field,
+    .exp-material-details,
+    .exp-material-search,
+    .sim-form,
+    .wf-modal,
+    .rs-modal,
+    .ac-search,
+    .scenario-dialog,
+    .model-fields
+  )
+  :is(input:not([type='checkbox'], [type='file'], [type='range']), textarea, select),
+html[data-theme] .ui-select-trigger {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.18s;
+  caret-color: var(--accent-text);
+}
+html[data-theme]
+  :is(
+    .exp-field,
+    .exp-stock-field,
+    .exp-material-details,
+    .exp-material-search,
+    .sim-form,
+    .wf-modal,
+    .rs-modal,
+    .ac-search,
+    .scenario-dialog,
+    .model-fields
+  )
+  :is(input:not([type='checkbox'], [type='file'], [type='range']), textarea, select):enabled:hover,
+html[data-theme] .ui-select-trigger:enabled:hover {
+  border-color: color-mix(in srgb, var(--accent-text) 50%, var(--line));
+}
+html[data-theme]
+  :is(
+    .exp-field,
+    .exp-stock-field,
+    .exp-material-details,
+    .exp-material-search,
+    .sim-form,
+    .wf-modal,
+    .rs-modal,
+    .ac-search,
+    .scenario-dialog,
+    .model-fields
+  )
+  :is(input:not([type='checkbox'], [type='file'], [type='range']), textarea, select):enabled:focus,
+html[data-theme] .ui-select-trigger:is(:focus-visible, [data-state='open']) {
+  outline: 2px solid transparent;
+  border-color: var(--form-accent);
+  box-shadow: 0 0 0 3px var(--form-ring);
+}
+html[data-theme]
+  :is(.exp-field, .exp-stock-field, .sim-form, .wf-modal, .rs-modal, .ac-search, .scenario-dialog)
+  :is(input, textarea, select)[aria-invalid='true']:enabled,
+html[data-theme] .ui-select-trigger[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--status-negative) 65%, var(--line));
+  --form-ring: color-mix(in srgb, var(--status-negative) 16%, transparent);
+}
+html[data-theme]
+  :is(
+    .exp-field,
+    .exp-stock-field,
+    .exp-material-details,
+    .exp-material-search,
+    .sim-form,
+    .wf-modal,
+    .scenario-dialog
+  )
+  :is(input, textarea)::placeholder {
+  font-weight: 400;
+  color: var(--muted);
+  opacity: 0.85;
+  font-size: 13px;
+}
+html[data-theme] .ui-select-trigger {
+  background: var(--form-field);
+  border-color: var(--form-edge);
+  border-radius: 10px;
+  min-height: 39px;
+}
+.ui-select-trigger > span:last-child {
+  transition: transform 0.18s;
+}
+.ui-select-trigger[data-state='open'] > span:last-child {
+  transform: rotate(180deg);
+}
+html[data-theme] .ui-select-trigger[data-empty='true'] > span:first-child {
+  color: var(--muted);
+  font-weight: 430;
+}
+html[data-theme] .ui-select-content {
+  --menu-width: min(
+    var(--radix-select-content-available-width),
+    max(var(--radix-select-trigger-width), 320px)
+  );
+  min-width: min(var(--radix-select-trigger-width), var(--radix-select-content-available-width));
+  max-width: var(--menu-width);
+  border-color: var(--form-edge);
+  padding: 6px;
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+.ui-select-content .ui-select-viewport {
+  max-height: min(380px, calc(var(--radix-select-content-available-height) - 16px));
+  max-width: calc(var(--menu-width) - 14px);
+}
+html[data-theme] .ui-select-item {
+  min-width: 0;
+  gap: 16px;
+  min-height: 38px;
+  line-height: 1.4;
+  transition: background-color 0.13s;
+}
+.ui-select-item > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .ui-select-item[data-state='checked'] {
+  font-weight: 580;
+  color: var(--accent-text);
+}
+html[data-theme] .ui-select-item[data-highlighted] {
+  outline: none;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+html[data-theme] .ui-select-item[data-state='checked'] svg {
+  color: var(--accent-text);
+}
+html[data-theme] .ui-select-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  html[data-theme] .ui-select-item {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] :is(.exp-wizard, .ui-select-content, .ui-select-field, .ui-modal) * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.form-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+  line-height: 1.4;
+}
+.form-caption label,
+html[data-theme] .record-form .form-caption label {
+  margin: 0;
+  display: block;
+  font-size: 14px;
+  font-weight: 570;
+  color: var(--ink);
+}
+.form-caption > span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--status-negative);
+  margin-left: -3px;
+  vertical-align: 1px;
+}
+.form-caption small {
+  color: var(--muted);
+  font:
+    500 11.5px/1.35 ui-monospace,
+    monospace;
+  margin-left: auto;
+  letter-spacing: 0.01em;
+}
+.form-caption small[data-limit='true'] {
+  color: var(--status-attention);
+}
+.record-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+  min-width: 0;
+}
+.record-summary {
+  display: flex;
+  gap: 11px;
+  border: 1px solid var(--form-edge);
+  background: linear-gradient(109deg, var(--accent-soft), transparent), var(--field);
+  border-radius: 12px;
+  padding: 15px;
+  line-height: 1.55;
+}
+.record-summary strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 580;
+}
+.record-summary > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+.record-form .record-summary p {
+  font-size: 13px;
+  margin: 3px 0 0;
+  color: var(--muted);
+}
+.record-form [role='alert'] {
+  margin: 0;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--status-negative);
+  background: var(--status-negative-bg);
+}
+.record-field {
+  display: grid;
+  gap: 8px;
+}
+html[data-theme] .ui-modal .record-field :is(input, textarea) {
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--form-field);
+  border: 1px solid var(--form-edge);
+  color: var(--ink);
+  padding: 10px 12px;
+  line-height: 1.55;
+  border-radius: 10px;
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+}
+html[data-theme] .ui-modal .record-field :is(input, textarea):focus {
+  border-color: var(--form-accent);
+  box-shadow: 0 0 0 3px var(--form-ring);
+}
+.record-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.record-form .record-actions button {
+  min-height: 40px;
+  min-width: 76px;
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+.record-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+@media (max-width: 560px) {
+  html[data-theme] .ui-modal .record-field :is(input, textarea) {
+    font-size: 16px;
+  }
+  .record-form .record-actions button {
+    min-height: 44px;
+  }
+}
+html[data-theme] .ui-modal.wf-modal.wf-designer {
+  overflow: auto;
+  max-height: calc(100dvh - 34px);
+}
+html[data-theme] .accs-browser :is(.ac-library, .ac-preview) select,
+html[data-theme] .scenario .sim-limit select,
+html[data-theme] .ms-studio :is(select.ms-source-choice, .ms-planline select) {
+  appearance: none;
+  border: 1px solid var(--form-edge);
+  border-radius: 9px;
+  background-color: var(--form-field);
+  background-image:
+    linear-gradient(45deg, transparent 46%, var(--muted) 48% 61%, transparent 63%),
+    linear-gradient(-45deg, transparent 46%, var(--muted) 48% 61%, transparent 63%);
+  background-position:
+    right 15px center,
+    right 10px center;
+  background-size: 6px 7px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+html[data-theme] :is(.accs-browser, .scenario .sim-limit, .ms-studio) select:focus-visible,
+html[data-theme] .accs-browser .ac-search:focus-within {
+  box-shadow: 0 0 0 3px var(--form-ring);
+  outline: 2px solid transparent;
+  border-color: var(--form-accent);
+}
+html[data-theme] .accs-browser .ac-search input:focus {
+  outline: none;
+  box-shadow: none;
+}
+html[data-theme] :is(.accs-browser, .scenario .sim-limit, .ms-studio) option {
+  background-color: var(--panel-solid);
+  color: var(--ink);
+}
+html[data-theme] #smiles-panel .smiles-studio textarea:focus,
+html[data-theme] .exp-draft-picker .exp-material-search input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--form-accent);
+  box-shadow: 0 0 0 3px var(--form-ring);
+}
+html[data-theme] #smiles-panel .smiles-studio textarea[aria-invalid='true'],
+html[data-theme] .exp-basic-form input[aria-invalid='true']:focus,
+html[data-theme] .exp-stock-field input[aria-invalid='true']:focus,
+html[data-theme] .rs-modal #rs-target-smiles[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--status-negative) 70%, var(--line));
+  --form-ring: color-mix(in srgb, var(--status-negative) 16%, transparent);
+}
+html[data-theme] .ms-studio :is(select.ms-source-choice, .ms-planline select) {
+  background-color: var(--ms-surface);
+  color: var(--ms-strong);
+  --muted: var(--ms-muted);
+  border-color: var(--ms-border);
+}
+html[data-theme] .ms-studio :is(select.ms-source-choice, .ms-planline select) option {
+  background: var(--ms-surface);
+  color: var(--ms-text);
+}

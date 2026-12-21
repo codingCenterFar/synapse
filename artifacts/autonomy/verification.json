@@ -1,0 +1,454 @@
+{
+  "scope": "Isolated Chrome, local route inference and offline evidence. ACCS, reviewer responses and notification gateway simulated on loopback. offline=true means the test browser was closed.",
+  "recording": {
+    "passed": true,
+    "stage": "撤销等待处理中的单独授权，确认达标主线不再提交",
+    "result": {
+      "submissions": [
+        {
+          "id": 7303,
+          "origin": 7302,
+          "round": 2,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T03:03:49.891Z",
+          "offline": true
+        },
+        {
+          "id": 7304,
+          "origin": 7303,
+          "round": 3,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T03:04:15.810Z",
+          "offline": true
+        }
+      ],
+      "lookups": 0,
+      "frames": 53,
+      "notices": 1,
+      "offlineDraftReads": {
+        "7303": 3,
+        "7304": 2
+      },
+      "offlineResultReads": {
+        "7301": 6,
+        "7302": 11,
+        "7303": 6,
+        "7304": 1
+      },
+      "revoked": 7301,
+      "jobs": [
+        {
+          "experimentId": 7301,
+          "actual": 68,
+          "round": 1,
+          "state": "attention",
+          "goal": {
+            "operator": "gte",
+            "value": 80
+          },
+          "usedRounds": 0,
+          "maxRounds": 3,
+          "budgetCents": 50000,
+          "roundCents": 12500,
+          "committedCents": 0,
+          "reservedCents": 0
+        },
+        {
+          "experimentId": 7302,
+          "actual": 62,
+          "round": 1,
+          "dispatch": "linked",
+          "linkedId": 7303,
+          "state": "achieved",
+          "goal": {
+            "operator": "gte",
+            "value": 80
+          },
+          "usedRounds": 2,
+          "maxRounds": 3,
+          "budgetCents": 50000,
+          "roundCents": 12500,
+          "committedCents": 25000,
+          "reservedCents": 0
+        },
+        {
+          "experimentId": 7303,
+          "actual": 59,
+          "round": 2,
+          "dispatch": "linked",
+          "linkedId": 7304,
+          "state": "achieved",
+          "goal": {
+            "operator": "gte",
+            "value": 80
+          },
+          "usedRounds": 2,
+          "maxRounds": 3,
+          "budgetCents": 50000,
+          "roundCents": 12500,
+          "committedCents": 25000,
+          "reservedCents": 0
+        },
+        {
+          "experimentId": 7304,
+          "actual": 86,
+          "round": 3,
+          "state": "achieved",
+          "goal": {
+            "operator": "gte",
+            "value": 80
+          },
+          "usedRounds": 2,
+          "maxRounds": 3,
+          "budgetCents": 50000,
+          "roundCents": 12500,
+          "committedCents": 25000,
+          "reservedCents": 0
+        }
+      ]
+    },
+    "modelCalls": [
+      {
+        "slot": "S1",
+        "at": "2026-12-20T03:03:44.337Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T03:03:44.644Z",
+        "offline": true,
+        "choice": "Steps"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T03:03:46.837Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T03:03:47.141Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T03:04:12.777Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T03:04:13.084Z",
+        "offline": true,
+        "choice": "Evidence"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-20T03:03:45.332Z",
+        "kind": "decision",
+        "task": "DFB27FA9",
+        "offline": true
+      }
+    ],
+    "shots": [
+      {
+        "name": "01-real-branches",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "04-binding",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "05-autonomy-paused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "#7301 · 第 1 轮 · 暂停自主研究"
+      },
+      {
+        "name": "06-autonomy-amended",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "#7301 · 第 1 轮 · 更新授权范围 · 等待本轮 ACCS 实测。"
+      },
+      {
+        "name": "08-autonomy-policy",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "#7301 · 第 1 轮 · 更新授权范围 · 等待本轮 ACCS 实测。"
+      },
+      {
+        "name": "09-autonomy-active",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "#7302 · 第 1 轮 · 开启自主研究 · 等待本轮 ACCS 实测。"
+      },
+      {
+        "name": "10-autonomy-achieved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "10b-report",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "11-autonomy-lineage",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "12-autonomy-exception",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "13-autonomy-attention",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "14-autonomy-reserved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "#7302 · 第 1 轮 · 授权范围内 · 已预留 125.00 元，准备提交第 2 轮。"
+      },
+      {
+        "name": "15-autonomy-growth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7303 · 第 2 轮 · 已接续第 3 轮 · ACCS #7304"
+      },
+      {
+        "name": "16-autonomy-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "17-autonomy-mobile-panel",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "18-autonomy-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7304 · 第 3 轮 · 收到实测 · 收率 86 %。相对预测 +1 个百分点，在容差内。达到目标 · 实测已达到研究目标，停止新增实验。"
+      },
+      {
+        "name": "19-autonomy-revoked",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "spatial",
+        "timeline": "#7301 · 第 1 轮 · 撤销自主授权"
+      }
+    ],
+    "requests": [
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/evidence",
+      "/__synapse/station/login",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "independentRun": {
+    "submissions": [
+      {
+        "id": 7303,
+        "origin": 7302,
+        "round": 2,
+        "steps": 1,
+        "sources": 8,
+        "at": "2026-12-20T03:04:03.011Z",
+        "offline": true
+      },
+      {
+        "id": 7304,
+        "origin": 7303,
+        "round": 3,
+        "steps": 1,
+        "sources": 8,
+        "at": "2026-12-20T03:04:28.773Z",
+        "offline": true
+      }
+    ],
+    "lookups": 0,
+    "frames": 53,
+    "notices": 1,
+    "offlineDraftReads": {
+      "7303": 3,
+      "7304": 2
+    },
+    "offlineResultReads": {
+      "7301": 6,
+      "7302": 11,
+      "7303": 6,
+      "7304": 1
+    },
+    "revoked": 7301,
+    "jobs": [
+      {
+        "experimentId": 7301,
+        "actual": 68,
+        "round": 1,
+        "state": "attention",
+        "goal": {
+          "operator": "gte",
+          "value": 80
+        },
+        "usedRounds": 0,
+        "maxRounds": 3,
+        "budgetCents": 50000,
+        "roundCents": 12500,
+        "committedCents": 0,
+        "reservedCents": 0
+      },
+      {
+        "experimentId": 7302,
+        "actual": 62,
+        "round": 1,
+        "dispatch": "linked",
+        "linkedId": 7303,
+        "state": "achieved",
+        "goal": {
+          "operator": "gte",
+          "value": 80
+        },
+        "usedRounds": 2,
+        "maxRounds": 3,
+        "budgetCents": 50000,
+        "roundCents": 12500,
+        "committedCents": 25000,
+        "reservedCents": 0
+      },
+      {
+        "experimentId": 7303,
+        "actual": 59,
+        "round": 2,
+        "dispatch": "linked",
+        "linkedId": 7304,
+        "state": "achieved",
+        "goal": {
+          "operator": "gte",
+          "value": 80
+        },
+        "usedRounds": 2,
+        "maxRounds": 3,
+        "budgetCents": 50000,
+        "roundCents": 12500,
+        "committedCents": 25000,
+        "reservedCents": 0
+      },
+      {
+        "experimentId": 7304,
+        "actual": 86,
+        "round": 3,
+        "state": "achieved",
+        "goal": {
+          "operator": "gte",
+          "value": 80
+        },
+        "usedRounds": 2,
+        "maxRounds": 3,
+        "budgetCents": 50000,
+        "roundCents": 12500,
+        "committedCents": 25000,
+        "reservedCents": 0
+      }
+    ]
+  }
+}

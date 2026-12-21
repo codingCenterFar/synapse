@@ -1,0 +1,538 @@
+{
+  "scope": "Local Chrome and real local inference / evidence. Isolated ACCS, model replies and webhooks. No production writes.",
+  "recording": {
+    "passed": true,
+    "stage": "在工作台打开第二份待审草稿",
+    "result": {
+      "submissions": [
+        {
+          "id": 7303,
+          "origin": 7302,
+          "round": 2,
+          "steps": 1,
+          "sources": 8
+        },
+        {
+          "id": 7304,
+          "origin": 7303,
+          "round": 3,
+          "steps": 1,
+          "sources": 8
+        }
+      ],
+      "lookups": 1,
+      "frames": 61,
+      "notices": 11,
+      "jobs": [
+        {
+          "experimentId": 7301,
+          "phase": "aligned",
+          "round": 1,
+          "expected": 85,
+          "actual": 84,
+          "reviewers": 0
+        },
+        {
+          "experimentId": 7302,
+          "phase": "draft",
+          "round": 1,
+          "dispatch": "linked",
+          "linkedId": 7303,
+          "expected": 85,
+          "actual": 62,
+          "direction": "Evidence",
+          "reviewers": 2,
+          "steps": 1
+        },
+        {
+          "experimentId": 7303,
+          "phase": "draft",
+          "round": 2,
+          "dispatch": "linked",
+          "linkedId": 7304,
+          "expected": 85,
+          "actual": 68,
+          "direction": "Steps",
+          "reviewers": 2,
+          "steps": 1
+        },
+        {
+          "experimentId": 7304,
+          "phase": "watching",
+          "round": 3,
+          "reviewers": 0
+        }
+      ]
+    },
+    "modelCalls": [
+      {
+        "slot": "S1",
+        "at": "2026-12-19T10:50:34.969Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T10:50:35.277Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-19T10:50:41.001Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T10:50:41.309Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-19T10:51:33.096Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T10:51:33.403Z",
+        "offline": false,
+        "choice": "Steps"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-19T10:50:34.969Z",
+        "kind": "deviation",
+        "task": "7474E039",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T10:50:35.465Z",
+        "kind": "deviation",
+        "task": "39032CEF",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T10:50:41.001Z",
+        "kind": "approval",
+        "task": "7474E039",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T10:50:44.008Z",
+        "kind": "approval",
+        "task": "39032CEF",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T10:51:05.840Z",
+        "kind": "corrected",
+        "task": "7474E039",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T10:51:13.064Z",
+        "kind": "blocked",
+        "task": "39032CEF",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T10:51:28.081Z",
+        "kind": "linked",
+        "task": "39032CEF",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T10:51:33.096Z",
+        "kind": "deviation",
+        "task": "4B07744D",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T10:51:34.095Z",
+        "kind": "decision",
+        "task": "4B07744D",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T10:51:38.111Z",
+        "kind": "approval",
+        "task": "4B07744D",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T10:51:47.143Z",
+        "kind": "linked",
+        "task": "4B07744D",
+        "offline": false
+      }
+    ],
+    "shots": [
+      {
+        "name": "01-real-branches",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "04-binding",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "05-two-running",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 已接入 #7302 · RUNNING"
+      },
+      {
+        "name": "06-paused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 已暂停查询与后台研究。"
+      },
+      {
+        "name": "07-running",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 恢复值守，正在重新验证。"
+      },
+      {
+        "name": "08-resumed-drafts",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "09-history",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 研究报告"
+      },
+      {
+        "name": "10-replay",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 1,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 已接入 #7301 · RUNNING"
+      },
+      {
+        "name": "11-notices",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "12-second",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "13-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "14-corrected",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "15-independent",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "22-review",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "23-mobile-review",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "24-uncertain",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 提交结果未确认，保留原请求号，只查询回执，不会重复创建。"
+      },
+      {
+        "name": "25-reconnected",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 已接续第 2 轮 · ACCS #7303"
+      },
+      {
+        "name": "26-child",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 已接续第 2 轮 · ACCS #7303"
+      },
+      {
+        "name": "17-decision",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 复盘意见存在分歧或保留，请指定下一轮方向。"
+      },
+      {
+        "name": "18-next",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "21-close-up",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "19-lineage",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "20-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "27-repeat",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步方案待审核，确认后提交 ACCS"
+      },
+      {
+        "name": "28-progress",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 已锁定审核版本，正在提交 ACCS 草稿。"
+      },
+      {
+        "name": "31-growing",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 已接续第 3 轮 · ACCS #7304"
+      },
+      {
+        "name": "29-third-round",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 4,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 已接续第 3 轮 · ACCS #7304"
+      },
+      {
+        "name": "30-inspect",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 已接续第 3 轮 · ACCS #7304"
+      },
+      {
+        "name": "16-draft",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0
+      }
+    ],
+    "requests": [
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/evidence",
+      "/__synapse/station/login",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "secondCheck": {
+    "submissions": [
+      {
+        "id": 7303,
+        "origin": 7302,
+        "round": 2,
+        "steps": 1,
+        "sources": 8
+      },
+      {
+        "id": 7304,
+        "origin": 7303,
+        "round": 3,
+        "steps": 1,
+        "sources": 8
+      }
+    ],
+    "lookups": 1,
+    "frames": 61,
+    "notices": 11,
+    "jobs": [
+      {
+        "experimentId": 7301,
+        "phase": "aligned",
+        "round": 1,
+        "expected": 85,
+        "actual": 84,
+        "reviewers": 0
+      },
+      {
+        "experimentId": 7302,
+        "phase": "draft",
+        "round": 1,
+        "dispatch": "linked",
+        "linkedId": 7303,
+        "expected": 85,
+        "actual": 62,
+        "direction": "Evidence",
+        "reviewers": 2,
+        "steps": 1
+      },
+      {
+        "experimentId": 7303,
+        "phase": "draft",
+        "round": 2,
+        "dispatch": "linked",
+        "linkedId": 7304,
+        "expected": 85,
+        "actual": 68,
+        "direction": "Steps",
+        "reviewers": 2,
+        "steps": 1
+      },
+      {
+        "experimentId": 7304,
+        "phase": "watching",
+        "round": 3,
+        "reviewers": 0
+      }
+    ]
+  }
+}

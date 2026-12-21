@@ -5,7 +5,7 @@ import http from 'node:http';
 import https from 'node:https';
 import { Readable } from 'node:stream';
 import test from 'node:test';
-import { languageConfig, probeLanguage, runEnterprise } from './enterprise-llm.mjs';
+import { discoverLanguage, languageConfig, probeLanguage, runEnterprise } from './enterprise-llm.mjs';
 
 const official = 'https://api.deepseek.com';
 const secret = 'test-only-placeholder';
@@ -32,7 +32,11 @@ function transport(t) {
     t.mock.method(client, 'request', (options, respond) => {
       const request = new EventEmitter();
       request.end = (raw) => {
-        calls.push({ secure: client === https, options, payload: JSON.parse(raw) });
+        calls.push({
+          secure: client === https,
+          options,
+          payload: raw === undefined ? undefined : JSON.parse(raw),
+        });
         const { status = 200, type = 'application/json', body, error } = mock.response();
         if (error) return request.emit('error', error);
         const res = Readable.from([Buffer.from(body)]);
@@ -250,4 +254,82 @@ test('cloud reuses one destination for tool selection and answer, suppressing th
   assert.match(JSON.stringify(events), /DeepSeek 官方模型/);
   assert.doesNotMatch(JSON.stringify(events), /内网|hidden/);
   assert.deepEqual(events.at(-1), ['delta', '回答']);
+});
+
+test('automated branch decisions never resolve or contact the cloud even with a configured key', async (t) => {
+  const mock = transport(t);
+  await rejected(
+    runEnterprise(config(), { purpose: 'study' }, new AbortController().signal, () => {}),
+    'restricted',
+  );
+  assert.equal(mock.lookup.mock.calls.length, 0);
+  assert.equal(mock.calls.length, 0);
+});
+
+test('the public cloud is unavailable for team design and member discussions', async (t) => {
+  const mock = transport(t);
+  await rejected(
+    runEnterprise(config(), { purpose: 'council' }, new AbortController().signal, () => {}),
+    'restricted',
+  );
+  assert.equal(mock.lookup.mock.calls.length, 0);
+  assert.equal(mock.calls.length, 0);
+});
+
+test('model discovery refuses public and mixed records and pins the fallback to the first private DNS lookup', async (t) => {
+  const mock = transport(t);
+  const upstream = config('compatible', 'https://lab.invalid:8443/edge/v1');
+  await rejected(discoverLanguage(config()), 'restricted');
+  await rejected(discoverLanguage(upstream), 'restricted');
+  mock.records = ['192.168.1.20', '1.1.1.1'];
+  await rejected(discoverLanguage(upstream), 'restricted');
+  assert.equal(mock.calls.length, 0);
+  const before = mock.lookup.mock.calls.length;
+  mock.records = ['192.168.1.20'];
+  mock.response = () => {
+    mock.records = ['1.1.1.1'];
+    return mock.calls.length === 1
+      ? { body: '{}', status: 405 }
+      : { body: JSON.stringify({ model: 'lab/specialist' }) };
+  };
+  assert.deepEqual(await discoverLanguage(upstream), ['lab/specialist']);
+  assert.equal(mock.lookup.mock.calls.length, before + 1);
+  assert.equal(mock.calls.length, 2);
+  const [get, post] = mock.calls;
+  assert.equal(get.options.method, 'GET');
+  assert.equal(get.options.path, '/edge/v1/models');
+  assert.equal(get.payload, undefined);
+  assert.equal(post.options.method, 'POST');
+  assert.equal(post.options.path, '/edge/v1/chat/completions');
+  assert.ok(!Object.hasOwn(post.payload, 'model'));
+  for (const { options } of mock.calls) {
+    assert.equal(options.hostname, '192.168.1.20');
+    assert.equal(options.servername, 'lab.invalid');
+    assert.equal(options.rejectUnauthorized, true);
+    assert.equal(options.headers.Host, 'lab.invalid:8443');
+    assert.ok(options.headers.Authorization === 'Bearer ' + secret);
+  }
+});
+test('model discovery bounds the response and never follows redirects or retries rejected credentials', async (t) => {
+  const mock = transport(t);
+  mock.records = ['10.0.1.1'];
+  const upstream = config('compatible', 'http://lab.invalid/v1');
+  mock.response = () => ({
+    body: JSON.stringify({ models: Array.from({ length: 140 }, (_, i) => ({ name: 'chat-' + i })) }),
+  });
+  const names = await discoverLanguage(upstream);
+  assert.equal(names.length, 128);
+  assert.equal(names.at(-1), 'chat-127');
+  for (const [status, code] of [
+    [301, 'restricted'],
+    [403, 'auth'],
+    [429, 'rate'],
+    [503, 'network'],
+  ]) {
+    mock.response = () => ({ status, body: secret });
+    await rejected(discoverLanguage(upstream), code);
+  }
+  mock.response = () => ({ body: 'x'.repeat(1024 * 1024 + 1) });
+  await rejected(discoverLanguage(upstream), 'format');
+  assert.equal(mock.calls.length, 6);
 });

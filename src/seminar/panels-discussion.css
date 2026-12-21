@@ -1,0 +1,392 @@
+.sd-panel,
+.sd-panel * {
+  box-sizing: border-box;
+}
+.sd-panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.58;
+  color: var(--ink);
+  overflow: hidden;
+  container: discussion / inline-size;
+  overflow-wrap: anywhere;
+}
+.sd-panel > header,
+.sd-panel > footer,
+.sd-nav {
+  flex: none;
+}
+.sd-panel > header {
+  display: grid;
+  gap: 9px;
+}
+.sd-panel small,
+.sd-panel footer,
+.sd-panel p {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.sd-panel :is(h3, h4, p) {
+  margin: 0;
+}
+.sd-panel svg {
+  flex: none;
+}
+.sd-panel button:not(.ps-button),
+.sd-panel summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  min-width: 0;
+  cursor: pointer;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  border: none;
+  background: none;
+}
+.sd-panel summary::-webkit-details-marker {
+  display: none;
+}
+.sd-panel button:not(.ps-button):enabled:hover,
+.sd-panel summary:hover {
+  color: var(--pc);
+}
+.sd-panel :disabled {
+  cursor: default;
+}
+.sd-panel :is(summary, button, select):focus-visible {
+  outline: 2px solid var(--pa);
+  outline-offset: 2px;
+}
+.sd-row,
+.sd-row > b,
+.sd-seats,
+.sd-panel article > b,
+.sd-panel h3,
+.sd-panel .sd-caution,
+.sd-quotes button span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sd-row,
+.sd-seats {
+  flex-wrap: wrap;
+}
+.sd-row {
+  justify-content: space-between;
+}
+.sd-row > b,
+.sd-panel h3 {
+  font-size: 13px;
+}
+.sd-row svg,
+.sd-panel h3 svg {
+  color: var(--pc);
+}
+.sd-seats small {
+  margin-left: auto;
+}
+.sd-panel .sd-seats button,
+.sd-panel .sd-agent b {
+  display: grid;
+  place-items: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  background: var(--field);
+  color: var(--pa);
+  font-size: 11px;
+  font-weight: 640;
+}
+.sd-panel .sd-seats button[aria-pressed='true'],
+.sd-panel .sd-agent[aria-pressed='true'] b {
+  border-color: var(--pa);
+  background: var(--ps-tint);
+}
+.sd-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  background: var(--field);
+  border-radius: 11px;
+  border: 1px solid var(--ps-line);
+  margin: 11px 0 7px;
+}
+.sd-panel .sd-nav button {
+  min-height: 31px;
+  justify-content: center;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.sd-panel .sd-nav [aria-pressed='true'] {
+  background: var(--ps-tint);
+  color: var(--pa);
+  border-color: color-mix(in srgb, var(--pa) 30%, transparent);
+}
+.sd-nav small {
+  font-size: 10px;
+  color: inherit;
+}
+.sd-scroll,
+.sd-panel article,
+.sd-quotes,
+.sd-fragment,
+.sd-empty {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+.sd-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scroll-padding: 9px;
+  padding: 4px 3px;
+  gap: 11px;
+}
+.sd-panel article,
+.sd-instruction,
+.sd-caution {
+  background: var(--field);
+  border: 1px solid var(--ps-line);
+  border-radius: 13px;
+  padding: 12px;
+}
+.sd-panel [data-focus='true'] {
+  border-color: var(--pa);
+  background: linear-gradient(125deg, var(--ps-tint), transparent), var(--field);
+}
+.sd-panel article .sd-agent {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.sd-panel article .sd-title {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.sd-panel button.sd-link {
+  color: var(--pa);
+  font-size: 11.5px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.sd-panel :is(summary, h4) {
+  font-size: 11.5px;
+  color: var(--pa);
+  font-weight: 610;
+}
+.sd-panel summary::before {
+  content: '›';
+  font-size: 14px;
+}
+.sd-panel details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.sd-panel h4 {
+  margin: 4px 0 -5px;
+}
+.sd-panel article p {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+  line-height: 1.66;
+}
+.sd-panel code {
+  display: block;
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+  color: var(--muted);
+  margin-top: 4px;
+  user-select: text;
+}
+.sd-chemical {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  padding: 5px 3px;
+  border-radius: 10px;
+  background: linear-gradient(115deg, var(--ps-tint), color-mix(in srgb, var(--pc) 6%, var(--ps-plate)));
+  color: var(--pc);
+}
+.sd-panel .molecule-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  max-width: 100%;
+  background: none;
+  text-align: center;
+  font-size: 11px;
+}
+.sd-panel .molecule-view svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+html[data-theme='dark'] .sd-panel .molecule-view [stroke='rgb(0,0,0)'] {
+  stroke: #e0e9ff;
+}
+html[data-theme='dark'] .sd-panel .molecule-view [fill='rgb(0,0,0)'] {
+  fill: #e0e9ff;
+}
+html[data-theme='dark'] .sd-panel .molecule-view [fill='rgb(255,13,13)'] {
+  fill: #ff998c;
+}
+.sd-reading,
+.sd-original {
+  border-block-start: 1px solid var(--ps-line);
+  padding-top: 7px;
+}
+.sd-panel .sd-reading summary {
+  flex-wrap: wrap;
+  color: var(--ink);
+  font-weight: 510;
+}
+.sd-reading b {
+  margin-left: auto;
+  color: var(--pc);
+  font-size: 12px;
+}
+.sd-original p {
+  margin-top: 6px;
+}
+.sd-quotes {
+  gap: 5px;
+}
+.sd-panel .sd-citation button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 10px;
+  gap: 4px;
+  border-left: 2px solid var(--pc);
+  border-radius: 2px 8px 8px 2px;
+  background: color-mix(in srgb, var(--pc) 6%, var(--ps-plate));
+}
+.sd-citation button span {
+  font-size: 11px;
+  color: var(--pc);
+  font-weight: 580;
+}
+.sd-panel .sd-citation[data-valid='false'] button {
+  border-color: var(--pb);
+}
+.sd-citation[data-valid='false'] span {
+  color: var(--pb);
+}
+.sd-citation q {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.sd-fragment {
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-plate);
+}
+.sd-fragment p,
+.sd-panel .sd-original-text {
+  white-space: pre-wrap;
+  user-select: text;
+}
+.sd-fragment mark {
+  background: color-mix(in srgb, var(--pb) 16%, transparent);
+  color: var(--pb);
+}
+.sd-panel > footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--ps-line);
+  font-size: 11px;
+}
+.sd-empty {
+  padding: 30px 12px;
+  text-align: center;
+  justify-items: center;
+  color: var(--muted);
+}
+.sd-panel .sd-caution,
+.sd-panel .sd-dispute {
+  color: var(--pb);
+  background: color-mix(in srgb, currentColor 6%, var(--field));
+  border-color: color-mix(in srgb, currentColor 35%, var(--ps-line));
+  font-size: 12px;
+}
+.sd-panel .sd-dispute select {
+  font: inherit;
+  color: var(--ink);
+  padding: 9px 8px;
+  background: var(--ps-plate);
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  width: 100%;
+}
+.sd-winner > b,
+.sd-panel [data-verdict='support'] {
+  color: var(--pc);
+}
+.sd-panel [data-verdict='reject'] {
+  color: var(--ps-alert);
+}
+.sd-panel [data-verdict='revise'] {
+  color: var(--pb);
+}
+.sd-panel .sd-winner {
+  border-color: color-mix(in srgb, var(--pc) 41%, var(--ps-line));
+}
+.sd-panel .sd-tally button {
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--ps-line);
+}
+.sd-tally strong {
+  color: var(--pc);
+  white-space: nowrap;
+}
+@container discussion (max-width:300px) {
+  .sd-nav small {
+    display: none;
+  }
+  .sd-panel .sd-nav button {
+    font-size: 11px;
+  }
+  .sd-panel article {
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sd-fragment {
+    animation: sd-reveal 0.22s ease-out;
+  }
+  @keyframes sd-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

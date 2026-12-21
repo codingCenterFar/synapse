@@ -1,0 +1,654 @@
+.assistant-panel button.fa-open {
+  margin-left: auto;
+  flex: none;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--ai-line);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.fa-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  --fa-wash: color-mix(in srgb, var(--online) 7%, transparent);
+  --fa-border: color-mix(in srgb, var(--online) 24%, var(--line));
+  overflow-wrap: anywhere;
+}
+.fa-pane :is(p, h2, h3, dl, dd) {
+  margin: 0;
+}
+.fa-pane h3 {
+  font-size: 14px;
+  font-weight: 630;
+  line-height: 1.45;
+}
+.fa-pane :is(p, small) {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.fa-pane button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.fa-pane
+  :is(
+    .fa-heading,
+    .fa-state,
+    .fa-section,
+    .fa-foot label,
+    .fa-foot small,
+    .fa-foot > div,
+    .fa-change > div:first-child,
+    .fa-change label,
+    .fa-input > div,
+    .fa-input span,
+    .fa-error
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fa-pane .fa-heading {
+  margin: 0 var(--pad);
+  padding: 10px;
+  flex: none;
+  border-radius: 13px;
+  border: 1px solid var(--ai-line);
+  background: linear-gradient(105deg, var(--accent-soft), var(--fa-wash)), var(--form-field);
+}
+.fa-heading > button {
+  flex: none;
+  width: 31px;
+  height: 34px;
+  color: var(--accent-text);
+}
+.fa-heading div {
+  min-width: 0;
+}
+.fa-heading small {
+  font-size: 11px;
+}
+.fa-heading small span {
+  opacity: 0.5;
+  margin: 0 2px;
+}
+.fa-heading h2 {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fa-state {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  padding: 3px 6px;
+  color: var(--muted);
+}
+.fa-state i {
+  display: block;
+  background: currentColor;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+.fa-state[data-review='true'] {
+  color: var(--online);
+}
+.fa-state[data-review='true'] i {
+  box-shadow: 0 0 8px var(--online);
+}
+.fa-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ai-line) transparent;
+  padding: 18px var(--pad) 16px;
+}
+.fa-intro {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  margin: 2px 0 19px;
+}
+.fa-intro h3 {
+  font-size: 16px;
+}
+.fa-intro p {
+  grid-column: 2;
+}
+.fa-intro > span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--online);
+  border-radius: 13px;
+  border: 1px solid var(--fa-border);
+  background: linear-gradient(125deg, var(--fa-wash), var(--ai-wash));
+}
+.fa-intro svg {
+  width: 19px;
+  height: 19px;
+}
+.fa-list div {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 2px;
+}
+.fa-list dt {
+  color: var(--muted);
+}
+.fa-list dd {
+  white-space: pre-wrap;
+}
+.fa-section {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.fa-section strong {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--online);
+}
+.fa-diffs {
+  display: grid;
+  gap: 8px;
+}
+.fa-change {
+  background: linear-gradient(100deg, var(--ai-wash), var(--fa-wash));
+  padding: 6px 11px 7px;
+  border-radius: 11px;
+  border: 1px solid var(--fa-border);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.fa-change[data-checked='false'] {
+  border-color: var(--line);
+  background: var(--form-field);
+}
+.fa-change[data-checked='false'] :is(.fa-delta, label, .fa-delta strong) {
+  color: var(--muted);
+}
+.fa-change label {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 27px;
+}
+.fa-pane input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex: none;
+  cursor: pointer;
+  margin: 0;
+}
+.fa-change small {
+  margin-left: auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.fa-change button:not(.fa-delta) {
+  width: 27px;
+  height: 27px;
+  color: var(--accent-text);
+  flex: none;
+}
+.assistant-panel button.fa-delta {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  min-height: 29px;
+  grid-template-columns: minmax(0, 0.92fr) 17px minmax(0, 1.08fr) 16px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.fa-delta span {
+  color: var(--muted);
+}
+.fa-delta svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-text);
+}
+.fa-delta strong {
+  font-weight: 600;
+  color: var(--online);
+}
+.fa-note {
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fa-review + .fa-compose {
+  margin-top: 16px;
+}
+.fa-compose > label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.fa-input {
+  border: 1px solid var(--form-edge);
+  border-radius: 13px;
+  padding: 11px;
+  background: var(--form-field);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.fa-input:focus-within {
+  border-color: var(--form-accent);
+  box-shadow: 0 0 0 3px var(--form-ring);
+}
+.fa-input textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+  caret-color: var(--accent-text);
+  resize: vertical;
+  max-height: 28vh;
+  min-height: 45px;
+  margin: 0;
+  padding: 1px;
+  outline: none;
+  box-shadow: none;
+}
+.fa-input textarea::placeholder {
+  color: var(--muted);
+}
+.fa-input > div {
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+.fa-input span {
+  font-size: 12px;
+  color: var(--accent-text);
+  margin-right: auto;
+}
+.fa-input button,
+.fa-empty button {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 6px 11px;
+  font-weight: 560;
+}
+.fa-input .fa-model {
+  margin-right: auto;
+  color: var(--accent-text);
+  background: var(--ai-wash);
+}
+.fa-compose > small {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.fa-error {
+  margin-top: 9px;
+  color: var(--status-negative);
+  font-size: 12px;
+}
+.fa-error svg,
+.fa-foot svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.fa-pane .fa-suggest {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 11px;
+  padding: 11px 13px;
+  margin-top: 14px;
+  background: linear-gradient(108deg, var(--accent-soft), var(--ai-wash));
+  text-align: left;
+  border: 1px solid var(--ai-line);
+  border-radius: 12px;
+  font-weight: 590;
+  font-size: 13px;
+}
+.fa-suggest small {
+  display: block;
+  font-weight: 420;
+  margin-top: 2px;
+}
+.fa-suggest svg {
+  color: var(--accent-text);
+}
+.fa-suggest svg:last-child {
+  margin-left: auto;
+}
+.fa-fields {
+  margin-top: 15px;
+}
+.fa-fields .fa-expand {
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 30px;
+}
+.fa-expand[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.fa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.fa-chips button {
+  min-height: 31px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--ai-wash);
+  border: 1px solid var(--line);
+  text-align: left;
+  max-width: 100%;
+}
+.fa-chips i {
+  color: var(--status-negative);
+}
+.fa-fields input {
+  background: var(--form-field);
+  border: 1px solid var(--form-edge);
+  border-radius: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--ink);
+  margin: 4px 0;
+  font-size: 13px;
+}
+.fa-fields:has([aria-expanded='true']) .fa-chips button {
+  flex: 1 0 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.fa-chips small {
+  font-size: 11px;
+  margin-left: auto;
+}
+.fa-foot {
+  flex: none;
+  padding: 12px var(--pad) calc(15px + env(safe-area-inset-bottom));
+  background: var(--ai-wash);
+  border-top: 1px solid var(--line);
+}
+.fa-foot label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fa-foot small {
+  font-size: 11px;
+}
+.fa-foot > div {
+  margin-top: 10px;
+}
+.fa-foot button {
+  padding: 8px 14px;
+  min-height: 39px;
+  font-weight: 570;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+.fa-foot .ai-primary {
+  flex: 1;
+}
+.fa-foot .fa-check-current {
+  width: 100%;
+  color: var(--accent-text);
+  border: 1px solid var(--ai-line);
+  background: var(--ai-wash);
+}
+.fa-empty {
+  margin: auto var(--pad);
+  text-align: center;
+  padding: 20px;
+}
+.fa-empty > svg {
+  color: var(--accent-text);
+  width: 35px;
+  height: 35px;
+  margin-bottom: 12px;
+}
+.fa-empty p {
+  margin: 6px 0 18px;
+}
+@media (max-width: 510px) {
+  .fa-input textarea,
+  .fa-fields input {
+    font-size: 16px;
+  }
+  .fa-chips button,
+  .fa-input button {
+    min-height: 37px;
+  }
+  .fa-pane .fa-scroll {
+    padding-top: 14px;
+  }
+  .fa-state {
+    font-size: 11px;
+  }
+}
+.agent-sheet[data-short='true'] .fa-foot {
+  padding-block: 8px;
+}
+.agent-sheet[data-short='true'] .fa-foot small {
+  display: none;
+}
+.agent-sheet[data-short='true'] .fa-heading {
+  padding-block: 3px;
+}
+.agent-sheet[data-short='true'] .fa-foot > div {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fa-pane,
+  .fa-change {
+    animation: ai-arrive 0.22s var(--ease);
+  }
+}
+
+.fa-foot > .fa-error {
+  margin: 0 0 8px;
+}
+.fa-gallery-note {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--ai-line);
+  background: var(--ai-wash);
+  color: var(--muted);
+  margin: 0 0 15px;
+  font-size: 12px;
+}
+html[data-theme] .exp-wizard [data-form-preview='true']:not(:focus) {
+  outline: 1px solid color-mix(in srgb, var(--online) 72%, transparent);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--online) 8%, transparent),
+    0 0 16px color-mix(in srgb, var(--online) 13%, transparent);
+}
+
+/* Resume or ask about the current proposal without duplicating the inspector. */
+.assistant-panel .fa-held {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px var(--pad) 0;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--online) 38%, var(--line));
+  border-radius: 12px;
+  background: linear-gradient(104deg, color-mix(in srgb, var(--online) 9%, transparent), var(--ai-wash));
+}
+.assistant-panel .fa-held button:first-child {
+  text-align: left;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  padding: 3px 4px;
+  min-width: 0;
+}
+.fa-held button:first-child svg {
+  color: var(--online);
+}
+.fa-held span {
+  min-width: 0;
+}
+.fa-held strong,
+.fa-held small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fa-held strong {
+  font-size: 13px;
+  font-weight: 590;
+}
+.fa-held small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.assistant-panel .fa-held button:nth-child(2) {
+  flex: none;
+  min-height: 32px;
+  background: var(--ai-wash);
+  color: var(--accent-text);
+  border: 1px solid var(--ai-line);
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.fa-prompts {
+  padding: 24px 3px;
+}
+.fa-prompts h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.fa-prompts p {
+  margin: 8px 0 15px;
+  color: var(--muted);
+}
+.assistant-panel .fa-prompts button,
+.assistant-panel button.fa-discuss {
+  width: 100%;
+  min-height: 35px;
+  padding: 5px 10px;
+  border: 1px solid var(--ai-line);
+  background: var(--ai-wash);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 560;
+  justify-content: flex-start;
+}
+.assistant-panel button.fa-discuss {
+  margin-top: 9px;
+}
+.fa-prompts button svg:last-child,
+.fa-discuss svg:last-child {
+  margin-left: auto;
+}
+.fa-delta svg:last-child {
+  color: var(--muted);
+}
+.fa-change[data-active='true'] {
+  border-color: var(--online);
+  box-shadow: inset 3px 0 0 var(--online);
+}
+.fa-pane .fa-chips button[data-active='true'] {
+  border-color: var(--online);
+  color: var(--online);
+  background: var(--fa-wash);
+}
+.fa-scroll {
+  scroll-padding-block: 14px;
+}
+.fa-pane[data-mode='review'] .fa-scroll {
+  padding-top: 12px;
+}
+.fa-pane[data-mode='review'] .fa-input {
+  padding: 8px 10px;
+}
+.fa-pane[data-mode='review'] .fa-input textarea {
+  min-height: 34px;
+  max-height: 96px;
+}
+.fa-pane[data-mode='review'] .fa-input > div {
+  margin-top: 2px;
+}
+.fa-pane[data-mode='review'] .fa-fields {
+  margin-top: 9px;
+}
+.fa-pane[data-mode='review'] .fa-foot {
+  padding-top: 10px;
+}
+@media (max-height: 790px) {
+  .fa-pane[data-mode='review'] .fa-foot {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .fa-pane[data-mode='review'] .fa-foot label {
+    margin-bottom: 4px;
+  }
+  .fa-pane[data-mode='review'] .fa-review + .fa-compose {
+    margin-top: 10px;
+  }
+  .fa-pane[data-mode='review'] .fa-diffs {
+    gap: 6px;
+  }
+  .fa-pane[data-mode='review'] .fa-section {
+    margin-bottom: 7px;
+  }
+  .fa-pane[data-mode='review'] .fa-heading {
+    padding-block: 7px;
+  }
+}
+@media (pointer: coarse) {
+  .fa-pane :is(.fa-change label, .fa-change button:not(.fa-delta), button.fa-delta, button.fa-discuss),
+  .assistant-panel .fa-held button:nth-child(2) {
+    min-height: 42px;
+  }
+  .fa-pane .fa-change button:not(.fa-delta) {
+    width: 40px;
+  }
+}
+.agent-sheet[data-short='true'] .fa-held {
+  margin-top: 3px;
+  padding-block: 1px;
+}
+.agent-sheet[data-short='true'] .fa-held small {
+  display: none;
+}
+.ai-turn[data-preview-answer='true'] {
+  padding-block: 12px 10px;
+}
+.ai-turn[data-preview-answer='true'] .ai-question {
+  margin-bottom: 9px;
+}
+.ai-turn[data-preview-answer='true'] .ai-answer p {
+  line-height: 1.6;
+}
+.ai-turn[data-preview-answer='true'] .ai-rows {
+  margin-top: 9px;
+}

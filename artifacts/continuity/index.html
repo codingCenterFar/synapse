@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synapse Studio · 设备编辑实测</title>
+<style>
+:root{color-scheme:dark;--teal:#83e9df;--muted:#a9b9d3;--line:#293854;--txt:#f1f4ff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Microsoft Yahei",sans-serif;background:radial-gradient(ellipse at 8% 0%,#1b284c,transparent 52%),#080e1b;min-height:100vh}
+main{max-width:min(1450px,152vh);padding:22px 24px;margin:auto}
+header,nav,.tools,.chapters,footer,.switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,footer,.tools{justify-content:space-between;gap:14px}
+header{margin-bottom:16px}
+h1{font-size:clamp(17px,2.2vw,23px);margin:0;letter-spacing:-.035em;font-weight:620}
+h1 span{margin-right:14px;color:var(--teal);font-weight:730;letter-spacing:-.03em}
+a,button{font:inherit;outline-offset:4px;color:var(--muted)}
+button{border:1px solid var(--line);background:#101b30;cursor:pointer;padding:7px 13px;border-radius:9px}
+button:hover,button[aria-pressed=true]{background:#292752;color:#eee9ff;border-color:#766dc6}
+a{color:var(--teal);text-underline-offset:4px}
+video,.screen{width:100%;display:block;aspect-ratio:1366/768;object-fit:contain;border-radius:15px;background:#0c1527;border:1px solid var(--line)}
+.screen{object-fit:contain}
+.tools{margin:14px 0}
+.chapters time{color:var(--teal);margin-right:8px;font-size:12px;font-variant-numeric:tabular-nums}
+h2{font-size:15px;font-weight:570;margin:0}
+[hidden]{display:none!important}
+footer{margin-top:15px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}
+#compare{position:relative}
+#compare .front{position:absolute;inset:0;clip-path:inset(0 0 0 var(--divide,45%))}
+#compare input{margin:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0}
+#compare:focus-within{outline:2px solid var(--teal);outline-offset:4px;border-radius:15px}
+.split{position:absolute;top:0;bottom:0;left:var(--divide,45%);width:2px;background:var(--teal)}
+.split::before{content:'‹　›';white-space:nowrap;background:#112237;border-radius:24px;color:var(--teal);border:2px solid;font-size:20px;position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);padding:2px 7px}
+@media(max-width:720px){main{padding:12px}header{gap:10px}h1 span{margin-right:7px}.chapters button{flex:1 1 43%}button{padding:9px 8px;font-size:13px;min-height:42px}nav{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span>synapse.</span>设备编辑实测</h1><nav aria-label="实测内容">
+<button type="button" data-key="tour" aria-pressed="true">操作录屏</button>
+<button type="button" data-key="split" aria-pressed="false">升级前后</button>
+<button type="button" data-key="space" aria-pressed="false">科研空间</button>
+<button type="button" data-key="qwen" aria-pressed="false">本机模型</button>
+</nav></header>
+<div id="tour"><video controls playsinline preload="metadata" aria-label="实验编排与科研空间操作录屏" src="walkthrough.webm" poster="linked.png"></video>
+<div class="tools"><h2>跳转到关键操作</h2><div class="chapters">
+<button type="button" data-sec="1"><time>00:01</time>部件点选</button>
+<button type="button" data-sec="7"><time>00:07</time>追问与核对</button>
+<button type="button" data-sec="16"><time>00:16</time>进入设备特写</button>
+<button type="button" data-sec="22"><time>00:22</time>带入修改</button>
+<button type="button" data-sec="27"><time>00:27</time>回到原视角</button>
+</div></div></div>
+<div id="split" hidden>
+<div id="compare">
+<img src="before.png" class="screen" alt="升级前，操作库和助理同时展开">
+<img src="linked.png" class="screen front" alt="专注模式，设备与待确认建议联动">
+<div class="split"></div>
+<input type="range" min="0" max="100" value="45" aria-label="前后对照分隔线">
+</div>
+<div class="tools"><h2>相同分辨率 · 1366 × 768</h2><div class="switch">
+<button type="button" data-p="100">升级前</button><button type="button" data-p="45">左右对比</button><button type="button" data-p="0">升级后</button>
+</div></div>
+</div>
+<div id="space" hidden><img class="screen" src="space-proposal.png" alt="科研空间在玻璃柱旁标记参数建议"><div class="tools"><h2>设备特写 · 助理建议与参数标注</h2><a href="back.png">查看返回后的视角</a></div></div>
+<div id="qwen" hidden><img class="screen" src="qwen.png" alt="真实本机 Qwen 输出已核对的修改预览"><div class="tools"><h2>Qwen3 1.7B · 本机摘录与原文校验</h2></div></div>
+<footer><span>本机 Chrome · 测试草稿 · 操作示意，不控制设备</span><a href="browser-checks.txt">浏览器回归清单</a></footer>
+</main>
+<script>
+const video=document.querySelector('video');
+const views=[...document.querySelectorAll('[data-key]')];
+for(const b of views)b.onclick=()=>{
+  if(b.dataset.key!=='tour')video.pause();
+  for(const v of views){
+    v.setAttribute('aria-pressed',String(v===b));
+    document.getElementById(v.dataset.key).hidden=v!==b;
+  }
+};
+for(const b of document.querySelectorAll('[data-sec]'))b.onclick=()=>{
+  video.currentTime=Number(b.dataset.sec);
+  video.play().catch(()=>{});
+};
+const split=document.getElementById('compare');
+const range=split.querySelector('input');
+range.oninput=()=>split.style.setProperty('--divide',range.value+'%');
+for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{range.value=b.dataset.p;range.oninput()};
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+.studio-shell .studio-main[hidden] {
+  display: none !important;
+}
+.studio-shell[data-lens='true'] .studio-main.lens-host {
+  margin: 0 auto;
+  max-width: 2080px;
+  min-width: 0;
+  padding: 0 clamp(12px, 1.42vw, 28px) 12px;
+}
+@media (min-width: 1260px) {
+  .studio-shell[data-lens='true'].with-assistant > .studio-main.lens-host {
+    margin: 0;
+    max-width: none;
+    padding-right: 4px;
+  }
+}
+.studio-shell .lens-entry,
+.inference-history-dialog .history-lens,
+.route-compare-dialog .lens-entry,
+.studio-shell .lens-route-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  min-height: 34px;
+  border-radius: 9px;
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 37%, var(--line));
+  background: linear-gradient(115deg, var(--accent-soft), color-mix(in srgb, var(--online) 7%, transparent));
+  cursor: pointer;
+}
+.studio-shell .lens-entry:hover,
+.inference-history-dialog .history-lens:hover,
+.route-compare-dialog .lens-entry:hover,
+.studio-shell .lens-route-notice:hover {
+  border-color: var(--accent-text);
+}
+.inference-history-dialog .history-lens,
+.route-compare-dialog .lens-entry {
+  margin-top: 12px;
+}
+.inference-history-dialog .history-branch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--online);
+}
+.studio-shell .lens-route-notice {
+  width: 100%;
+  padding: 7px 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: 12px;
+  color: var(--ink);
+  text-align: left;
+}
+.lens-route-notice > svg,
+.lens-route-notice strong {
+  color: var(--accent-text);
+}
+.lens-route-notice > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.lens-route-notice > svg:last-child {
+  margin-left: auto;
+}
+.studio-shell .research-space .rs-inspect-history {
+  color: var(--rs-blue, var(--accent-text));
+  font-weight: 630;
+}
+.studio-shell .research-space .lens-route-notice {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  background: var(--panel-solid);
+  border-color: var(--line);
+  padding: 7px 9px;
+  width: max-content;
+  max-width: 310px;
+  gap: 5px 9px;
+}
+@media (max-width: 840px) {
+  .studio-shell .lens-route-notice {
+    gap: 5px 9px;
+  }
+  .studio-shell .research-space .lens-route-notice {
+    max-width: 185px;
+  }
+  .research-space .lens-route-notice > span:nth-of-type(n + 2) {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .studio-shell[data-lens='true'] .studio-main.lens-host {
+    padding: 0 9px 18px;
+  }
+  .studio-shell .lens-entry,
+  .studio-shell .lens-route-notice {
+    min-height: 42px;
+  }
+  .studio-shell .research-space .rs-subactions .rs-inspect-history {
+    padding-inline: 6px;
+  }
+  .studio-shell .research-space .lens-route-notice {
+    display: none;
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-18",
+  "sessions": [
+    {
+      "name": "walk",
+      "errors": [],
+      "provider": "local",
+      "target": "CC(=O)Oc1ccccc1C(=O)O",
+      "options": [
+        {
+          "strategy": "balanced",
+          "maxSteps": 8,
+          "maxRoutes": 5
+        },
+        {
+          "strategy": "shortest",
+          "maxSteps": 8,
+          "maxRoutes": 5
+        },
+        {
+          "strategy": "available",
+          "maxSteps": 8,
+          "maxRoutes": 5
+        }
+      ],
+      "routeSearches": 3,
+      "lookups": [
+        {
+          "resultId": "retro-36515c2e-4448-4c76-8401-60e949cc7508",
+          "routeId": "local-a5c6f03ed3c14a",
+          "candidate": 1,
+          "total": 5,
+          "score": 92.6,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-a5c6f03ed3c14a-1",
+              "patents": 8,
+              "matched": 1,
+              "papers": 0,
+              "state": "ok"
+            }
+          ]
+        },
+        {
+          "resultId": "retro-257be9e1-efaf-4a62-9c88-85abd02cfe07",
+          "routeId": "local-0cc387193249e4",
+          "candidate": 2,
+          "total": 5,
+          "score": 65.13,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-0cc387193249e4-1",
+              "patents": 8,
+              "matched": 0,
+              "papers": 2,
+              "state": "weak"
+            }
+          ]
+        },
+        {
+          "resultId": "retro-284a5eed-fc9d-4323-9504-4aed6e911006",
+          "routeId": "local-64ecf4a5339f1b",
+          "candidate": 3,
+          "total": 5,
+          "score": 59.26,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-64ecf4a5339f1b-1",
+              "patents": 8,
+              "matched": 1,
+              "papers": 2,
+              "state": "weak"
+            }
+          ]
+        },
+        {
+          "resultId": "retro-284a5eed-fc9d-4323-9504-4aed6e911006",
+          "routeId": "local-bfe41d67c4e1a6",
+          "candidate": 4,
+          "total": 5,
+          "score": 54.73,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-bfe41d67c4e1a6-1",
+              "patents": 8,
+              "matched": 2,
+              "papers": 2,
+              "state": "weak"
+            }
+          ]
+        }
+      ],
+      "views": [
+        {
+          "name": "processing",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "two",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "complete",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "review",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "lab",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "compare",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "paired",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "agent",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "tune",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "light",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "confirm",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "archived",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "history",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "draft",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "restored",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        }
+      ]
+    },
+    {
+      "name": "custom",
+      "errors": [],
+      "provider": "local",
+      "target": "CCOC(=O)c1ccccc1",
+      "options": [
+        {
+          "strategy": "balanced",
+          "maxSteps": 8,
+          "maxRoutes": 5
+        },
+        {
+          "strategy": "available",
+          "maxSteps": 8,
+          "maxRoutes": 5
+        },
+        {
+          "strategy": "shortest",
+          "maxSteps": 2,
+          "maxRoutes": 5
+        }
+      ],
+      "routeSearches": 3,
+      "lookups": [
+        {
+          "resultId": "retro-d36466dc-38d9-4b17-a0cb-5f77d7844751",
+          "routeId": "local-d71cd4c7a0aea6",
+          "candidate": 1,
+          "total": 5,
+          "score": 86.11,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-d71cd4c7a0aea6-1",
+              "patents": 8,
+              "matched": 0,
+              "papers": 2,
+              "state": "weak"
+            }
+          ]
+        },
+        {
+          "resultId": "retro-f21898e6-673e-4f64-86f9-755a3cd50bf5",
+          "routeId": "local-b22509fd4b4532",
+          "candidate": 2,
+          "total": 5,
+          "score": 56.75,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-b22509fd4b4532-1",
+              "patents": 8,
+              "matched": 0,
+              "papers": 2,
+              "state": "ok"
+            }
+          ]
+        },
+        {
+          "resultId": "retro-eed96182-ea4b-4362-8884-1fa0175742b4",
+          "routeId": "local-61427b4a093ff8",
+          "candidate": 3,
+          "total": 5,
+          "score": 55.21,
+          "steps": 1,
+          "availability": 100,
+          "records": [
+            {
+              "id": "rx-61427b4a093ff8-1",
+              "patents": 8,
+              "matched": 0,
+              "papers": 0,
+              "state": "ok"
+            }
+          ]
+        }
+      ],
+      "views": [
+        {
+          "name": "space",
+          "width": 1440,
+          "overflow": 0
+        },
+        {
+          "name": "program",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "preparing"
+        },
+        {
+          "name": "pause",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "custom",
+          "width": 1440,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "phone",
+          "width": 390,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "phone-small",
+          "width": 320,
+          "overflow": 0,
+          "renderer": "spatial"
+        },
+        {
+          "name": "after",
+          "width": 1376,
+          "overflow": 0
+        }
+      ]
+    }
+  ]
+}

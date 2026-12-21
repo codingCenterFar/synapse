@@ -58,6 +58,7 @@ interface Request {
   topic?: Topic;
   history: string;
   evidence?: string;
+  purpose?: 'form';
   mode: Mode;
   available: boolean;
   provider?: AssistantStatus['provider'];
@@ -72,6 +73,7 @@ export async function respond({
   topic,
   history,
   evidence,
+  purpose,
   mode,
   available,
   provider: expectedProvider,
@@ -79,6 +81,8 @@ export async function respond({
   status,
   chunk,
 }: Request): Promise<{ answer: Answer; kind: Kind; provider?: ModelProvider }> {
+  if (purpose === 'form' && (mode !== 'chat' || !evidence || history || !isProvider(expectedProvider) || expectedProvider === 'deepseek-cloud'))
+    throw new Error('智能填表只支持本机和内网模型。');
   if (mode !== 'chat' && scope.page?.view === 'workflow') {
     const { answerDraftEvidence } = await import('./mission/insights');
     const text = answerDraftEvidence(scope.page.document, question, scope.page.selected);
@@ -126,6 +130,7 @@ export async function respond({
     },
     body: JSON.stringify({
       question,
+      purpose,
       context: evidence ?? contextText(scope),
       history: history.slice(-1800),
       choices,

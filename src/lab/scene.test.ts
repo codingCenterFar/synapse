@@ -5,7 +5,10 @@ import { instruments, palette, type Station } from './stations';
 
 // Use real Three geometry, matrices, perspective projection and raycasting.
 // Only the GPU draw call and native DOM events are replaced for these tests.
-const frame = vi.hoisted(() => ({ scene: null as T.Scene | null, camera: null as T.PerspectiveCamera | null }));
+const frame = vi.hoisted(() => ({
+  scene: null as T.Scene | null,
+  camera: null as T.PerspectiveCamera | null,
+}));
 vi.mock('three', async (original) => ({
   ...(await original<typeof T>()),
   WebGLRenderer: class {
@@ -90,6 +93,8 @@ afterEach(() => {
 
 function open(stations: Station[], width: number, height: number, pose?: LabPose) {
   const selected = vi.fn(),
+    hit = vi.fn(),
+    project = vi.fn(),
     manual = vi.fn<(kind: LabInteraction) => void>();
   const canvas = {
     clientWidth: width,
@@ -103,7 +108,7 @@ function open(stations: Station[], width: number, height: number, pose?: LabPose
     addEventListener() {},
     removeEventListener() {},
   } as unknown as HTMLCanvasElement;
-  const controls = createLab(canvas, stations, [], selected, vi.fn(), { manual, pose });
+  const controls = createLab(canvas, stations, [], selected, vi.fn(), { manual, pose, hit, project });
   const draw = () => {
     const next = queued;
     queued = undefined;
@@ -111,7 +116,7 @@ function open(stations: Station[], width: number, height: number, pose?: LabPose
     next!(performance.now());
   };
   draw();
-  return { canvas, controls, draw, manual, selected };
+  return { canvas, controls, draw, manual, selected, hit, project };
 }
 
 function projectedSize(only?: string) {
@@ -136,6 +141,45 @@ function projectedSize(only?: string) {
 }
 
 describe('lab instrumentation', () => {
+  it('resolves a part from overview without hiding the other stations until focus', () => {
+    const [first, second] = catalog;
+    const { canvas, controls, draw, selected, hit, project } = open([first, second], 800, 400);
+    const anchor = {
+      part: '上部接头',
+      at: [0.18, 2.26, 0.24] as [number, number, number],
+      cap: true,
+      side: 'right' as const,
+    };
+    const state = { selected: first.id, closeup: false, exploded: true, anchors: [anchor] };
+    controls.update(state);
+    draw();
+    const station = frame.scene!.children.find((n) => n.userData.station === first.id)!;
+    const neighbor = frame.scene!.children.find((n) => n.userData.station === second.id)!;
+    const unit = station.children.find((n) => n instanceof T.Group)!;
+    const cap = unit.children.find((n) => n instanceof T.Group)!;
+    const point = new T.Vector3(...anchor.at).applyMatrix4(cap.matrixWorld).project(frame.camera!);
+    const down = {
+      button: 0,
+      pointerId: 1,
+      pointerType: 'mouse',
+      clientX: (point.x + 1) * 400,
+      clientY: (1 - point.y) * 200,
+    };
+    canvas.onpointerdown!({ ...down, type: 'pointerdown' } as PointerEvent);
+    canvas.onpointerup!({ ...down, type: 'pointerup' } as PointerEvent);
+    expect(hit).toHaveBeenCalledWith('上部接头');
+    expect(selected).not.toHaveBeenCalled();
+    expect(project).not.toHaveBeenCalled();
+    expect(neighbor.visible).toBe(true);
+    controls.update({ ...state, closeup: true });
+    draw();
+    expect(neighbor.visible).toBe(false);
+    expect(project.mock.calls[0][0][0].visible).toBe(true);
+    controls.update(state);
+    draw();
+    expect(neighbor.visible).toBe(true);
+    controls.dispose();
+  });
   it('keeps the existing nine designs and gives each fallback platform a separate silhouette, color and badge', () => {
     const rig = instruments();
     const shapes = new Set<string>(),

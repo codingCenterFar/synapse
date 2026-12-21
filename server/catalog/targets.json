@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "dataset": "USPTO_Condition",
+  "revision": "0ce23d2a932bebd3a0310601284c3fe8696cf06b",
+  "families": [
+    {
+      "name": "芳香酯",
+      "aliases": [
+        "芳香族酯",
+        "芳香酯类",
+        "芳香酸酯",
+        "芳香族酯类",
+        "酯类",
+        "酯化",
+        "aromatic ester",
+        "aromatic esters",
+        "aryl ester",
+        "aryl esters",
+        "esterification",
+        "esters"
+      ],
+      "topics": ["esterification", "acetylation"],
+      "targets": [
+        {
+          "name": "乙酸对甲苯酯",
+          "smiles": "CC(=O)Oc1ccc(C)cc1",
+          "topic": "acetylation",
+          "row": 54060,
+          "patent": "US20110218192A1"
+        },
+        {
+          "name": "乙酸对甲氧基苯酯",
+          "smiles": "COc1ccc(OC(C)=O)cc1",
+          "topic": "acetylation",
+          "row": 226496,
+          "patent": "US20120028953A1"
+        },
+        {
+          "name": "4-甲基苯甲酸甲酯",
+          "smiles": "COC(=O)c1ccc(C)cc1",
+          "topic": "esterification",
+          "row": 62211,
+          "patent": "US03931268"
+        }
+      ]
+    },
+    {
+      "name": "酰胺",
+      "aliases": [
+        "芳香酰胺",
+        "芳香族酰胺",
+        "芳香酰胺类",
+        "酰胺类",
+        "酰胺键形成",
+        "酰胺键构建",
+        "酰胺化",
+        "amide",
+        "amides",
+        "aromatic amide",
+        "aromatic amides",
+        "amidation",
+        "amide bond formation"
+      ],
+      "topics": ["amide bond formation"],
+      "targets": [
+        {
+          "name": "苯甲酰胺",
+          "smiles": "NC(=O)c1ccccc1",
+          "topic": "amide bond formation",
+          "row": 8200,
+          "patent": "US20140336378A1"
+        },
+        {
+          "name": "N-苯基苯甲酰胺",
+          "smiles": "O=C(Nc1ccccc1)c1ccccc1",
+          "topic": "amide bond formation",
+          "row": 13865,
+          "patent": "US04288592"
+        },
+        {
+          "name": "N-苄基苯甲酰胺",
+          "smiles": "O=C(NCc1ccccc1)c1ccccc1",
+          "topic": "amide bond formation",
+          "row": 382732,
+          "patent": "US20030124612A1"
+        }
+      ]
+    },
+    {
+      "name": "芳香醚",
+      "aliases": [
+        "芳香族醚",
+        "芳醚",
+        "芳香醚类",
+        "醚类",
+        "醚化",
+        "芳基醚",
+        "aromatic ether",
+        "aromatic ethers",
+        "aryl ether",
+        "aryl ethers",
+        "ethers",
+        "ether synthesis"
+      ],
+      "topics": ["ether synthesis"],
+      "targets": [
+        {
+          "name": "二苯醚",
+          "smiles": "c1ccc(Oc2ccccc2)cc1",
+          "topic": "ether synthesis",
+          "row": 343810,
+          "patent": "US20030050311A1"
+        },
+        {
+          "name": "4-甲氧基二苯醚",
+          "smiles": "COc1ccc(Oc2ccccc2)cc1",
+          "topic": "ether synthesis",
+          "row": 324111,
+          "patent": "US20090186900A1"
+        },
+        {
+          "name": "乙氧基苯",
+          "smiles": "CCOc1ccccc1",
+          "topic": "ether synthesis",
+          "row": 117120,
+          "patent": "US20100167988A1"
+        }
+      ]
+    },
+    {
+      "name": "醇氧化",
+      "aliases": [
+        "醇类氧化",
+        "醇的氧化",
+        "芳香醇氧化",
+        "芳香醇的氧化",
+        "醇氧化反应",
+        "alcohol oxidation",
+        "oxidation of alcohols",
+        "oxidation of aromatic alcohols"
+      ],
+      "topics": ["alcohol oxidation"],
+      "targets": [
+        {
+          "name": "对甲氧基苯甲醛",
+          "smiles": "COc1ccc(C=O)cc1",
+          "topic": "alcohol oxidation",
+          "row": 9620,
+          "patent": "US04212711"
+        },
+        {
+          "name": "对甲基苯甲醛",
+          "smiles": "Cc1ccc(C=O)cc1",
+          "topic": "alcohol oxidation",
+          "row": 257028,
+          "patent": "US03981909"
+        },
+        {
+          "name": "苯乙酮",
+          "smiles": "CC(=O)c1ccccc1",
+          "topic": "alcohol oxidation",
+          "row": 96272,
+          "patent": "US20120197033A1"
+        }
+      ]
+    }
+  ]
+}

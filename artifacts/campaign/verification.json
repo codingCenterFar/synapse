@@ -1,0 +1,379 @@
+{
+  "scope": "Local inference and evidence; temporary synthetic ACCS, model responses and notification gateway. offline=true indicates Chrome was closed.",
+  "recorded": {
+    "passed": true,
+    "stage": "键盘定位研究记录，回放并返回实时",
+    "result": {
+      "submissions": [
+        {
+          "id": 7303,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T03:34:39.538Z",
+          "offline": false
+        },
+        {
+          "id": 7304,
+          "origin": "B1",
+          "round": 1,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T03:34:41.035Z",
+          "offline": false
+        },
+        {
+          "id": 7305,
+          "origin": 7303,
+          "round": 2,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T03:35:30.194Z",
+          "offline": true
+        }
+      ],
+      "lookups": 0,
+      "frames": 34,
+      "notices": 0,
+      "offlineDraftReads": {
+        "7303": 1,
+        "7304": 1,
+        "7305": 2
+      },
+      "offlineResultReads": {
+        "7303": 5,
+        "7304": 5,
+        "7305": 1
+      },
+      "state": "achieved",
+      "budgetCents": 37500,
+      "committedCents": 37500,
+      "reservedCents": 0,
+      "branches": [
+        {
+          "id": "A1",
+          "round": 1,
+          "stage": "advanced",
+          "experimentId": 7303,
+          "direction": "Evidence",
+          "actual": 68,
+          "steps": 1,
+          "exact": 1,
+          "allocationCents": 12500
+        },
+        {
+          "id": "B1",
+          "round": 1,
+          "stage": "retired",
+          "experimentId": 7304,
+          "direction": "Materials",
+          "actual": 56,
+          "steps": 1,
+          "exact": 1,
+          "allocationCents": 12500
+        },
+        {
+          "id": "A2",
+          "parent": "A1",
+          "round": 2,
+          "stage": "winner",
+          "experimentId": 7305,
+          "direction": "Steps",
+          "actual": 86,
+          "steps": 1,
+          "exact": 1,
+          "allocationCents": 12500
+        }
+      ]
+    },
+    "modelCalls": [
+      {
+        "slot": "S1",
+        "at": "2026-12-20T03:34:34.500Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T03:34:34.500Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T03:35:25.157Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T03:35:25.157Z",
+        "offline": true,
+        "choice": "Evidence"
+      }
+    ],
+    "events": [],
+    "shots": [
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "04-goal",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "05-mandate",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "06-exploring",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial",
+        "timeline": "第 1 轮 · 并行探索 · 优先核查来源、优先缩短路线、优先核对原料"
+      },
+      {
+        "name": "07-tracking",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "B1 · 已自动关联 #7304"
+      },
+      {
+        "name": "08-paused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "已暂停自主研究，保留实验与预算记录。"
+      },
+      {
+        "name": "09-budget-floor",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "已暂停自主研究，保留实验与预算记录。"
+      },
+      {
+        "name": "10-resumed",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "研究者恢复自主研究。"
+      },
+      {
+        "name": "11-achieved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "12-retired",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "13-focused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 1,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "14-team",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "15-budget",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "16-reserved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "第 1 代预留 ¥250.00 · A1 / B1"
+      },
+      {
+        "name": "17-growth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "筛得 1 条不同路线，准备分配共享额度。"
+      },
+      {
+        "name": "18-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "19-mobile-detail",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "20-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      }
+    ],
+    "requests": [
+      "/__synapse/station/login",
+      "/__synapse/station/campaigns",
+      "/__synapse/station/campaigns/id",
+      "/__synapse/station/campaigns/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "freshLogin": {
+    "submissions": [
+      {
+        "id": 7303,
+        "origin": "A1",
+        "round": 1,
+        "steps": 1,
+        "sources": 8,
+        "at": "2026-12-20T03:35:23.130Z",
+        "offline": false
+      },
+      {
+        "id": 7304,
+        "origin": "B1",
+        "round": 1,
+        "steps": 1,
+        "sources": 10,
+        "at": "2026-12-20T03:35:24.634Z",
+        "offline": false
+      },
+      {
+        "id": 7305,
+        "origin": 7303,
+        "round": 2,
+        "steps": 1,
+        "sources": 10,
+        "at": "2026-12-20T03:35:45.986Z",
+        "offline": true
+      }
+    ],
+    "lookups": 0,
+    "frames": 34,
+    "notices": 0,
+    "offlineDraftReads": {
+      "7303": 1,
+      "7304": 1,
+      "7305": 2
+    },
+    "offlineResultReads": {
+      "7303": 5,
+      "7304": 5,
+      "7305": 1
+    },
+    "state": "achieved",
+    "budgetCents": 37500,
+    "committedCents": 37500,
+    "reservedCents": 0,
+    "branches": [
+      {
+        "id": "A1",
+        "round": 1,
+        "stage": "advanced",
+        "experimentId": 7303,
+        "direction": "Evidence",
+        "actual": 68,
+        "steps": 1,
+        "exact": 1,
+        "allocationCents": 12500
+      },
+      {
+        "id": "B1",
+        "round": 1,
+        "stage": "retired",
+        "experimentId": 7304,
+        "direction": "Materials",
+        "actual": 56,
+        "steps": 1,
+        "exact": 1,
+        "allocationCents": 12500
+      },
+      {
+        "id": "A2",
+        "parent": "A1",
+        "round": 2,
+        "stage": "winner",
+        "experimentId": 7305,
+        "direction": "Steps",
+        "actual": 86,
+        "steps": 1,
+        "exact": 1,
+        "allocationCents": 12500
+      }
+    ]
+  }
+}

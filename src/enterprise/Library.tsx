@@ -28,6 +28,7 @@ import {
   type Library,
   type Preview,
 } from './experiments';
+import { openStudy } from '../parallel/entry';
 import { hideLibrary, showLibrary, useLibrary } from './launch';
 import './library.css';
 
@@ -514,6 +515,19 @@ function Browser({
         <span>
           {route && attach ? '仅保留选中的反应映射，不改动实验参数。' : '仅生成本地副本，不写回 ACCS。'}
         </span>
+        {mode === 'server' && active && (
+          <button
+            className="button secondary"
+            type="button"
+            disabled={!!busy}
+            onClick={() => {
+              hideLibrary();
+              openStudy({ command: '跟踪 ACCS ' + active });
+            }}
+          >
+            跟踪实验
+          </button>
+        )}
         <button className="button secondary" onClick={hideLibrary}>
           取消
         </button>

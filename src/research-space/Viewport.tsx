@@ -34,6 +34,7 @@ interface Props {
   onSpin: (v: boolean) => void;
   destination: (direction: Direction, hit?: Aim) => Destination | undefined;
   onAnchor: (text: string) => void;
+  tags?: ReadonlyMap<string, { detail: string; changed: boolean }>;
 }
 export function Viewport(props: Props) {
   const { engine, exhibit, back } = props;
@@ -47,6 +48,11 @@ export function Viewport(props: Props) {
   const [bad, setBad] = useState<string[]>([]);
   const latest = useRef(props);
   latest.current = props;
+  function inspect(index: number, name: string) {
+    if (latest.current.exhibit.part !== name) engine.current?.inspect(index);
+    latest.current.onAnchor(name);
+  }
+  useEffect(() => loaded?.refresh(), [loaded, props.tags]);
   useEffect(() => {
     const host = canvas.current;
     if (!host) return;
@@ -56,6 +62,7 @@ export function Viewport(props: Props) {
         destination: (direction, hit) => latest.current.destination(direction, hit),
         gate: (info) => cue.current?.show(info),
         choose: (...args) => latest.current.pick(...args),
+        inspect,
         optics(zoom, motion, progress) {
           const el = host.parentElement;
           if (!el) return;
@@ -102,12 +109,10 @@ export function Viewport(props: Props) {
           if (!el) return;
           el.hidden = !text;
           if (!text) return;
-          if (
-            x < 60 ||
-            x > host.clientWidth - 60 ||
-            y < 12 ||
-            y > (host.parentElement?.clientHeight ?? 0) - 12
-          ) {
+          const span = host.clientWidth;
+          const tag = latest.current.tags?.get(text);
+          const active = latest.current.exhibit.part === text;
+          if (x < 6 || x > span - 6 || y < 8 || y > (host.parentElement?.clientHeight ?? 0) - 8) {
             el.hidden = true;
             return;
           }
@@ -115,17 +120,29 @@ export function Viewport(props: Props) {
             if (
               other &&
               !other.hidden &&
-              Math.abs(Number(other.dataset.y) - y) < 34 &&
-              Math.abs(Number(other.dataset.x) - x) < 150
+              Math.abs(Number(other.dataset.y) - y) < (tag ? 52 : 34) &&
+              Math.abs(Number(other.dataset.x) - x) < 136
             ) {
-              el.hidden = true;
-              return;
+              if (!active) {
+                el.hidden = true;
+                return;
+              }
+              other.hidden = true;
             }
           }
           el.dataset.y = String(y);
           el.dataset.x = String(x);
-          el.dataset.side = x < host.clientWidth * 0.48 ? 'left' : 'right';
-          if (el.textContent !== text) el.textContent = text;
+          const left = x < span * 0.5;
+          const gap = Math.max(18, Math.min(span * 0.05, 76, Math.max(x, span - x) - 119));
+          el.style.setProperty('--rs-link', Math.round(gap) + 'px');
+          el.dataset.side = (left && x > gap + 118) || x > span - gap - 118 ? 'left' : 'right';
+          el.setAttribute('aria-pressed', String(active));
+          el.setAttribute('aria-label', text);
+          el.dataset.changed = String(!!tag?.changed);
+          const name = el.firstElementChild!,
+            detail = el.lastElementChild!;
+          if (name.textContent !== text) name.textContent = text;
+          if (detail.textContent !== (tag?.detail || '')) detail.textContent = tag?.detail || '';
           el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
         },
       });
@@ -227,10 +244,12 @@ export function Viewport(props: Props) {
                 anchors.current[i] = el;
               }}
               onClick={(e) => {
-                engine.current?.inspect(i);
-                props.onAnchor(e.currentTarget.textContent ?? '');
+                inspect(i, e.currentTarget.getAttribute('aria-label') ?? '');
               }}
-            />
+            >
+              <span />
+              <small />
+            </button>
           ))}
         </>
       )}

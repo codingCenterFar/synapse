@@ -4,14 +4,15 @@ import { modelLabel, researchSource, routeLabel } from '../providers';
 import { intranetRouteEnabled } from '../../services/network';
 import { Molecule } from 'openchemlib';
 import { inferRoutes } from '../../services/inference';
-import type { InferenceOptions, InferenceResult } from '../../types';
+import type { InferenceOptions, InferenceResult, SynthesisRoute } from '../../types';
+import { samePath } from '../../parallel/metrics';
 import { retrieveEvidence, summary } from '../../evidence/client';
 import { attachEvidence } from '../../evidence/record';
 import type { EvidenceBundle } from '../../evidence/types';
 import { proposal } from './proposal';
 import { builtinTemplate } from '../../workflow/catalog';
 import type { WorkflowDocument } from '../../workflow/types';
-import { analyze, audit, hasReference, type Ranked, type Audit } from './analysis';
+import { analyze, audit, availabilityLabel, hasReference, type Ranked, type Audit } from './analysis';
 import type { Goal } from './intent';
 import type { Retained } from './handoff';
 
@@ -52,11 +53,23 @@ export type Run = {
   bundle?: EvidenceBundle;
   audit?: Audit;
   preferred?: number;
+  agentPick?: number;
+  selectionNote?: string;
+  /** Automatic tie-break, numbered in the original batch. Never a user override. */
+  exploration?: number;
   retained?: Retained;
   error?: string;
   interpret?: boolean;
   delta?: string;
-  prior?: { name: string; steps: number; availability: number; score: number; revision: number };
+  prior?: {
+    name: string;
+    steps: number;
+    availability: number;
+    score: number;
+    revision: number;
+    /** Candidate IDs are local to one inference batch. Null means the batch changed. */
+    inBatchId?: string | null;
+  };
 };
 export function plan(g: Goal): Step[] {
   if (g.scope === 'structure') return ['structure', 'report'];
@@ -126,16 +139,92 @@ export function progress(run: Run) {
   );
 }
 
-export function decision(run: Run) {
+export function decision(run: Run, explored: readonly SynthesisRoute[] = []): Ranked {
   const { goal, result } = run;
   if (!result) throw new Error('需要先取得候选批次。');
+  const automatic = run.exploration;
+  if (
+    automatic !== undefined &&
+    (run.preferred !== undefined ||
+      goal.preference === 'score' ||
+      !Number.isSafeInteger(automatic) ||
+      !result.routes[automatic - 1])
+  )
+    throw new Error('自动探索编号无效，或与当前策略、手选候选冲突。');
   const forced = run.preferred ? result.routes[run.preferred - 1]?.id : undefined;
   if (run.preferred && !forced) throw new Error('指定的编号在本批次中不存在。');
-  return analyze(result, goal.preference, goal.constraint, forced, goal.limit);
+  const ranking = analyze(result, goal.preference, goal.constraint, forced, goal.limit);
+  if (run.agentPick !== undefined) {
+    const target = result.routes[run.agentPick - 1];
+    if (
+      !Number.isSafeInteger(run.agentPick) ||
+      !target ||
+      run.exploration !== undefined ||
+      run.preferred !== undefined ||
+      !ranking.ranked.includes(target)
+    )
+      throw Error('智能体指定的候选不在可行范围内。');
+    return {
+      ...ranking,
+      chosen: target,
+      explanation:
+        (run.selectionNote || '智能体根据复盘结果调整候选。') +
+        '选定原始第 ' +
+        run.agentPick +
+        ' 条「' +
+        target.name +
+        '」。',
+    };
+  }
+  const first = ranking.chosen;
+  const seen = (route: SynthesisRoute) =>
+    explored.some((r) => r.model?.solved === route.model?.solved && samePath(route, r));
+  // A saved exploration must remain reproducible after another branch has
+  // changed direction. Recheck the original tie, never rerun sibling selection.
+  if (
+    automatic === undefined &&
+    (!first || run.preferred !== undefined || goal.preference === 'score' || !seen(first))
+  )
+    return ranking;
+  const metric = goal.preference === 'shortest' ? 'steps' : 'availability';
+  const tied = (route: SynthesisRoute) =>
+    first &&
+    route[metric] === first[metric] &&
+    route.model?.solved === first.model?.solved &&
+    !samePath(first, route);
+  const chosen =
+    automatic === undefined
+      ? ranking.ranked.find((route) => tied(route) && !seen(route))
+      : result.routes[automatic - 1];
+  if (automatic !== undefined && (!chosen || !ranking.ranked.includes(chosen) || !tied(chosen)))
+    throw new Error('自动探索路线不符合当前限制、主指标或参考库命中状态。');
+  if (!chosen) return ranking;
+  const criterion =
+    metric === 'steps'
+      ? '步数同为 ' + chosen.steps + ' 步'
+      : availabilityLabel(result) + '同为 ' + chosen.availability + '%';
+  return {
+    ...ranking,
+    chosen,
+    explanation:
+      ranking.explanation +
+      '选路时，默认首选与其他分支重合。在' +
+      criterion +
+      '的候选中，优先探索不同结构，按评分自动选定原始第 ' +
+      (result.routes.indexOf(chosen) + 1) +
+      ' 条「' +
+      chosen.name +
+      '」。',
+  };
 }
 
 // One stage per invocation. No navigation or persisted mutation happens in the executor.
-export async function execute(run: Run, signal: AbortSignal): Promise<Run> {
+export async function execute(
+  run: Run,
+  signal: AbortSignal,
+  options: InferenceOptions = inferenceSettings(run.goal),
+  explored: readonly SynthesisRoute[] = [],
+): Promise<Run> {
   signal.throwIfAborted();
   const { stage, goal } = run;
   const { target } = goal;
@@ -151,7 +240,9 @@ export async function execute(run: Run, signal: AbortSignal): Promise<Run> {
         signal.addEventListener('abort', cancel, { once: true });
         try {
           const service = await assistantStatus(c.signal);
-          const policy = service.available ? await interpretPreference(goal.text, c.signal, service.provider) : undefined;
+          const policy = service.available
+            ? await interpretPreference(goal.text, c.signal, service.provider)
+            : undefined;
           if (policy) {
             next.goal = { ...goal, preference: policy };
             interpretation =
@@ -189,7 +280,7 @@ export async function execute(run: Run, signal: AbortSignal): Promise<Run> {
         throw new Error('内网路线服务未配置，请联系管理员。');
       const result = await inferRoutes(
         { name: target.name, smiles: target.smiles, mode: 'molecule' },
-        inferenceSettings(goal),
+        options,
         {
           signal,
           source: source === 'intranet' ? 'remote' : source,
@@ -219,18 +310,28 @@ export async function execute(run: Run, signal: AbortSignal): Promise<Run> {
       break;
     }
     case 'rank': {
-      const ranking = decision(run);
+      const ranking = decision(run, explored);
       next.ranking = ranking;
+      if (
+        run.agentPick === undefined &&
+        run.preferred === undefined &&
+        run.result &&
+        ranking.chosen &&
+        ranking.chosen !== ranking.ranked[0]
+      )
+        next.exploration = run.result.routes.indexOf(ranking.chosen) + 1;
       next.logs.rank = ranking.explanation;
       if (run.prior && ranking.chosen) {
         const before = run.prior,
           after = ranking.chosen;
+        const unchanged =
+          before.inBatchId === undefined ? before.name === after.name : before.inBatchId === after.id;
         const delta = (v: number) => (v > 0 ? '+' : '') + String(Number(v.toFixed(2)));
         next.delta =
           '与 R' +
           before.revision +
           ' 相比，' +
-          (before.name === after.name
+          (unchanged
             ? '选定路线保持不变。'
             : '步数 ' +
               delta(after.steps - before.steps) +

@@ -11,3 +11,5 @@ server/models/
 server/.retro/
 
 offline/
+/server/station-kernel.mjs
+/server/station-release/*.zip*

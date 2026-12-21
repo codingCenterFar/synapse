@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useMission } from './mission/launch';
-import { Sparkles, Orbit } from 'lucide-react';
+import { openStudy, useStudyBadge } from '../parallel/entry';
+import { useLens } from '../research-lens/launch';
+import { Sparkles, Orbit, GitFork } from 'lucide-react';
 import { useAssistant } from './bridge';
 
 function toggle() {
@@ -9,6 +11,8 @@ function toggle() {
   else agent.show();
 }
 export function AssistantTrigger() {
+  const study = useStudyBadge();
+  const attached = useLens((s) => !!s.request?.parallel);
   const label = useMission((s) => s.label);
   const open = useAssistant((s) => s.open);
   useEffect(() => {
@@ -36,6 +40,17 @@ export function AssistantTrigger() {
         <Orbit size={16} />
         <span>{label ? '继续研究' : '研究目标'}</span>
       </button>
+      {!!study.name && !attached && (
+        <button
+          className="research-launch ps-return"
+          aria-label="返回多分支研究"
+          title={study.name + ' · ' + study.running + ' 个分支运行中'}
+          onClick={() => openStudy()}
+        >
+          <GitFork size={15} />
+          <span>{study.total ? study.done + '/' + study.total : '决策'}</span>
+        </button>
+      )}
       <button
         id="assistant-launch"
         type="button"
@@ -53,6 +68,21 @@ export function AssistantTrigger() {
         <span>研究助理</span>
       </button>
     </>
+  );
+}
+
+export function FormTrigger({ label = '智能填表' }: { label?: string }) {
+  return (
+    <button
+      type="button"
+      className="form-trigger"
+      aria-label={label}
+      title={label + ' · 交给研究助理整理并预览'}
+      onClick={() => useAssistant.getState().showForm()}
+    >
+      <Sparkles size={15} />
+      <span>{label}</span>
+    </button>
   );
 }
 

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Search,
 } from 'lucide-react';
+import { FieldCaption } from '../components/ui/FieldCaption';
 import { Modal } from '../components/ui/Modal';
 import { moleculeIdentity } from '../lib/chemistry';
 import {
@@ -194,7 +195,11 @@ export function ScanPanel({
       </div>
       <div className="sim-scan-rows">
         {rows.slice(0, limit).map(({ substance: s, lostRoutes, lostTargets }) => (
-          <button key={s.key} aria-label={'模拟' + s.name + scopes[mode]} onClick={() => onChoose(s.key, mode)}>
+          <button
+            key={s.key}
+            aria-label={'模拟' + s.name + scopes[mode]}
+            onClick={() => onChoose(s.key, mode)}
+          >
             <span>
               <strong>{s.name}</strong>
               <small>{lostRoutes} 条</small>
@@ -224,41 +229,45 @@ export function SavePanel({
   const [text, setText] = useState(note);
   const [warning, setWarning] = useState('');
   return (
-    <Modal
-      open
-      title="保存推演"
-      className="scenario-dialog sim-form"
-      description="保存条件、来源批次、候选结果和判断。仅写入本机浏览器，不改变正式采用记录。"
-      onClose={onClose}
-    >
+    <Modal open title="保存推演" className="scenario-dialog sim-form" onClose={onClose}>
       <form
+        className="record-form"
         onSubmit={(e) => {
           e.preventDefault();
           setWarning(onSave(title, text));
         }}
       >
-        <label>
-          推演名称
+        <div className="record-summary">
+          <Library size={18} />
+          <div>
+            <strong>保存到此浏览器</strong>
+            <p>保留条件、来源批次、候选结果和判断，不改变已采用路线。</p>
+          </div>
+        </div>
+        <div className="record-field">
+          <FieldCaption id="sim-record-title" label="推演名称" required value={title} limit={72} />
           <input
+            id="sim-record-title"
             maxLength={72}
             required
             value={title}
             placeholder="例如 供货变化后的备选方案"
             onChange={(e) => setTitle(e.target.value)}
           />
-        </label>
-        <label>
-          评审备注
+        </div>
+        <div className="record-field">
+          <FieldCaption id="sim-record-text" label="评审备注" value={text} limit={1600} />
           <textarea
+            id="sim-record-text"
             maxLength={1600}
             placeholder="为什么保留这组方案？还有哪些假设待确认？"
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-        </label>
+        </div>
         {warning && <p role="alert">{warning}</p>}
-        <div className="sim-actions">
+        <div className="record-actions">
           <button type="button" className="button secondary" onClick={onClose}>
             取消
           </button>

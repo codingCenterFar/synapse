@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型自主决策 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1.6;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:inherit;padding:clamp(6px,0.8vw,11px) 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>SYNAPSE STUDIO · 浏览器实测</small><h1>一个目标，分支如何生长与合并</h1><p>阿司匹林 · 本机 Qwen3 1.7B + AiZynthFinder · 离线文献索引 · 1440 × 900</p></div>
+<a href="http://127.0.0.1:5175/#space/branches">打开多分支研究 ↗</a></header>
+<section><video controls playsinline preload="metadata" poster="decision.png" src="interaction.webm" aria-label="多分支研究浏览器完整实测">请使用支持 WebM 的浏览器播放。</video>
+<nav aria-label="跳到录屏章节">
+<button data-at="0"><time>00:00</time>向研究助理提交目标</button>
+<button data-at="10"><time>00:10</time>模型规划三个方向</button>
+<button data-at="15"><time>00:15</time>暂停 C，另两条继续</button>
+<button data-at="25"><time>00:25</time>合并重合路线，衍生 D、E</button>
+<button data-at="36"><time>00:36</time>比较分支，追问推荐依据</button>
+<button data-at="45"><time>00:45</time>逐步核对文献与实验方案</button>
+<button data-at="52"><time>00:52</time>三维路线叠合</button>
+<button data-at="56"><time>00:56</time>手动衍生并锁定 F</button>
+<button data-at="65"><time>01:05</time>保留结果与时间轴回看</button>
+<button data-at="71"><time>01:11</time>实验草稿与刷新恢复</button>
+</nav></section>
+<footer><p>录屏为隔离浏览器中的真实操作。模型评分、题录和相似反应仅供评审，装置为示意。</p><div><a href="decision.png">推荐</a><a href="pair.png">叠合</a><a href="lab.png">实验方案</a><a href="history.png">时间轴</a><a href="goal2.png">自定义分子</a><a href="phone320.png">320 px</a></div></footer>
+</main>
+<script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+function show(){
+ const index=chapters.filter(b=>Number(b.dataset.at)<=video.currentTime).length-1;
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(index===i)));
+}
+chapters.forEach(button=>button.addEventListener('click',()=>{
+ video.currentTime=Number(button.dataset.at);
+ video.play().catch(()=>{});
+ show();
+}));
+video.addEventListener('timeupdate',show);
+show();
+</script>
+</body></html>

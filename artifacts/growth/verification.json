@@ -1,0 +1,577 @@
+{
+  "production": "Synapse-Windows-x64-AdaptiveResearch",
+  "runtime": "macOS Chrome, Qwen3 1.7B + AiZynthFinder, local offline data",
+  "date": "2026-12-18",
+  "recording": {
+    "goal": "研究阿司匹林，关注原料可得性和文献依据，尝试不同结构",
+    "decisionCount": 7,
+    "retroCount": 6,
+    "evidenceCount": 10,
+    "decisions": [
+      {
+        "phase": "plan",
+        "choice": "P345",
+        "description": "3 个分支 · 原料可得性、文献覆盖、结构差异",
+        "menuSize": 31
+      },
+      {
+        "phase": "review",
+        "choice": "MergeCB",
+        "description": "C 合并至 B · 反应路径相同，保留两份原始依据",
+        "menuSize": 4
+      },
+      {
+        "phase": "review",
+        "choice": "ForkA2",
+        "description": "从 A 衍生步数最少分支 · 原路径 1/1 步有结构匹配专利，优先检验较短路径",
+        "menuSize": 3
+      },
+      {
+        "phase": "review",
+        "choice": "ForkD1",
+        "description": "从 D 衍生综合评分分支 · 原路径 0/1 步有结构匹配专利，重评模型综合分",
+        "menuSize": 3
+      },
+      {
+        "phase": "review",
+        "choice": "MergeEA",
+        "description": "E 合并至 A · 反应路径相同，保留两份原始依据",
+        "menuSize": 3
+      },
+      {
+        "phase": "recommend",
+        "choice": "PickA",
+        "description": "推荐 A · 原料可得性 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项",
+        "menuSize": 3
+      },
+      {
+        "phase": "recommend",
+        "choice": "PickA",
+        "description": "推荐 A · 原料可得性 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项",
+        "menuSize": 4
+      }
+    ],
+    "errors": [],
+    "duration": 77.88,
+    "start": [
+      {
+        "id": "A",
+        "strategy": "available",
+        "revision": 1,
+        "status": "running"
+      },
+      {
+        "id": "B",
+        "strategy": "evidence",
+        "revision": 1,
+        "status": "running"
+      },
+      {
+        "id": "C",
+        "strategy": "diverse",
+        "revision": 1,
+        "status": "running"
+      }
+    ],
+    "automatic": [
+      {
+        "id": "A",
+        "strategy": "available",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-a5c6f03ed3c14a",
+        "steps": [
+          {
+            "id": "rx-a5c6f03ed3c14a-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 0
+          }
+        ],
+        "batch": "retro-e8f4e899-f5aa-46f2-9434-42d865650851"
+      },
+      {
+        "id": "B",
+        "strategy": "evidence",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-64ecf4a5339f1b",
+        "steps": [
+          {
+            "id": "rx-64ecf4a5339f1b-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-2aadb450-5d99-4729-9b47-cbd9da49e816"
+      },
+      {
+        "id": "C",
+        "strategy": "diverse",
+        "disposition": "merged",
+        "mergedInto": "B",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-64ecf4a5339f1b",
+        "steps": [
+          {
+            "id": "rx-64ecf4a5339f1b-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-33aab667-3ca3-4ae4-9e38-699b4c557eea"
+      },
+      {
+        "id": "D",
+        "strategy": "shortest",
+        "parent": "A",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-0cc387193249e4",
+        "steps": [
+          {
+            "id": "rx-0cc387193249e4-1",
+            "records": 8,
+            "exact": 0,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-1bc550b1-b092-44c8-9ff1-cf3de58e093f"
+      },
+      {
+        "id": "E",
+        "strategy": "score",
+        "parent": "D",
+        "disposition": "merged",
+        "mergedInto": "A",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-a5c6f03ed3c14a",
+        "steps": [
+          {
+            "id": "rx-a5c6f03ed3c14a-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 0
+          }
+        ],
+        "batch": "retro-8d8d9754-d475-43b1-8708-d2b39c3d3fbf"
+      }
+    ],
+    "manual": [
+      {
+        "id": "A",
+        "strategy": "available",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-a5c6f03ed3c14a",
+        "steps": [
+          {
+            "id": "rx-a5c6f03ed3c14a-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 0
+          }
+        ],
+        "batch": "retro-e8f4e899-f5aa-46f2-9434-42d865650851"
+      },
+      {
+        "id": "B",
+        "strategy": "evidence",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-64ecf4a5339f1b",
+        "steps": [
+          {
+            "id": "rx-64ecf4a5339f1b-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-2aadb450-5d99-4729-9b47-cbd9da49e816"
+      },
+      {
+        "id": "C",
+        "strategy": "diverse",
+        "disposition": "merged",
+        "mergedInto": "B",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-64ecf4a5339f1b",
+        "steps": [
+          {
+            "id": "rx-64ecf4a5339f1b-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-33aab667-3ca3-4ae4-9e38-699b4c557eea"
+      },
+      {
+        "id": "D",
+        "strategy": "shortest",
+        "parent": "A",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-0cc387193249e4",
+        "steps": [
+          {
+            "id": "rx-0cc387193249e4-1",
+            "records": 8,
+            "exact": 0,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-1bc550b1-b092-44c8-9ff1-cf3de58e093f"
+      },
+      {
+        "id": "E",
+        "strategy": "score",
+        "parent": "D",
+        "disposition": "merged",
+        "mergedInto": "A",
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-a5c6f03ed3c14a",
+        "steps": [
+          {
+            "id": "rx-a5c6f03ed3c14a-1",
+            "records": 8,
+            "exact": 1,
+            "papers": 0
+          }
+        ],
+        "batch": "retro-8d8d9754-d475-43b1-8708-d2b39c3d3fbf"
+      },
+      {
+        "id": "F",
+        "strategy": "diverse",
+        "parent": "A",
+        "locked": true,
+        "revision": 1,
+        "status": "complete",
+        "selected": "local-59e9bebb50a7ea",
+        "steps": [
+          {
+            "id": "rx-59e9bebb50a7ea-1",
+            "records": 8,
+            "exact": 0,
+            "papers": 2
+          }
+        ],
+        "batch": "retro-2f8e0999-7afc-48b5-8dd3-b1420194d975"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-12-18T15:20:20.663Z",
+        "kind": "plan",
+        "actor": "model",
+        "title": "规划 3 个研究方向",
+        "reason": "3 个分支 · 原料可得性、文献覆盖、结构差异",
+        "ids": [
+          "A",
+          "B",
+          "C"
+        ],
+        "choice": "P345"
+      },
+      {
+        "at": "2026-12-18T15:20:21.736Z",
+        "kind": "control",
+        "actor": "user",
+        "title": "暂停 C",
+        "reason": "已保留完成阶段，继续后从中断阶段执行。",
+        "ids": [
+          "C"
+        ]
+      },
+      {
+        "at": "2026-12-18T15:20:24.259Z",
+        "kind": "control",
+        "actor": "user",
+        "title": "继续 C",
+        "reason": "按用户指令更新任务状态。",
+        "ids": [
+          "C"
+        ]
+      },
+      {
+        "at": "2026-12-18T15:20:31.419Z",
+        "kind": "merge",
+        "actor": "model",
+        "title": "C 合并至 B",
+        "reason": "C 合并至 B · 反应路径相同，保留两份原始依据",
+        "ids": [
+          "C",
+          "B"
+        ],
+        "choice": "MergeCB"
+      },
+      {
+        "at": "2026-12-18T15:20:32.407Z",
+        "kind": "fork",
+        "actor": "model",
+        "title": "A 衍生 D · 步数最少",
+        "reason": "从 A 衍生步数最少分支 · 原路径 1/1 步有结构匹配专利，优先检验较短路径",
+        "ids": [
+          "A",
+          "D"
+        ],
+        "choice": "ForkA2"
+      },
+      {
+        "at": "2026-12-18T15:20:36.830Z",
+        "kind": "fork",
+        "actor": "model",
+        "title": "D 衍生 E · 综合评分",
+        "reason": "从 D 衍生综合评分分支 · 原路径 0/1 步有结构匹配专利，重评模型综合分",
+        "ids": [
+          "D",
+          "E"
+        ],
+        "choice": "ForkD1"
+      },
+      {
+        "at": "2026-12-18T15:20:42.003Z",
+        "kind": "merge",
+        "actor": "model",
+        "title": "E 合并至 A",
+        "reason": "E 合并至 A · 反应路径相同，保留两份原始依据",
+        "ids": [
+          "E",
+          "A"
+        ],
+        "choice": "MergeEA"
+      },
+      {
+        "at": "2026-12-18T15:20:43.208Z",
+        "kind": "recommend",
+        "actor": "model",
+        "title": "建议优先评审 A · R1",
+        "reason": "A · 原料可得性 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 D，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+        "ids": [
+          "A"
+        ],
+        "choice": "PickA"
+      },
+      {
+        "at": "2026-12-18T15:21:03.799Z",
+        "kind": "fork",
+        "actor": "user",
+        "title": "A 衍生 F",
+        "reason": "继承 R1 的限制，改按结构差异独立推理。新分支已锁定。",
+        "ids": [
+          "A",
+          "F"
+        ]
+      },
+      {
+        "at": "2026-12-18T15:21:08.049Z",
+        "kind": "recommend",
+        "actor": "model",
+        "title": "建议优先评审 A · R1",
+        "reason": "A · 原料可得性 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 D，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+        "ids": [
+          "A"
+        ],
+        "choice": "PickA"
+      }
+    ],
+    "recommendation": {
+      "id": "A",
+      "revision": 1,
+      "reason": "A · 原料可得性 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 D，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+      "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "reloadPreserved": true
+  },
+  "varyingGoal": [
+    {
+      "goal": "研究阿司匹林，只考虑步数最少",
+      "model": "Qwen3 1.7B",
+      "choices": [
+        "P2",
+        "Keep",
+        "PickA"
+      ],
+      "recommendation": {
+        "id": "A",
+        "revision": 1,
+        "reason": "A · 步数最少 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。仅此分支通过当前筛选，缺少其他对照。出处示例为 结构匹配专利 US20090221583A1。",
+        "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+      },
+      "branches": [
+        {
+          "id": "A",
+          "status": "complete",
+          "selected": "local-a5c6f03ed3c14a"
+        }
+      ]
+    },
+    {
+      "goal": "研究阿司匹林，重点考察结构差异和文献依据",
+      "model": "Qwen3 1.7B",
+      "choices": [
+        "P45",
+        "MergeBA",
+        "ForkA2",
+        "Keep",
+        "PickC"
+      ],
+      "recommendation": {
+        "id": "C",
+        "revision": 1,
+        "reason": "C · 步数最少 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 A，评分高 33.34 分，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+        "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+      },
+      "branches": [
+        {
+          "id": "A",
+          "status": "complete",
+          "selected": "local-64ecf4a5339f1b"
+        },
+        {
+          "id": "B",
+          "status": "complete",
+          "selected": "local-64ecf4a5339f1b",
+          "disposition": "merged"
+        },
+        {
+          "id": "C",
+          "status": "complete",
+          "selected": "local-a5c6f03ed3c14a"
+        }
+      ]
+    },
+    {
+      "goal": "研究 SMILES: CCOC(=O)c1ccccc1，想比较结构差异与文献覆盖",
+      "model": "Qwen3 1.7B",
+      "choices": [
+        "P145",
+        "Keep",
+        "PickA"
+      ],
+      "recommendation": {
+        "id": "A",
+        "revision": 1,
+        "reason": "A · 综合评分 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 B，评分高 29.36 分。出处示例为 DOI 10.1039/c4dt01133c。",
+        "caveat": "1 步缺少结构匹配专利。仅供评审，未验证实验可行性。"
+      },
+      "branches": [
+        {
+          "id": "A",
+          "status": "complete",
+          "selected": "local-d71cd4c7a0aea6"
+        },
+        {
+          "id": "B",
+          "status": "complete",
+          "selected": "local-b22509fd4b4532"
+        },
+        {
+          "id": "C",
+          "status": "complete",
+          "selected": "local-1e823ca65a6cf5"
+        }
+      ]
+    }
+  ],
+  "additionalChecks": [
+    {
+      "goal": "研究 [输入] [目标结构]，全面探索五种策略，淘汰指标全面落后的路线，证据薄弱时改查其他候选",
+      "decisionCount": 6,
+      "retroCount": 5,
+      "evidenceCount": 9,
+      "decisions": [
+        {
+          "phase": "plan",
+          "choice": "P12345",
+          "description": "5 个分支 · 综合评分、步数最少、原料可得性、文献覆盖、结构差异",
+          "menuSize": 1
+        },
+        {
+          "phase": "review",
+          "choice": "MergeDB",
+          "description": "D 合并至 B · 反应路径相同，保留两份原始依据",
+          "menuSize": 9
+        },
+        {
+          "phase": "review",
+          "choice": "PruneB",
+          "description": "淘汰 B · A 的步数、评分、原料与出处覆盖均不逊于它",
+          "menuSize": 8
+        },
+        {
+          "phase": "review",
+          "choice": "PruneC",
+          "description": "淘汰 C · A 的步数、评分、原料与出处覆盖均不逊于它",
+          "menuSize": 8
+        },
+        {
+          "phase": "review",
+          "choice": "Keep",
+          "description": "结束探索，根据现有结果推荐",
+          "menuSize": 6
+        },
+        {
+          "phase": "recommend",
+          "choice": "PickA",
+          "description": "推荐 A · 综合评分 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项",
+          "menuSize": 3
+        }
+      ],
+      "errors": []
+    },
+    {
+      "goal": "研究 [输入] [目标结构]，先开一个分支，优先找有匹配专利支持的路线，证据不足就调整当前候选",
+      "decisionCount": 6,
+      "retroCount": 3,
+      "evidenceCount": 8,
+      "decisions": [
+        {
+          "phase": "plan",
+          "choice": "P4",
+          "description": "1 个分支 · 文献覆盖",
+          "menuSize": 1
+        },
+        {
+          "phase": "review",
+          "choice": "ForkA1",
+          "description": "从 A 衍生综合评分分支 · 原路径 0/1 步有结构匹配专利，重评模型综合分",
+          "menuSize": 6
+        },
+        {
+          "phase": "review",
+          "choice": "ForkA5",
+          "description": "从 A 衍生结构差异分支 · 原路径 0/1 步有结构匹配专利，探索未覆盖的直接前体",
+          "menuSize": 7
+        },
+        {
+          "phase": "review",
+          "choice": "ShiftA3",
+          "description": "调整 A · 1 步缺少结构匹配专利，改查第 3 条候选（1 步，55.21 分）",
+          "menuSize": 8
+        },
+        {
+          "phase": "review",
+          "choice": "Keep",
+          "description": "结束探索，根据现有结果推荐",
+          "menuSize": 7
+        },
+        {
+          "phase": "recommend",
+          "choice": "PickB",
+          "description": "推荐 B · 综合评分 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项",
+          "menuSize": 3
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

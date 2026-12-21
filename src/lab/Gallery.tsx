@@ -119,6 +119,9 @@ export function LabGuide({
   return (
     <div className="lab-guide lab-gallery-guide">
       <div className="wf-selected-hero lab-readout" key={current.code}>
+        <span className="wf-station-number" aria-hidden="true">
+          {String(OPERATIONS.indexOf(current) + 1).padStart(2, '0')}
+        </span>
         <strong>
           {current.name} · {current.fields.length} 项参数
         </strong>

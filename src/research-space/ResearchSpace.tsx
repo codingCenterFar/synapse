@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Molecule } from 'openchemlib';
 import {
@@ -11,10 +11,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Radio as StationIcon, Network as FrontierIcon,
   Database,
   FlaskConical,
   Focus,
-  GitBranch,
+  History, GitCompare, GitBranch,
   Layers3,
   Maximize2,
   Minimize2,
@@ -34,7 +35,13 @@ import {
   useSpaceTarget,
   type SpaceLevel,
   type SpaceCommand,
+  type ToolPage,
 } from '../assistant/bridge';
+import { RouteNotice } from '../research-lens/RouteNotice';
+import { openStudy } from '../parallel/entry';
+import { openLens, useLens } from '../research-lens/launch';
+import { useContinuity } from '../assistant/continuity';
+import { partFor } from '../lab/device-parts';
 import { useMission } from '../assistant/mission/launch';
 import { planGoal } from '../assistant/mission/intent';
 import { useWorkspace } from '../store/useWorkspace';
@@ -60,6 +67,8 @@ import { buildSpace, type SpaceNode } from './data';
 import { cursorFor, entrance, missionCursor, resolve, present, catalog, type Cursor } from './navigation';
 import { Connections } from './Connections';
 import { Viewport } from './Viewport';
+import { lastSpaceView, rememberSpace, validReturn, type ViewFrame } from './return-view';
+import { useDeviceFields } from './device-fields';
 import { AtomInspector } from './AtomInspector';
 import type { Aim, Direction, Destination } from './wheel';
 import { Panels, type Panel } from './Panels';
@@ -133,20 +142,28 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
   );
   const loading = useWorkspace((s) => s.step === 'loading');
   const modelError = useWorkspace((s) => s.error);
+  const [bookmark] = useState(() =>
+    entry.from === 'workflow' && !loading && !useSpaceTarget.getState().target
+      ? lastSpaceView(workflow.document, workflow.selectedNodeId)
+      : undefined,
+  );
   const [editor, setEditor] = useState<MoleculeInput | undefined>(() =>
-    entry.from === 'editor' ? entry.editor : useWorkspace.getState().input,
+    entry.from === 'editor' ? entry.editor : (bookmark?.editor ?? useWorkspace.getState().input),
   );
   const graph = useMemo(() => buildSpace(workspace, workflow, { editor }), [workspace, workflow, editor]);
+  const [resume] = useState(() => validReturn(graph, bookmark));
   const [cursor, setCursor] = useState<Cursor>(() => {
     const running = loading && graph.nodes.find((n) => n.kind === 'batch' && n.batch?.status === 'running');
     if (running) return cursorFor(running, 'molecule');
+    if (resume) return resume.cursor;
     if (entry.from === 'workflow' && !graph.nodes.some((n) => n.current && n.kind === 'experiment'))
       return { project: catalog + gallery[0].id, op: gallery[0].id, level: 'lab' };
     return entrance(graph, entry);
   });
   const [panel, setPanel] = useState<Panel>();
-  const [focus, setFocus] = useState(false),
-    [split, setSplit] = useState(false);
+  const [fieldPath, setFieldPath] = useState<string>();
+  const [focus, setFocus] = useState(resume?.focus ?? false),
+    [split, setSplit] = useState(resume?.split ?? false);
   const [spin, setSpin] = useState(false),
     [full, setFull] = useState(false);
   const [text, setText] = useState(''),
@@ -154,22 +171,13 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
   const [envelope, setEnvelope] = useState(true);
   const inspectedAtom = useRef<{ previous?: number }>();
   const zoomDisplay = useRef<HTMLSpanElement>(null);
-  const [part, setPart] = useState('');
+  const [part, setPart] = useState(resume?.part ?? '');
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [retrieved, setRetrieved] = useState<{ key: string; bundle: EvidenceBundle }>();
   const engine = useRef<World>(),
-    reverse = useRef<boolean | CameraFrame>(false),
-    stack = useRef<
-      Array<{
-        cursor: Cursor;
-        split: boolean;
-        editor?: MoleculeInput;
-        focus: boolean;
-        part: string;
-        frame?: CameraFrame;
-      }>
-    >([]);
+    reverse = useRef<boolean | CameraFrame>(resume?.frame ?? false),
+    stack = useRef<ViewFrame[]>(resume?.stack.slice() ?? []);
   const askField = useRef<HTMLInputElement>(null),
     root = useRef<HTMLElement>(null);
   const started = useRef<string | undefined>(workspace.history.find((n) => n.status === 'running')?.id),
@@ -191,9 +199,66 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
   );
   const { level } = cursor;
   const isLab = level === 'lab' || level === 'equipment';
+  const rememberView = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    rememberView.current = () => {
+      if (!s.doc || !s.op || !(isLab || (level === 'evidence' && cursor.op))) {
+        rememberSpace();
+        return;
+      }
+      rememberSpace({
+        cursor: { ...cursor, draft: s.draft?.id, op: s.op.id },
+        split,
+        editor,
+        focus,
+        part,
+        frame: engine.current?.snapshot() ?? resume?.frame,
+        stack: stack.current.slice(),
+        draft: s.doc.id,
+        route: s.doc.route?.routeId,
+        batch: s.doc.route?.provenance?.batchId,
+        operation: s.op.id,
+        code: s.op.data.operationCode,
+      });
+    };
+  });
+  useLayoutEffect(() => () => rememberView.current(), []);
   const chosen = scene.all.find((it) => it.id === scene.selected);
   const sourceKey = JSON.stringify([s.route?.id, s.doc?.id]);
   const review = s.op?.data.operationCode === REVIEW_OPERATION_CODE;
+  const device =
+    level === 'equipment' &&
+    !review &&
+    !s.fromLibrary &&
+    s.doc === workflow.document &&
+    s.op?.data.kind === 'operation'
+      ? s.op
+      : undefined;
+  const detail = useDeviceFields(s.doc, device, part);
+  const canEdit = !!device && detail.fields.length > 0;
+  // Field focus in the editor should light the instrument, not move it.
+  // Only a direct pick or the assistant's explicit locate action changes
+  // the camera. A temporary focus highlight is never bookmarked.
+  const highlightedPart =
+    panel === 'parameters' && device && detail.selected
+      ? (partFor(device.data.operationCode, detail.selected.path) ?? part)
+      : part;
+  const formOpen = useContinuity((state) => state.formOpen);
+  const metadata = useWorkflow((state) => state.metadata);
+  const stocks = useWorkflow((state) => state.stocks);
+  const seenFocus = useRef(useContinuity.getState().focus);
+  useEffect(() => {
+    const current = detail.selected;
+    if (!device || !current || current === seenFocus.current) return;
+    seenFocus.current = current;
+    if (panel === 'parameters') return;
+    const name = partFor(device.data.operationCode, current.path);
+    if (!name || name === part) return;
+    const index = engine.current?.partIndex(name);
+    if (index === undefined || index < 0) return;
+    engine.current?.inspect(index);
+    setPart(name);
+  }, [detail.selected, device, part, panel]);
   const fields = s.fromLibrary
     ? OPERATIONS.find((n) => n.code === s.op?.data.operationCode)?.fields.length
     : s.op?.data.fields.length;
@@ -252,7 +317,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
     const { level } = at;
     const key = JSON.stringify([
       level,
-      compact,
+      level === 'equipment' ? false : compact,
       level === 'overview' ? '' : at.project,
       level === 'overview' ? null : context.route?.id,
       level === 'overview' ? null : context.doc?.id,
@@ -270,12 +335,13 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
       split: exploded,
       dark,
       atom: at.atom,
+      part: at.level === 'equipment' ? highlightedPart : undefined,
       envelope,
     };
   }
   const exhibit = useMemo(
     () => describe(cursor, s, scene, focus, split),
-    [cursor, s, scene, compact, focus, split, dark, envelope],
+    [cursor, s, scene, compact, focus, split, dark, envelope, highlightedPart],
   );
   useEffect(() => {
     if (!notice) return;
@@ -300,6 +366,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
         stack.current.push({ cursor, split, editor, focus, part, frame: engine.current?.snapshot() });
       }
       setPanel(undefined);
+      setFieldPath(undefined);
       setNotice('');
       setPart('');
       inspectedAtom.current = undefined;
@@ -575,8 +642,12 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
         const error = store.openDraft(s.doc.id);
         if (error) return error;
       }
-      if (s.op?.id && useWorkflow.getState().document.nodes.some((n) => n.id === s.op?.id))
+      if (s.op?.id && useWorkflow.getState().document.nodes.some((n) => n.id === s.op?.id)) {
         useWorkflow.getState().select(s.op.id);
+        const transfer = useContinuity.getState();
+        if (transfer.destination?.draftId !== s.doc.id || transfer.destination.nodeId !== s.op.id)
+          transfer.enter(s.doc.id, s.op.id);
+      }
     }
     navigate('workflow');
   }
@@ -814,7 +885,45 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
               : step
                 ? step.papers.length + ' 篇论文 · ' + step.patents.length + ' 件专利'
                 : '证据状态';
+  function formForDevice(): Extract<ToolPage, { view: 'workflow' }> | undefined {
+    if (!device || !canEdit || detail.blocked || !s.doc || busy || loading) return;
+    const doc = s.doc,
+      nodeId = device.id;
+    return {
+      view: 'workflow',
+      name: doc.name,
+      document: doc,
+      selected: nodeId,
+      step: 2,
+      scene: true,
+      stocks,
+      form: {
+        metadata,
+        gallery: false,
+        submit: (expected, edit) => {
+          const store = useWorkflow.getState();
+          if (
+            doc !== store.document ||
+            doc !== expected.document ||
+            (edit.kind !== 'save' && (edit.kind !== 'parameters' || edit.nodeId !== nodeId)) ||
+            useContinuity.getState().handoff?.document.id === doc.id
+          )
+            return '当前草稿有变动，请重新核对。';
+          store.select(nodeId);
+          return store.submitReviewed(expected, edit);
+        },
+      },
+      locate: (id, path) => {
+        if (path && id === nodeId) useContinuity.getState().point(doc.id, nodeId, path);
+      },
+      gotoStep: () => {},
+      apply: () => '请前往实验编排查看模板。',
+      back,
+    };
+  }
+  const formPage = formForDevice();
   useAssistantPage({
+    formPage,
     view: 'space',
     name: title || '科研空间',
     level,
@@ -846,6 +955,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
   shortcuts.current = { back, forward, apply: command };
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if(useLens.getState().request)return;
       if (
         e.defaultPrevented ||
         e.isComposing ||
@@ -1000,6 +1110,12 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
         } as const
       )[level],
     );
+  function openField(path: string) {
+    if (!device || !s.doc) return;
+    useContinuity.getState().point(s.doc.id, device.id, path);
+    setFieldPath(path);
+    setPanel('parameters');
+  }
   const nextPage = (delta: number) => {
     const i = strip.findIndex((it) => it.id === scene.selected),
       row = strip[(i + delta + strip.length) % strip.length];
@@ -1062,6 +1178,8 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
       aria-label="科研空间"
       data-level={level}
       data-photos={pictures || undefined}
+      data-device={canEdit || undefined}
+      data-part={part || undefined}
     >
       <div className="rs-grid" />
       <nav aria-label="空间层级" className="rs-levels">
@@ -1113,9 +1231,15 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           )}
         </p>
         <div className="rs-subactions">
-          <button onClick={openSecondary}>
+          <button
+            aria-label={secondary}
+            onClick={() => {
+              setFieldPath(undefined);
+              openSecondary();
+            }}
+          >
             <SlidersHorizontal />
-            {secondary}
+            {detail.staged && level === 'equipment' ? '操作参数 · 暂存' : secondary}
           </button>
           {level === 'overview' && (
             <button onClick={() => setPanel('target')}>
@@ -1123,6 +1247,17 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
               新目标
             </button>
           )}
+          {(level==='overview'||level==='molecule')&&<button className="rs-inspect-history rs-multi" aria-label="多分支研究" onClick={()=>{setFull(false);openStudy({target:focusedInput})}}><GitBranch/>多分支研究</button>}
+          {level==='overview' && <button className="rs-inspect-history rs-multi" onClick={()=>{setFull(false);openLens({frontier:true})}}><FrontierIcon/>自主发现</button>}
+          {level==='overview' && <button className="rs-inspect-history" onClick={()=>{setFull(false);openLens({station:true})}}><StationIcon/>服务器值守</button>}
+          {level==='overview' && <button className="rs-inspect-history" onClick={()=>{setFull(false);openLens({timeline:true,batchId:s.batch?.batchId})}}><History/>科研时间轴</button>}
+          {(level==='routes' || level==='evidence') && !!s.result?.routes.length && <button className="rs-inspect-history" onClick={()=>{
+            setFull(false);
+            const active=s.route?.routeId;
+            const adopted=s.batch?.batch?.adoptedRouteId;
+            openLens({batchId:s.batch?.batchId,baseId:adopted || active,candidateId:adopted && active!==adopted?active:undefined,
+              mode:level==='evidence'?'evidence':'overlay', evidence:bundle});
+          }}><GitCompare/>三维对比</button>}
           {level === 'molecule' && (
             <button onClick={mission}>
               <Orbit />
@@ -1153,6 +1288,20 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
               编辑操作
             </button>
           )}
+          {formPage && (
+            <button
+              className="rs-device-assist"
+              onClick={() => {
+                setFull(false);
+                useAssistant.getState().showForm();
+              }}
+              disabled={formOpen}
+              aria-label="智能填参"
+            >
+              <Sparkles />
+              {formOpen ? '正在核对' : '智能填参'}
+            </button>
+          )}
         </div>
         {level === 'routes' && s.routes.length > 1 && (
           <div className="rs-candidates" aria-label="路线预览">
@@ -1167,6 +1316,9 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
               </button>
             ))}
           </div>
+        )}
+        {level==='routes' && s.route?.route && s.result && s.batch?.batch && s.batch.batch.adoptedRouteId && s.route.route.id!==s.batch.batch.adoptedRouteId && s.result.routes.filter(r=>r.id===s.batch!.batch!.adoptedRouteId).map(base=>
+          <RouteNotice key={base.id} compact batchId={s.batch!.batch!.id} base={base} candidate={s.route!.route!}/>
         )}
       </div>
       <div className="rs-tools">
@@ -1214,6 +1366,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           onSpin={setSpin}
           destination={wheelDestination}
           onAnchor={setPart}
+          tags={canEdit ? detail.tags : undefined}
         />
         {!scene.items.length && (
           <div className="rs-void">
@@ -1278,7 +1431,55 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           </button>
         )}
       </div>
-      {(level === 'equipment' ||
+      {canEdit && (
+        <aside className="rs-device-readout" aria-label="设备参数联动">
+          <div>
+            <small>操作 {num(number)}</small>
+            <span data-pending={detail.changed > 0 || !!detail.staged}>
+              {detail.staged
+                ? '手动暂存'
+                : detail.changed
+                  ? detail.changed + ' 项待确认'
+                  : pending
+                    ? pending + ' 项待核对'
+                    : '本地草稿'}
+            </span>
+          </div>
+          <strong>{part || '操作参数'}</strong>
+          <div className="rs-live-fields">
+            {detail.rows.map((row) => (
+              <button
+                type="button"
+                key={row.id}
+                onClick={() => openField(row.id)}
+                aria-label={'编辑参数 ' + row.label}
+                data-field={row.id}
+                data-changed={row.changed}
+                title={row.label + ' · ' + row.value}
+              >
+                <span>{row.label.split(' / ').at(-1)}</span>
+                <b>
+                  {row.changed && <del>{row.shortBefore}</del>}
+                  {row.value}
+                </b>
+                <ChevronRight />
+              </button>
+            ))}
+          </div>
+          <button
+            className="rs-live-more"
+            onClick={() => {
+              setFieldPath(undefined);
+              openSecondary();
+            }}
+            aria-label="展开操作参数"
+          >
+            {detail.staged ? '继续编辑' : '全部参数'} · {detail.fields.length}
+            <ArrowUpRight />
+          </button>
+        </aside>
+      )}
+      {((level === 'equipment' && !canEdit) ||
         level === 'evidence' ||
         (level === 'molecule' && (atom || model?.ambiguous || conformerIssue))) && (
         <aside className="rs-callout">
@@ -1445,6 +1646,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
         </div>
       </div>
       <Panels
+        fieldPath={fieldPath}
         currentSmiles={focusedInput}
         panel={panel}
         s={s}

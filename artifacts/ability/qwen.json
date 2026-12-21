@@ -1,0 +1,322 @@
+{
+  "model": "Qwen3 1.7B",
+  "provider": "local",
+  "slot": "P1",
+  "summary": "9 / 18",
+  "total": 9,
+  "elapsed": 7880,
+  "latency": "12/19 15:41:23\n响应中位数 350 ms",
+  "errors": [],
+  "metrics": [
+    {
+      "name": "统筹规划",
+      "skill": "planning",
+      "score": 60,
+      "title": "统筹规划 · 答对 2/3 · 调度分 60",
+      "correct": 2,
+      "rows": [
+        {
+          "question": "哪一组任务能按依赖合法启动？",
+          "correct": true,
+          "answer": "只启动乙",
+          "id": "plan1",
+          "expected": "只启动乙"
+        },
+        {
+          "question": "最早多久可以完成全部任务？",
+          "correct": true,
+          "answer": "10 分钟",
+          "id": "plan2",
+          "expected": "10 分钟"
+        },
+        {
+          "question": "怎样用最少的成员覆盖所有职责并满足独立性？",
+          "correct": false,
+          "answer": "甲规划，丁检索，乙复核",
+          "id": "plan3",
+          "expected": "甲做规划和检索，乙只复核"
+        }
+      ]
+    },
+    {
+      "name": "路线推理",
+      "skill": "reasoning",
+      "score": 20,
+      "title": "路线推理 · 答对 0/3 · 调度分 20",
+      "correct": 0,
+      "rows": [
+        {
+          "question": "遵守硬性限制后，哪条路线应排第一？",
+          "correct": false,
+          "answer": "甲",
+          "id": "path1",
+          "expected": "丙"
+        },
+        {
+          "question": "不考虑其他指标，哪一条严格被其他路线支配？",
+          "correct": false,
+          "answer": "只有丁",
+          "id": "path2",
+          "expected": "只有丙"
+        },
+        {
+          "question": "按给定权重计算，两条路线的加权结果相差多少？",
+          "correct": false,
+          "answer": "甲高 10 分",
+          "id": "path3",
+          "expected": "甲高 2 分"
+        }
+      ]
+    },
+    {
+      "name": "文献核查",
+      "skill": "literature",
+      "score": 60,
+      "title": "文献核查 · 答对 2/3 · 调度分 60",
+      "correct": 2,
+      "rows": [
+        {
+          "question": "按 DOI 去重后，有多少篇不同的论文题录？",
+          "correct": true,
+          "answer": "两篇",
+          "id": "lit1",
+          "expected": "两篇"
+        },
+        {
+          "question": "有原始结构精确匹配记录的步骤占比是多少？",
+          "correct": false,
+          "answer": "75%",
+          "id": "lit2",
+          "expected": "50%"
+        },
+        {
+          "question": "哪项结论有给定材料支持？",
+          "correct": true,
+          "answer": "存在相关检索线索，适用性待查",
+          "id": "lit3",
+          "expected": "存在相关检索线索，适用性待查"
+        }
+      ]
+    },
+    {
+      "name": "原料评估",
+      "skill": "materials",
+      "score": 20,
+      "title": "原料评估 · 答对 0/3 · 调度分 20",
+      "correct": 0,
+      "rows": [
+        {
+          "question": "仅就可用数量，哪项记录可以满足需求？",
+          "correct": false,
+          "answer": "甲和丁",
+          "id": "mat1",
+          "expected": "只有乙"
+        },
+        {
+          "question": "缺少多少个单位？",
+          "correct": false,
+          "answer": "没有缺口",
+          "id": "mat2",
+          "expected": "5 个"
+        },
+        {
+          "question": "依据现有台账，哪项判断最准确？",
+          "correct": false,
+          "answer": "还需采购一种原料",
+          "id": "mat3",
+          "expected": "结构命中率为 75%，库存未知"
+        }
+      ]
+    },
+    {
+      "name": "实验评审",
+      "skill": "process",
+      "score": 80,
+      "title": "实验评审 · 答对 3/3 · 调度分 80",
+      "correct": 3,
+      "rows": [
+        {
+          "question": "哪份草稿通过了这里定义的结构校验？",
+          "correct": true,
+          "answer": "乙",
+          "id": "proc1",
+          "expected": "乙"
+        },
+        {
+          "question": "哪组引用有效？",
+          "correct": true,
+          "answer": "乙第 3 版 K5",
+          "id": "proc2",
+          "expected": "乙第 3 版 K5"
+        },
+        {
+          "question": "按规则下一步应如何处理？",
+          "correct": true,
+          "answer": "补全来源并重新校验",
+          "id": "proc3",
+          "expected": "补全来源并重新校验"
+        }
+      ]
+    },
+    {
+      "name": "独立复核",
+      "skill": "review",
+      "score": 60,
+      "title": "独立复核 · 答对 2/3 · 调度分 60",
+      "correct": 2,
+      "rows": [
+        {
+          "question": "两版记录比对后，哪一步的证据集合发生了变化？",
+          "correct": true,
+          "answer": "二号",
+          "id": "rev1",
+          "expected": "二号"
+        },
+        {
+          "question": "哪条意见应暂停采用？",
+          "correct": false,
+          "answer": "只有意见二",
+          "id": "rev2",
+          "expected": "只有意见一"
+        },
+        {
+          "question": "哪项结论可以独立复核得到？",
+          "correct": true,
+          "answer": "两个系统对该编号显示一致",
+          "id": "rev3",
+          "expected": "两个系统对该编号显示一致"
+        }
+      ]
+    }
+  ],
+  "sent": [
+    {
+      "id": "plan1",
+      "skill": "planning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666075639
+    },
+    {
+      "id": "plan2",
+      "skill": "planning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666076973
+    },
+    {
+      "id": "plan3",
+      "skill": "planning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666077305
+    },
+    {
+      "id": "path1",
+      "skill": "reasoning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666077650
+    },
+    {
+      "id": "path2",
+      "skill": "reasoning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666078076
+    },
+    {
+      "id": "path3",
+      "skill": "reasoning",
+      "model": "Qwen3 1.7B",
+      "time": 1797666078376
+    },
+    {
+      "id": "lit1",
+      "skill": "literature",
+      "model": "Qwen3 1.7B",
+      "time": 1797666078712
+    },
+    {
+      "id": "lit2",
+      "skill": "literature",
+      "model": "Qwen3 1.7B",
+      "time": 1797666079060
+    },
+    {
+      "id": "lit3",
+      "skill": "literature",
+      "model": "Qwen3 1.7B",
+      "time": 1797666079366
+    },
+    {
+      "id": "mat1",
+      "skill": "materials",
+      "model": "Qwen3 1.7B",
+      "time": 1797666079709
+    },
+    {
+      "id": "mat2",
+      "skill": "materials",
+      "model": "Qwen3 1.7B",
+      "time": 1797666080121
+    },
+    {
+      "id": "mat3",
+      "skill": "materials",
+      "model": "Qwen3 1.7B",
+      "time": 1797666080548
+    },
+    {
+      "id": "proc1",
+      "skill": "process",
+      "model": "Qwen3 1.7B",
+      "time": 1797666080937
+    },
+    {
+      "id": "proc2",
+      "skill": "process",
+      "model": "Qwen3 1.7B",
+      "time": 1797666081289
+    },
+    {
+      "id": "proc3",
+      "skill": "process",
+      "model": "Qwen3 1.7B",
+      "time": 1797666081666
+    },
+    {
+      "id": "rev1",
+      "skill": "review",
+      "model": "Qwen3 1.7B",
+      "time": 1797666082054
+    },
+    {
+      "id": "rev2",
+      "skill": "review",
+      "model": "Qwen3 1.7B",
+      "time": 1797666082359
+    },
+    {
+      "id": "rev3",
+      "skill": "review",
+      "model": "Qwen3 1.7B",
+      "time": 1797666082736
+    }
+  ],
+  "responses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ]
+}

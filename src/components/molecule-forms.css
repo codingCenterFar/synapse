@@ -1,0 +1,471 @@
+/* Structure entry and inspection share the same molecular drawing surface. */
+#smiles-panel .smiles-studio,
+.rs-modal .rs-target-form {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+#smiles-panel .smiles-label {
+  gap: 3px;
+}
+#smiles-panel .smiles-label label,
+.rs-modal .rs-target-form label,
+html[data-theme] .exploration-form :is(.field-stack label, .field-label, .depth-label label) {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 560;
+}
+#smiles-panel .smiles-label label {
+  margin-right: auto;
+}
+#smiles-panel .smiles-label .icon-button {
+  flex: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+}
+#smiles-panel .smiles-studio textarea,
+.rs-target-form #rs-target-smiles {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 74px;
+  max-height: min(35dvh, 320px);
+  padding: 11px 13px;
+  border-radius: 10px;
+  font:
+    14px/1.65 'SFMono-Regular',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  resize: vertical;
+  caret-color: var(--accent-text);
+}
+#smiles-panel textarea[aria-invalid='true'],
+.rs-target-form #rs-target-smiles[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--status-negative) 60%, var(--line));
+}
+.smiles-guide,
+.rs-target-input,
+.rs-target-service {
+  display: grid;
+  gap: 7px;
+}
+.structure-input-meta,
+.structure-caption,
+.structure-caption > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.structure-input-meta,
+.structure-caption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.structure-input-meta kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font:
+    500 11px/1.45 'Inter Variable',
+    sans-serif;
+}
+#smiles-format,
+.exploration-form #strategy-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+#smiles-format {
+  margin-bottom: 5px;
+}
+#smiles-format[data-invalid='true'],
+.structure-caption [data-invalid='true'],
+.rs-modal .rs-target-preview[data-invalid='true'] p {
+  color: var(--status-negative);
+}
+.structure-caption [data-ready='true'] {
+  color: var(--online);
+}
+#smiles-panel .live-structure.structure-plate,
+.rs-target-form .structure-plate {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background:
+    radial-gradient(circle, var(--line) 0.85px, transparent 1px) center / 20px 20px,
+    radial-gradient(
+      ellipse at 50% 55%,
+      color-mix(in srgb, var(--accent-text) 7%, transparent),
+      transparent 76%
+    ),
+    var(--panel-solid);
+}
+#smiles-panel .live-structure.structure-plate {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 13px 14px;
+}
+.design-bench.with-spatial #smiles-panel .live-structure.structure-plate {
+  min-height: clamp(236px, 100dvh - 520px, 590px);
+}
+#smiles-panel .structure-caption {
+  width: 100%;
+  align-self: start;
+  font-weight: 520;
+}
+#smiles-panel .structure-caption > span:first-child svg {
+  color: var(--accent-text);
+}
+#smiles-panel .structure-plate .design-depiction {
+  width: min(100%, 510px) !important;
+  height: auto !important;
+  aspect-ratio: 226 / 172;
+}
+#smiles-panel .structure-plate .molecule-view svg,
+.rs-modal .structure-plate .molecule-view svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Preserve element colors and make skeletal bonds legible on dark panels. */
+html[data-theme='dark'] .structure-plate [stroke='rgb(0,0,0)'] {
+  stroke: var(--ink);
+}
+html[data-theme='dark'] .structure-plate [fill='rgb(0,0,0)'] {
+  fill: var(--ink);
+}
+html[data-theme='dark'] .structure-plate [fill='rgb(255,13,13)'] {
+  fill: #ff928e;
+}
+html[data-theme='dark'] .structure-plate [fill='rgb(48,80,248)'] {
+  fill: #90b8ff;
+}
+html[data-theme='dark'] .structure-plate [stroke='rgb(255,13,13)'] {
+  stroke: #ff928e;
+}
+html[data-theme='dark'] .structure-plate [stroke='rgb(48,80,248)'] {
+  stroke: #90b8ff;
+}
+#smiles-panel .structure-empty,
+#smiles-panel .product-previews > div {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+#smiles-panel .structure-empty {
+  gap: 12px;
+  padding: 22px 0;
+}
+#smiles-panel .product-previews {
+  display: grid;
+  width: 100%;
+  padding-top: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(122px, 100%), 1fr));
+}
+#smiles-panel .product-previews > div {
+  padding-bottom: 7px;
+  border-radius: 9px;
+  background: var(--field);
+  min-width: 0;
+}
+#smiles-panel .product-previews small {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Exploration controls keep their native keyboard behavior. */
+.design-inspector .settings-card.exploration-form {
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.exploration-form .settings-source {
+  color: var(--accent-text);
+}
+.exploration-form .settings-source::before {
+  content: none;
+}
+.exploration-form .field-stack {
+  min-width: 0;
+}
+.design-inspector .exploration-form .ui-select-trigger,
+.exploration-form .route-count-options button,
+.route-count-stepper > button,
+.rs-target-form .rs-examples button {
+  min-height: max(40px, var(--studio-control));
+  border-radius: 9px;
+}
+.exploration-form .route-count-options button,
+.route-count-stepper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.exploration-form .route-count-options button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.route-count-stepper {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: max(40px, var(--studio-control)) minmax(0, 1fr) max(40px, var(--studio-control));
+  gap: 6px;
+}
+.route-count-stepper > button {
+  background: var(--field);
+  color: var(--accent-text);
+  border: 1px solid var(--line);
+}
+.route-count-stepper > button:hover:enabled {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.design-inspector .exploration-form .route-count-stepper .ui-select-trigger {
+  padding-inline: 8px;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.reaction-depth .depth-label output {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.reaction-depth .depth-slider {
+  height: 34px;
+  margin: 0;
+}
+.reaction-depth .depth-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: 7px;
+  pointer-events: none;
+}
+.depth-scale span {
+  display: grid;
+  width: 0;
+  justify-items: center;
+  grid-template-columns: 0;
+  gap: 3px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.depth-scale span::before {
+  content: '';
+  width: 1px;
+  height: 4px;
+  background: color-mix(in srgb, currentColor 40%, transparent);
+}
+.depth-scale span[data-active='true']::before {
+  background: var(--accent-text);
+}
+.exploration-form .settings-source-note {
+  display: flex;
+  align-items: start;
+  gap: 7px;
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.exploration-form .settings-source-note svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent-text);
+}
+
+/* The target dialog lives in a portal, outside the research space's own theme. */
+.rs-modal .rs-target-form {
+  display: grid;
+  gap: 14px;
+}
+.rs-modal .rs-target-form p {
+  margin: 0;
+}
+.rs-modal .rs-target-preview {
+  grid-template-columns: 34% minmax(0, 1fr);
+  min-height: 108px;
+  padding: 6px 13px;
+  column-gap: 14px;
+}
+.rs-target-preview > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.rs-target-preview > div:first-child {
+  place-items: center;
+  border-right: 1px solid var(--line);
+  min-height: 76px;
+}
+.rs-target-preview .molecule-view {
+  max-width: 100%;
+}
+.rs-modal .rs-target-preview > div > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+.rs-modal .rs-target-preview[data-invalid='true'] > div > svg {
+  color: var(--status-negative);
+}
+.rs-target-preview strong {
+  font-size: 15px;
+  font-weight: 620;
+}
+.rs-target-preview span {
+  color: var(--accent-text);
+  font-weight: 550;
+}
+.rs-modal .rs-target-form .rs-examples {
+  display: grid;
+  grid-template-columns: 1fr 0.72fr 1.35fr 1fr;
+}
+.rs-modal .rs-target-form .rs-examples button {
+  font-size: 13px;
+  padding: 7px 4px;
+}
+.rs-modal .rs-target-form .rs-examples button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.rs-target-service > div {
+  position: relative;
+}
+.rs-target-service #rs-target-source {
+  appearance: none;
+  padding: 8px 38px;
+  min-height: max(40px, var(--studio-control));
+  cursor: pointer;
+  font-size: 13px;
+}
+.rs-target-service svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.rs-target-service svg:first-child {
+  left: 12px;
+  color: var(--accent-text);
+}
+.rs-target-service svg:last-child {
+  right: 12px;
+  color: var(--muted);
+}
+.rs-modal .rs-target-form > p[role='alert'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--status-negative);
+  background: var(--status-negative-bg);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.rs-modal .rs-target-form .rs-dialog-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: 0;
+}
+.rs-modal .rs-target-form .rs-dialog-actions button {
+  min-height: 42px;
+  font-size: 13px;
+}
+@media (max-width: 1130px) {
+  .design-bench.with-spatial #smiles-panel .live-structure.structure-plate {
+    min-height: 174px;
+  }
+  .design-bench.with-spatial #smiles-panel .structure-plate .design-depiction {
+    width: min(100%, 238px) !important;
+    height: auto !important;
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) {
+  .design-inspector .exploration-form .route-count-stepper .ui-select-trigger {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  #smiles-panel .smiles-studio textarea,
+  .rs-target-form #rs-target-smiles {
+    font-size: 16px;
+  }
+  #smiles-panel .smiles-label .icon-button {
+    height: 42px;
+    width: 42px;
+  }
+  .reaction-depth .depth-slider {
+    height: 44px;
+  }
+  .smiles-guide .structure-input-meta > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 535px) {
+  html[data-theme] .ui-modal.rs-modal:has(.rs-target-form) {
+    padding: 18px;
+  }
+  .rs-modal .rs-target-form {
+    gap: 11px;
+  }
+  .rs-modal .rs-target-form .rs-examples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rs-modal .rs-target-form .rs-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Match the structure bench to the settings rail on desktop. Keep mobile
+   previews content-sized when the two sections stack. */
+@media (min-width: 1131px) {
+  .design-grid > .structure-panel:has(#smiles-panel:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .structure-panel .design-bench:has(#smiles-panel:not([hidden])) {
+    flex: 1;
+  }
+  .design-grid:has(#smiles-panel:not([hidden])) .structure-status {
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 1131px) and (max-height: 810px) {
+  .design-inspector .settings-card.exploration-form {
+    gap: 10px;
+    padding-block: 13px;
+  }
+  .design-grid .design-inspector .card-heading {
+    padding-bottom: 9px;
+  }
+  .design-grid .design-inspector .example-tile {
+    padding-block: 7px;
+    gap: 2px;
+  }
+  .design-inspector .example-card-panel .molecule-view {
+    height: 45px !important;
+  }
+  .design-inspector .example-card-panel .molecule-view svg {
+    max-height: 100%;
+  }
+}

@@ -1,0 +1,200 @@
+.rl-lineage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 22% 35%, var(--rl-tint), transparent 62%),
+    radial-gradient(ellipse at 68% 61%, var(--rl-glow), transparent 67%), var(--field);
+}
+.rl-lineage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--rl-stroke) 0.85px, transparent 1px) 0 0 / 19px 19px;
+  mask-image: linear-gradient(transparent, #000 32%, #000 90%, transparent);
+}
+.rl-tree-head,
+.rl-tree-head b,
+.rl-vertex span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rl-tree-head {
+  padding: 13px 16px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rl-tree-head b {
+  color: var(--ink);
+  font-size: 14px;
+}
+.rl-tree-head b svg {
+  width: 16px;
+  color: var(--rl-c);
+}
+.rl-tree-head button {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
+  border-radius: 9px;
+  width: 35px;
+  height: 34px;
+  color: var(--ink);
+}
+.rl-network {
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: max-content;
+  grid-template-rows: max-content;
+  justify-content: safe center;
+  align-content: safe center;
+}
+.rl-tree-field {
+  position: relative;
+  flex: none;
+}
+.rl-tree-field > svg {
+  position: absolute;
+  inset: 0;
+}
+.rl-tree-field path {
+  stroke: var(--muted);
+  opacity: 0.65;
+  stroke-width: 1.3px;
+}
+.rl-tree-field path[data-in='true'] {
+  stroke: var(--rl-c);
+  opacity: 0.95;
+  stroke-width: 2px;
+  stroke-dasharray: 5 2;
+}
+.rl-vertex {
+  --hue: var(--rl-a);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 174px;
+  height: 86px;
+  padding: 9px 11px;
+  border: 1px solid var(--rl-stroke);
+  background: var(--panel-solid);
+  color: var(--ink);
+  box-shadow: 0 6px 14px #0b123014;
+  border-radius: 13px;
+  gap: 4px;
+}
+.rl-vertex[data-kind='branch'],
+.rl-vertex[data-kind='adoption'] {
+  --hue: var(--rl-b);
+}
+.rl-vertex[data-kind='draft'],
+.rl-vertex[data-kind='evidence'] {
+  --hue: var(--rl-c);
+}
+.rl-vertex > span {
+  font-size: 12px;
+  color: var(--hue);
+  font-weight: 570;
+  width: 100%;
+}
+.rl-vertex time {
+  margin-left: auto;
+  color: var(--muted);
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.rl-vertex small,
+.rl-vertex strong {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  overflow: hidden;
+}
+.rl-vertex strong {
+  font-size: 14px;
+}
+.rl-vertex small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.rl-vertex[data-in='true'] {
+  border-color: color-mix(in srgb, var(--rl-c) 60%, var(--rl-stroke));
+}
+.rl-vertex[aria-current],
+.rl-vertex:hover {
+  border-color: var(--hue);
+  background:
+    linear-gradient(110deg, color-mix(in srgb, var(--hue) 12%, transparent), transparent), var(--panel-solid);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--hue) 14%, transparent),
+    0 10px 26px #0b123026;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-vertex {
+    animation: rl-in 0.3s var(--ease);
+  }
+  .rl-tree-field path[data-in='true'] {
+    animation: rl-thread 7s linear infinite;
+  }
+  @keyframes rl-thread {
+    to {
+      stroke-dashoffset: -70;
+    }
+  }
+}
+.rl-map-tools {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rl-tree-head button {
+  margin-left: 0;
+}
+.rl-map-tools button {
+  border: 0;
+  width: auto;
+  padding-inline: 7px;
+  min-width: 30px;
+  height: 30px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rl-map-tools button:enabled:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.rl-network {
+  overscroll-behavior: contain;
+}
+@container lens (max-width:510px) {
+  .rl-tree-head {
+    gap: 6px;
+    padding: 10px 9px 0;
+  }
+  .rl-tree-head > span {
+    display: none;
+  }
+  .rl-tree-head b {
+    font-size: 12px;
+  }
+  .rl-tree-head button {
+    height: 37px;
+  }
+}

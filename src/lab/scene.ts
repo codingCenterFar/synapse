@@ -1,10 +1,12 @@
 import * as T from 'three';
 import { instruments, type Station } from './stations';
+import type { Anchor, Project } from './anchors';
 
 export interface SceneState {
   selected: string;
   exploded: boolean;
   closeup: boolean;
+  anchors?: readonly Anchor[];
 }
 export type LabAngle = 'front' | 'top' | 'default' | 'left' | 'right' | 'in' | 'out';
 export type LabPose = { yaw: number; tilt: number; zoom: number };
@@ -22,13 +24,54 @@ function envelope(group: T.Group, travel: number) {
   return { box, travel };
 }
 
+// Different stations share materials. Only create private opacity variants
+// while moving out of focus. Keep the original materials on the hero station.
+function isolation(root: T.Group) {
+  const variants = new Map<T.Material, T.Material>();
+  const meshes: { mesh: T.Mesh | T.Sprite; original: T.Material; fade: T.Material }[] = [];
+  let dimmed = false;
+  return {
+    apply(opacity: number) {
+      if (!opacity || (opacity === 1 && !dimmed)) return;
+      if (!meshes.length)
+        root.traverse((obj) => {
+          if (!(obj instanceof T.Mesh || obj instanceof T.Sprite) || Array.isArray(obj.material)) return;
+          const original: T.Material = obj.material;
+          let fade = variants.get(original);
+          if (!fade) {
+            fade = original.clone();
+            fade.transparent = true;
+            variants.set(original, fade);
+          }
+          meshes.push({ mesh: obj, original, fade });
+        });
+      if (opacity !== 1)
+        variants.forEach((material, original) => {
+          material.opacity = original.opacity * opacity;
+        });
+      if (dimmed !== (opacity !== 1)) {
+        dimmed = opacity !== 1;
+        for (const item of meshes) item.mesh.material = dimmed ? item.fade : item.original;
+      }
+    },
+    dispose() {
+      variants.forEach((copy) => copy.dispose());
+    },
+  };
+}
+
 export function createLab(
   canvas: HTMLCanvasElement,
   stations: Station[],
   links: [string, string][],
   select: (id: string) => void,
   failed: () => void,
-  controls: { pose?: LabPose; manual?: (kind: LabInteraction) => void } = {},
+  controls: {
+    pose?: LabPose;
+    manual?: (kind: LabInteraction) => void;
+    project?: Project;
+    hit?: (part: string) => void;
+  } = {},
 ) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
   if (!gl) throw new Error('3D unavailable');
@@ -80,7 +123,14 @@ export function createLab(
     group.root.updateMatrixWorld(true);
     const bounds = [envelope(group.root, 0), envelope(group.unit, 0.45), envelope(group.cap, 1.13)];
     scene.add(group.root);
-    return { ...group, id: s.id, bounds, lane: (i % columns) - (rowSize - 1) * 0.5 };
+    return {
+      ...group,
+      id: s.id,
+      bounds,
+      lane: (i % columns) - (rowSize - 1) * 0.5,
+      isolation: isolation(group.root),
+      opacity: 1,
+    };
   });
   // These curves show explicit saved edges only, never an order inferred from the row.
   const buildRoutes = () =>
@@ -143,15 +193,40 @@ export function createLab(
     return ray
       .intersectObjects(
         pods
-          .filter((p) => p.root.visible)
+          .filter((p) => p.root.visible && p.opacity > 0.8)
           .flatMap((p) => [
             p.unit,
             ...p.root.children.filter((n) => n instanceof T.Mesh && !n.material.transparent),
           ]),
         true,
       )
-      .find((hit) => hit.object instanceof T.Mesh)?.object.userData.station as string | undefined;
+      .find((hit) => hit.object instanceof T.Mesh);
   };
+  const anchorPosition = new T.Vector3();
+  function worldPoint(pod: (typeof pods)[number], anchor: Anchor) {
+    return anchorPosition.fromArray(anchor.at).applyMatrix4((anchor.cap ? pod.cap : pod.unit).matrixWorld);
+  }
+  function hitPart(id: string, hit: T.Intersection) {
+    if (!controls.hit || id !== state.selected || !state.anchors?.length) return false;
+    const pod = pods.find((p) => p.id === id);
+    if (!pod) return false;
+    // The number plate, deck and their edge glow are navigation, not parts.
+    const layer = hit.object.parent;
+    if (layer !== pod.cap && layer !== pod.unit) return false;
+    let nearest = 1.12,
+      label = '';
+    for (const anchor of state.anchors) {
+      if (anchor.part === '操作参数' || (anchor.cap ? pod.cap : pod.unit) !== layer) continue;
+      const delta = worldPoint(pod, anchor).distanceTo(hit.point);
+      if (delta < nearest) {
+        nearest = delta;
+        label = anchor.part;
+      }
+    }
+    if (!label) return false;
+    controls.hit(label);
+    return true;
+  }
   const request = () => {
     if (!frame && !closed) frame = requestAnimationFrame(draw);
   };
@@ -237,7 +312,7 @@ export function createLab(
     if (settling < 1) motion = true;
     const detailReady = view.focus > 0.85 && Math.hypot(view.x - target.x, view.z - target.z) < 0.65;
     pods.forEach((p, i) => {
-      const enter = mq.matches ? 1 : T.MathUtils.clamp((now - start - i * 75) / 565, 0, 1);
+      const enter = !animateEntry ? 1 : T.MathUtils.clamp((now - start - i * 75) / 565, 0, 1);
       if (enter < 1) motion = true;
       p.root.position.y = -0.4 * (1 - enter) ** 3;
       p.unit.position.y = 0.56 + 0.45 * view.lift + 0.52 * (1 - enter) ** 3;
@@ -246,21 +321,51 @@ export function createLab(
       const dx = p.root.position.x - view.x,
         dz = p.root.position.z - view.z;
       const front = dx * sy + dz * cy;
-      p.root.visible = !(
-        detailReady &&
-        p.id !== state.selected &&
-        front > 1 &&
-        front * st < 4.25 &&
-        Math.abs(dx * cy - dz * sy) < 2.37
-      );
+      const opacity = state.closeup && state.anchors?.length && p.id !== state.selected ? 0 : 1;
+      if (opacity !== p.opacity) {
+        const remaining = opacity - p.opacity;
+        if (mq.matches || Math.abs(remaining) < 0.02 || (!animateEntry && start === now)) p.opacity = opacity;
+        else {
+          p.opacity += remaining * ease;
+          motion = true;
+        }
+        p.isolation.apply(p.opacity);
+      }
+      p.root.visible =
+        p.opacity > 0 &&
+        !(
+          detailReady &&
+          p.id !== state.selected &&
+          front > 1 &&
+          front * st < 4.25 &&
+          Math.abs(dx * cy - dz * sy) < 2.37
+        );
       p.marker.visible = p.id === state.selected || p.id === hover;
       const arrival = p.id === state.selected ? 1 - settling : 0;
       p.marker.scale.setScalar((p.id === hover ? 1.05 : 1) - 0.14 * arrival * arrival);
       p.marker.rotation.y = 0.72 * arrival * arrival;
     });
     for (const { tube, arrow, from, to } of routes)
-      tube.visible = arrow.visible = from.root.visible && to.root.visible;
+      tube.visible = arrow.visible =
+        from.root.visible && to.root.visible && Math.min(from.opacity, to.opacity) > 0.72;
     renderer.render(scene, camera);
+    if (state.closeup && state.anchors?.length && controls.project) {
+      const pod = pods.find((p) => p.id === state.selected);
+      if (pod)
+        controls.project(
+          state.anchors.map((anchor) => {
+            const p = worldPoint(pod, anchor).project(camera);
+            return {
+              x: ((p.x + 1) * width) / 2,
+              y: ((1 - p.y) * height) / 2,
+              visible: pod.root.visible && Math.abs(p.z) < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1,
+            };
+          }),
+          width,
+          height,
+          !motion,
+        );
+    }
     if (motion) request();
   }
   const resize = () => {
@@ -342,7 +447,7 @@ export function createLab(
       return;
     }
     if (e.pointerType === 'touch') return;
-    const id = pick(e) ?? '';
+    const id = pick(e)?.object.userData.station ?? '';
     if (id !== hover) {
       hover = id;
       canvas.style.cursor = id ? 'pointer' : 'grab';
@@ -356,8 +461,9 @@ export function createLab(
     // A finger remaining after pinch/cancellation may orbit, never tap through.
     drag = touches.size ? armDrag([...touches.values()][0], true) : undefined;
     if (click) {
-      const id = pick(event);
-      if (id) select(id);
+      const hit = pick(event);
+      const id = hit?.object.userData.station;
+      if (hit && id && !hitPart(id, hit)) select(id);
     }
   }
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release;
@@ -420,6 +526,7 @@ export function createLab(
       if (next.selected !== state.selected) selectedAt = performance.now();
       state = next;
       fit();
+      if (!last && controls.pose) Object.assign(view, target);
     },
     dispose() {
       closed = true;
@@ -440,6 +547,7 @@ export function createLab(
       floor.geometry.dispose();
       floor.material.dispose();
       freeRoutes();
+      pods.forEach((p) => p.isolation.dispose());
       rig.dispose();
       renderer.dispose();
       touches.clear();

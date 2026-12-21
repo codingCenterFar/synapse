@@ -1,0 +1,353 @@
+html[data-theme] .ui-modal.sg-dialog {
+  --sg-pad: clamp(14px, 2.1vw, 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(952px, calc(100vw - 26px));
+  max-width: none;
+  max-height: calc(100dvh - 26px);
+  padding: 15px 0 0;
+  border-radius: 18px;
+  border: 1px solid var(--ps-line);
+  background: radial-gradient(ellipse at 6% 0%, var(--ps-tint), transparent 64%), var(--ps-plate);
+  box-shadow: 0 24px 88px #03152e4a;
+}
+.sg-dialog :is(.ui-modal-heading, .ui-modal-description, footer) {
+  flex: none;
+  padding-inline: var(--sg-pad);
+}
+.sg-dialog .ui-modal-heading h2 {
+  font-size: 20px;
+  font-weight: 660;
+}
+.sg-dialog .ui-modal-description {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sg-dialog :is(p, small) {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.sg-dialog :is(span, p, small, b) {
+  overflow-wrap: anywhere;
+}
+.sg-dialog :is(button, summary, label, input[type='checkbox']) {
+  cursor: pointer;
+}
+.sg-dialog :disabled,
+.sg-dialog label:has(input:disabled) {
+  cursor: default;
+  opacity: 0.65;
+}
+.sg-dialog svg {
+  flex: none;
+}
+.sg-dialog :is(input, textarea, button, summary):focus-visible {
+  outline: 2px solid var(--pa);
+  outline-offset: 2px;
+}
+.sg-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  min-height: 0;
+  gap: 14px;
+  padding: 15px var(--sg-pad);
+  overflow: auto;
+  scroll-padding: 12px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.sg-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sg-col section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  padding: 14px 15px;
+  gap: 9px;
+  border: 1px solid var(--ps-line);
+  border-radius: 14px;
+  background: var(--field);
+}
+.sg-line,
+.sg-line b,
+.sg-programs summary,
+.sg-toggle,
+.sg-list label,
+.sg-agents label,
+.sg-source summary,
+.sg-dialog footer,
+.sg-dialog footer > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sg-line,
+.sg-dialog footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.sg-line b,
+.sg-programs summary {
+  font-weight: 640;
+}
+.sg-line svg,
+.sg-programs summary svg {
+  color: var(--pa);
+}
+.sg-line button,
+.sg-source summary {
+  background: none;
+  padding: 0;
+  border: 0;
+  color: var(--pa);
+  font-weight: 560;
+  font-size: 11.5px;
+}
+.sg-dialog textarea,
+.sg-dialog input:not([type='checkbox']) {
+  color: var(--ink);
+  background: var(--ps-plate);
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  min-height: 35px;
+  font-family: inherit;
+  font-size: 13px;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+}
+.sg-dialog textarea {
+  min-height: 71px;
+  resize: vertical;
+  max-height: 155px;
+  line-height: 1.65;
+}
+.sg-dialog :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+.sg-dialog input[type='checkbox'] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--pa);
+  flex: none;
+}
+.sg-col .sg-docs {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.sg-list,
+.sg-agents {
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  align-content: start;
+  padding: 2px;
+}
+.sg-docs .sg-list {
+  min-height: 222px;
+  flex: 1 1 222px;
+}
+.sg-agents {
+  max-height: 205px;
+}
+.sg-source,
+.sg-programs .sg-list label,
+.sg-agents label {
+  padding: 8px 10px;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+  font-size: 12px;
+  background: var(--ps-plate);
+}
+.sg-source:has(input:checked),
+.sg-programs .sg-list label:has(input:checked) {
+  background: var(--ps-tint);
+  border-color: color-mix(in srgb, var(--pa) 31%, var(--ps-line));
+}
+.sg-source summary {
+  margin: 3px 0 0 24px;
+  gap: 4px;
+  font-size: 11px;
+}
+.sg-source p {
+  white-space: pre-wrap;
+  margin-top: 7px;
+  max-height: 152px;
+  overflow: auto;
+}
+.sg-scroll summary::-webkit-details-marker {
+  display: none;
+}
+.sg-list span,
+.sg-agents span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.sg-list span b,
+.sg-agents span b {
+  font-weight: 600;
+}
+.sg-list small,
+.sg-agents small {
+  font-size: 11px;
+}
+.sg-col .sg-team {
+  border-color: color-mix(in srgb, var(--pc) 28%, var(--ps-line));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--pc) 9%, var(--field)), var(--field));
+}
+.sg-team .sg-line svg {
+  color: var(--pc);
+}
+.sg-agents label:has(input:checked) {
+  border-color: color-mix(in srgb, var(--pc) 42%, var(--ps-line));
+}
+.sg-agents label > strong {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: color-mix(in srgb, var(--pc) 10%, transparent);
+  color: var(--pc);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--pc) 24%, transparent);
+}
+.sg-agents input[type='checkbox'] {
+  accent-color: var(--pc);
+}
+.sg-programs summary {
+  font-size: 12.5px;
+  font-weight: 620;
+}
+.sg-programs summary small {
+  margin-left: auto;
+}
+.sg-programs details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.sg-programs p {
+  margin-block: 8px;
+}
+.sg-programs .sg-list {
+  max-height: 165px;
+}
+.sg-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sg-limits label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sg-toggle {
+  font-size: 12px;
+  font-weight: 520;
+  line-height: 1.5;
+}
+.sg-dialog footer {
+  gap: 9px;
+  padding-block: 12px;
+  border-top: 1px solid var(--ps-line);
+  background: var(--ps-plate);
+}
+.sg-dialog .sg-policy,
+.sg-dialog footer > p {
+  flex-basis: 100%;
+}
+.sg-dialog .sg-policy svg {
+  color: var(--pc);
+}
+.sg-dialog footer > p,
+.sg-dialog [data-warn='true'] {
+  color: var(--pb);
+}
+.sg-dialog footer .sg-toggle {
+  flex: 1;
+}
+.sg-dialog footer .ps-button {
+  min-height: 37px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sg-spin {
+    animation: sg-turn 1s linear infinite;
+  }
+  @keyframes sg-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 740px) {
+  html[data-theme] .ui-modal.sg-dialog {
+    --sg-pad: 13px;
+    width: calc(100vw - 14px);
+    max-height: calc(100dvh - 14px);
+    padding-top: 8px;
+    border-radius: 15px;
+  }
+  .sg-dialog .ui-modal-heading h2 {
+    font-size: 17px;
+  }
+  .sg-dialog .ui-modal-description {
+    font-size: 11px;
+  }
+  .sg-scroll {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 10px;
+  }
+  .sg-col {
+    gap: 10px;
+  }
+  .sg-col section {
+    padding: 12px;
+    gap: 8px;
+  }
+  .sg-docs .sg-list {
+    max-height: 24dvh;
+    min-height: 155px;
+  }
+  .sg-dialog footer {
+    padding-block: 8px;
+    gap: 7px;
+  }
+  .sg-dialog footer .sg-toggle,
+  .sg-dialog footer > div {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .sg-dialog footer .sg-policy {
+    flex-wrap: nowrap;
+  }
+  .sg-dialog footer .ps-button {
+    flex: 1;
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 490px) {
+  html[data-theme] .ui-modal.sg-dialog {
+    overflow: auto;
+    display: block;
+  }
+}

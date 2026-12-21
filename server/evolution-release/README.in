@@ -1,0 +1,27 @@
+Synapse Studio  |  Windows x64 研究演进升级包
+
+此包可从原始 ModelPool 直接升级至 Evolution。已包含模型能力画像、实验结果回填、研究表现和复核相关更新，不需要先装 Ability。升级包没有单独附带模型和运行库，不能单独启动。
+
+升级前
+1. 停止现有服务，导出重要实验草稿和研究记录。核对两份 ZIP 与可信发布渠道提供的 SHA-256 摘要。
+2. 将原始 Synapse-Windows-x64-ModelPool.zip 和 Synapse-Windows-x64-Evolution-Update.zip 分别解压到同一个本地可写短路径。两份文件均待解压时建议预留 6 GB 可用空间，已有未修改的解压原版时建议至少预留 3 GB。升级不需要联网，使用 Windows PowerShell 5.1 和原版随附的 Node。
+3. 确保两个顶层目录并列，例如
+
+   D:\Synapse\Synapse-Windows-x64-ModelPool\SHA256SUMS
+   D:\Synapse\Synapse-Windows-x64-ModelPool\bin\node.exe
+   D:\Synapse\Synapse-Windows-x64-Evolution-Update\upgrade.cmd
+
+创建新版本
+1. 双击更新目录中的 upgrade.cmd。程序核对原版和更新文件，将应用复制到全新目录并校验完整文件清单。不要把程序升级包拖到 update.cmd，也不要覆盖原版。
+2. 在 Synapse-Windows-x64-Evolution 目录中运行 verify.cmd。Windows 原生自检成功后运行 start.cmd。原版、Ability 和 Evolution 可以分别保留，请勿同时占用同一端口。
+3. 浏览器数据按站点和用户隔离。使用原浏览器和相同地址访问工作台。企业服务、内网 HTTPS 和模型授权见新版 server\ENTERPRISE.md。
+
+研究记录
+• 模型池可按需探测内网模型。每个模型测试连接后评测 18 道题，限流时可能重试。只在获准使用的模型上主动发起。
+• 实验结果需根据真实报告录入，或下载已绑定到具体候选的样表并导入。核对指标、来源、测量值和判定条件后再确认。更正会保留历史并作废依赖旧数据的任务。
+• 来源编号由本机保留。请留意自动评测开关和确认页提示。开启时会将匿名化题目交给参与研究的已启用且有画像的模型。回填不会自动提交或执行实验。
+
+恢复与核验
+• 已更新过数据或改动过的旧目录无法作为升级基线。请在另一个位置解压原始 ModelPool 文件。更新不会自动搬运额外文件、管理员配置或旧版导入的题录。需要时按 server\UPDATE-DATA.md 重新导入资料。
+• 目标已存在、校验失败或权限不足会停止升级。请勿运行临时目录内的程序。要回退时，先停止新版再启动原目录中的版本。
+• 应用在 macOS 上交叉构建和核验，部署时仍须在实际 Windows 机器上运行 verify.cmd。

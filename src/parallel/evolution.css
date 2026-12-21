@@ -1,0 +1,542 @@
+.ps-shell[data-mode='evolution'] .ps-inspector {
+  padding: 14px 15px;
+  overflow: hidden;
+}
+.ps-shell[data-evolution='true'] .ps-views {
+  flex-wrap: wrap;
+}
+.ev-desk,
+.ev-scroll,
+.ev-tabs,
+.ev-section,
+.ev-task,
+.ev-row,
+.ev-progress,
+.ev-metrics,
+.ev-auto {
+  min-width: 0;
+}
+.ev-desk {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  isolation: isolate;
+  font-size: 12px;
+}
+.ev-scroll {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 12px 4px 9px 1px;
+}
+.ev-tabs,
+.ev-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ev-tabs {
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  gap: 4px;
+}
+.ev-tabs button,
+.ev-title,
+.ev-headline,
+.ev-row,
+.ev-badge,
+.ev-section header,
+.ev-auto,
+.ev-desk footer > div,
+.ev-task,
+.ev-progress,
+.ev-progress span,
+.ev-progress button,
+.ev-answer,
+.ev-dialog li,
+.ev-dialog footer,
+.ev-link,
+.ev-desk summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ev-tabs button,
+.ev-auto,
+.ev-link,
+.ev-progress button {
+  cursor: pointer;
+  background: none;
+  color: var(--muted);
+  border: 1px solid transparent;
+  font-size: 12px;
+}
+.ev-tabs button {
+  min-height: 32px;
+  border-radius: 9px;
+  justify-content: center;
+  font-weight: 620;
+}
+.ev-tabs button[aria-pressed='true'] {
+  background: var(--ps-tint);
+  color: var(--pa);
+  border-color: color-mix(in srgb, var(--pa) 36%, transparent);
+}
+.ev-tabs button small {
+  font-size: 11px;
+}
+.ev-title,
+.ev-headline,
+.ev-section header,
+.ev-fact b {
+  font-weight: 600;
+  font-size: 13px;
+}
+.ev-title b {
+  font-size: 15px;
+}
+.ev-title,
+.ev-headline,
+.ev-answer {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.ev-title small,
+.ev-headline small,
+.ev-row small,
+.ev-metrics span,
+.ev-task small,
+.ev-fact small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 470;
+}
+.ev-round {
+  width: 100%;
+  padding: 8px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-line);
+  background: var(--field);
+}
+.ev-round option {
+  background: var(--ps-plate);
+}
+.ev-metrics {
+  border-block: 1px solid var(--ps-line);
+  padding-block: 12px;
+  margin: 10px 0;
+  background: linear-gradient(110deg, var(--ps-tint), color-mix(in srgb, var(--pc) 6%, transparent));
+}
+.ev-metrics span {
+  text-align: center;
+}
+.ev-metrics span + span {
+  border-left: 1px solid var(--ps-line);
+}
+.ev-metrics b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--ink);
+  font-weight: 650;
+}
+.ev-metrics span:last-child b {
+  color: var(--pc);
+}
+.ev-row,
+.ev-task,
+.ev-badge,
+.ev-section,
+.ev-progress {
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  padding: 10px 11px;
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  background: var(--field);
+  font-size: 12px;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+.ev-row,
+.ev-task,
+.ev-badge {
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.ev-row em {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+  border: 1px solid var(--ps-line);
+  color: var(--muted);
+  border-radius: 50%;
+}
+.ev-row[data-state='true'] em {
+  color: var(--pc);
+  border-color: color-mix(in srgb, var(--pc) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 8%, transparent);
+}
+.ev-row span,
+.ev-task span,
+.ev-badge span {
+  flex: 1;
+  min-width: 0;
+}
+.ev-row b,
+.ev-row small,
+.ev-task small,
+.ev-task b,
+.ev-badge span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ev-row:is(:hover, [aria-pressed='true']),
+.ev-task:hover,
+.ev-badge:hover {
+  border-color: color-mix(in srgb, var(--pc) 65%, transparent);
+  background-color: color-mix(in srgb, var(--pc) 8%, var(--field));
+}
+.ev-row strong,
+.ev-badge,
+.ev-section header,
+.ev-link,
+.ev-progress,
+.ev-answer b[data-ok='true'],
+.ev-fact span[data-ok='true'] {
+  color: var(--pc);
+}
+.ev-section {
+  padding: 12px;
+  margin: 12px 0;
+  border-color: color-mix(in srgb, var(--pc) 23%, var(--ps-line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 6%, transparent), var(--field));
+}
+.ev-section header {
+  margin-bottom: 7px;
+}
+.ev-skill {
+  display: grid;
+  grid-template-columns: auto 1fr 37px;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0;
+}
+.ev-skill i,
+.ev-skill em {
+  height: 5px;
+  display: block;
+  background: var(--ps-line);
+  border-radius: 6px;
+}
+.ev-skill em {
+  background: linear-gradient(90deg, var(--pa), var(--pc));
+}
+.ev-skill b {
+  text-align: right;
+}
+.ev-link {
+  padding: 6px 0 0;
+  font-weight: 600;
+}
+.ev-link:hover,
+.ev-desk summary:hover {
+  text-decoration: underline;
+}
+.ev-desk p {
+  margin: 7px 0 9px !important;
+  font-size: 11.5px;
+}
+.ev-auto {
+  width: 100%;
+  padding: 7px 0;
+  line-height: 1.4;
+  justify-content: space-between;
+}
+.ev-auto span {
+  flex: 1;
+  text-align: left;
+}
+.ev-auto[aria-checked='true'],
+.ev-auto[aria-checked='true'] i {
+  color: var(--pc);
+}
+.ev-auto i {
+  height: 18px;
+  width: 32px;
+  padding: 2px;
+  border-radius: 14px;
+  border: 1px solid currentColor;
+}
+.ev-auto i:after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.2s;
+}
+.ev-auto[aria-checked='true'] i:after {
+  transform: translateX(14px);
+}
+.ps-goal .ev-auto {
+  margin-block: -7px;
+}
+.ev-desk footer {
+  border-top: 1px solid var(--ps-line);
+  padding-top: 4px;
+}
+.ev-desk footer > div {
+  margin-top: 4px;
+}
+.ev-desk footer button.ps-button {
+  flex: auto;
+}
+.ev-progress {
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.ev-progress span {
+  flex: 1;
+  min-width: 0;
+}
+.ev-progress button {
+  padding: 3px 4px;
+  gap: 3px;
+  color: var(--pb);
+}
+.ev-progress progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--pc);
+}
+.ev-task[data-trigger='difficulty'] small {
+  color: var(--pa);
+}
+.ev-task[data-trigger='outcome'] small {
+  color: var(--pc);
+}
+.ev-task[data-trigger='dispute'] small,
+.ev-answer b[data-ok='false'],
+.ev-fact span[data-ok='false'] {
+  color: var(--pb);
+}
+.ev-task strong {
+  font-size: 11px;
+}
+.ev-badge {
+  flex: none;
+  padding-block: 6px;
+  font-size: 11px;
+}
+.ev-badge[data-error='true'],
+.ev-progress[data-error='true'] {
+  color: var(--ps-alert);
+}
+.ev-fact {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  padding-block: 6px;
+}
+.ev-fact small {
+  grid-column: 1/-1;
+}
+.ev-wide {
+  width: 100%;
+}
+.ev-desk summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.ui-modal.ps-dialog.ev-dialog {
+  width: min(600px, calc(100vw - 24px));
+  padding: 20px;
+  overscroll-behavior: contain;
+}
+.ev-dialog .ev-section p {
+  color: var(--ink);
+  line-height: 1.8;
+}
+.ev-dialog ol {
+  padding: 0;
+}
+.ev-dialog li {
+  border-radius: 9px;
+  border: 1px solid var(--ps-line);
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  line-height: 1.55;
+}
+.ev-dialog li span {
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 0.75;
+}
+.ev-dialog li[data-correct='true'] {
+  color: var(--pc);
+  border-color: color-mix(in srgb, var(--pc) 45%, transparent);
+  background: color-mix(in srgb, var(--pc) 6%, transparent);
+}
+.ev-dialog li svg {
+  margin-left: auto;
+  flex: none;
+}
+.ev-dialog h3 {
+  font-size: 13px;
+}
+.ev-dialog footer {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.ev-answer {
+  font-size: 12px;
+  border-top: 1px solid var(--ps-line);
+  padding-top: 7px;
+  overflow-wrap: anywhere;
+}
+@container parallel (max-width:1160px) {
+  .ps-shell[data-evolution='true'] .ps-views button.ps-button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .ps-shell[data-evolution='true'] .ps-bar {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ps-shell[data-evolution='true'] .ps-views button svg {
+    display: none;
+  }
+}
+@container parallel (max-width:850px) {
+  .ps-shell[data-mode='evolution'] .ps-inspector {
+    height: auto;
+    overflow: visible;
+    margin-bottom: 67px;
+  }
+  .ev-scroll {
+    overflow: visible;
+  }
+}
+@container parallel (max-width:425px) {
+  .ps-shell[data-evolution='true'] .ps-views {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ev-tabs button {
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  .ev-desk footer button.ps-button {
+    padding-inline: 5px;
+  }
+}
+.ev-dialog .ev-section p {
+  white-space: pre-line;
+}
+.ev-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse 66% 63% at 50% 30%, color-mix(in srgb, var(--pc) 9%, transparent), transparent),
+    linear-gradient(130deg, var(--field), var(--ps-tint));
+}
+.ev-start h2 {
+  font-size: clamp(17px, 2cqw, 25px);
+  font-weight: 650;
+}
+.ev-start p {
+  max-width: 440px;
+  line-height: 1.85;
+}
+.ev-orbit {
+  height: clamp(100px, 18cqw, 190px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--pc);
+}
+.ev-orbit i {
+  position: absolute;
+  aspect-ratio: 2.7;
+  height: 42%;
+  border: 1px solid var(--pa);
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+.ev-orbit i:nth-child(2) {
+  transform: rotate(30deg);
+  border-color: var(--pc);
+}
+.ev-orbit i:nth-child(3) {
+  transform: rotate(90deg);
+  border-color: var(--pd);
+}
+.ev-orbit i:after {
+  content: '';
+  height: 7px;
+  width: 7px;
+  position: absolute;
+  left: 0;
+  top: 40%;
+  border-radius: 50%;
+  background: var(--pc);
+  box-shadow: 0 0 13px var(--pc);
+}
+.ev-orbit svg {
+  padding: 10px;
+  box-sizing: content-box;
+  background: var(--ps-plate);
+  border-radius: 50%;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--pc) 32%, transparent);
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-orbit i {
+    animation: ev-rotate 40s linear infinite;
+  }
+  @keyframes ev-rotate {
+    to {
+      rotate: 1turn;
+    }
+  }
+}
+.ev-list-links {
+  border-left: 2px solid var(--pb);
+  padding-left: 8px;
+  margin-top: 10px;
+}
+.ev-list-links button {
+  color: var(--pb);
+  font-size: 11px;
+  padding: 3px 0;
+}
+.ev-dialog .ev-section p {
+  max-height: 34vh;
+  overflow: auto;
+}

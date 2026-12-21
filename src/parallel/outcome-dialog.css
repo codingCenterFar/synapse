@@ -1,0 +1,552 @@
+html[data-theme] .ui-modal.oc-dialog {
+  --oc-pad: clamp(14px, 2vw, 24px);
+  width: min(852px, calc(100vw - 22px));
+  max-width: none;
+  max-height: calc(100dvh - 26px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 17px 0 0;
+  background: radial-gradient(ellipse at 12% 0%, var(--ps-tint), transparent 57%), var(--ps-plate);
+  border: 1px solid var(--ps-line);
+}
+.oc-dialog .ui-modal-heading,
+.oc-dialog .ui-modal-description,
+.oc-dialog footer {
+  padding-inline: var(--oc-pad);
+  flex: none;
+}
+.oc-dialog .ui-modal-heading h2 {
+  font-size: 20px;
+  letter-spacing: 0.2px;
+}
+.oc-dialog .ui-modal-description {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.oc-dialog svg {
+  flex: none;
+}
+.oc-dialog button,
+.oc-dialog summary,
+.oc-dialog select {
+  cursor: pointer;
+}
+.oc-dialog :disabled {
+  cursor: default;
+}
+.oc-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding: 14px var(--oc-pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.oc-dialog label {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 590;
+  cursor: pointer;
+}
+.oc-dialog :is(input:not([type='checkbox'], [type='file']), select),
+.oc-with-unit {
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 490;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--field);
+  line-height: 1.45;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.oc-dialog :is(input, select):focus-visible,
+.oc-with-unit:focus-within {
+  outline: none;
+  border-color: var(--pa);
+  box-shadow: 0 0 0 3px var(--ps-tint);
+}
+.oc-dialog option {
+  background: var(--panel-solid);
+  color: var(--ink);
+}
+.oc-target,
+.oc-target > div,
+.oc-line,
+.oc-with-unit,
+.oc-dialog .oc-template,
+.oc-correction,
+.oc-privacy,
+.oc-dialog footer,
+.oc-dialog footer label,
+.oc-tabs,
+.oc-tabs button,
+.oc-previous,
+.oc-link,
+.oc-history strong,
+.oc-meter b,
+.oc-screen,
+.oc-imported > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.oc-target,
+.oc-privacy,
+.oc-history,
+.oc-imported,
+.oc-format,
+.oc-correction {
+  padding: 11px 13px;
+  border: 1px solid var(--ps-line);
+  background: var(--field);
+  border-radius: 12px;
+}
+.oc-target {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 9px;
+  background: linear-gradient(100deg, var(--ps-tint), var(--field));
+}
+.oc-target > div {
+  color: var(--pa);
+}
+.oc-dialog .oc-target select {
+  flex: 1;
+  min-width: 130px;
+  font-size: 12px;
+  font-weight: 580;
+  text-overflow: ellipsis;
+}
+.oc-target details[open] {
+  flex-basis: 100%;
+}
+.oc-dialog summary {
+  font-size: 12px;
+  color: var(--pa);
+  font-weight: 550;
+}
+.oc-dialog dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 14px;
+  margin: 7px 0 0;
+  font-size: 12px;
+}
+.oc-dialog dt {
+  color: var(--muted);
+}
+.oc-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.oc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.oc-layout aside,
+.oc-fields,
+.oc-grid,
+.oc-grid > label,
+.oc-date,
+.oc-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: 11px;
+}
+.oc-empty {
+  padding: 40px var(--oc-pad);
+  justify-items: center;
+  text-align: center;
+}
+.oc-empty svg {
+  color: var(--pa);
+}
+.oc-empty strong {
+  font-size: 17px;
+}
+.oc-tabs {
+  background: color-mix(in srgb, var(--muted) 9%, transparent);
+  padding: 4px;
+  gap: 4px;
+  border-radius: 11px;
+}
+.oc-tabs button {
+  flex: 1;
+  justify-content: center;
+  min-height: 31px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 8px;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s;
+}
+.oc-tabs button:hover {
+  color: var(--ink);
+}
+.oc-tabs [aria-pressed='true'] {
+  background: var(--ps-plate);
+  color: var(--pa);
+  border-color: color-mix(in srgb, var(--pa) 35%, var(--ps-line));
+  box-shadow: 0 2px 6px #1314360a;
+}
+.oc-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.oc-grid > label {
+  gap: 4px;
+}
+.oc-with-unit {
+  padding-block: 0;
+}
+.oc-dialog .oc-with-unit input:not([type='checkbox'], [type='file']) {
+  border: 0;
+  min-height: 35px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  outline: none;
+}
+.oc-with-unit span,
+.oc-date small,
+.oc-drop small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 490;
+}
+.oc-wide,
+.oc-date label {
+  grid-column: 1/-1;
+}
+.oc-date {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 7px;
+}
+.oc-date small {
+  margin-left: 6px;
+}
+.oc-dialog .oc-screen {
+  color: var(--muted);
+  font-size: 11px;
+}
+.oc-dialog .oc-screen[role='alert'],
+.oc-dialog .oc-correction {
+  color: var(--ps-alert);
+}
+.oc-meter {
+  --tone: var(--muted);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  padding: 19px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--tone) 33%, var(--ps-line));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--tone) 9%, var(--field)), var(--field));
+}
+.oc-meter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--tone) 0.7px, transparent 0.7px) 20% 20% / 12px 12px;
+  opacity: 0.26;
+  mask-image: radial-gradient(ellipse at 85% 10%, black, transparent 68%);
+}
+.oc-meter[data-state='met'] {
+  --tone: var(--pc);
+}
+.oc-meter[data-state='missed'] {
+  --tone: var(--pb);
+}
+.oc-meter b {
+  color: var(--tone);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 11%, var(--ps-plate));
+  font-size: 11px;
+  padding: 4px 9px;
+}
+.oc-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.oc-line > span,
+.oc-previous > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.oc-observed {
+  font-size: 32px;
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.7px;
+  color: var(--tone);
+  overflow-wrap: anywhere;
+}
+.oc-observed small {
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: 0;
+}
+.oc-track {
+  height: 10px;
+  background: var(--ps-line);
+  border-radius: 6px;
+  position: relative;
+  margin-block: 5px;
+}
+.oc-track i {
+  height: 100%;
+  display: block;
+  min-width: 2px;
+  background: linear-gradient(95deg, color-mix(in srgb, var(--tone) 40%, transparent), var(--tone));
+  border-radius: 6px;
+}
+.oc-track em {
+  display: block;
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 18px;
+  transform: translateX(-1px);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ps-plate);
+  border-radius: 3px;
+}
+.oc-meter p,
+.oc-history p,
+.oc-privacy p,
+.oc-format p {
+  font-size: 11.5px;
+}
+.oc-history {
+  display: grid;
+  gap: 7px;
+  padding: 13px 16px;
+  overflow-wrap: anywhere;
+}
+.oc-history > .oc-line {
+  font-size: 12px;
+}
+.oc-history svg {
+  color: var(--pa);
+}
+.oc-previous {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.oc-history ol {
+  max-height: 134px;
+  overflow: auto;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.oc-history li {
+  font-size: 12px;
+  padding-block: 5px;
+  border-top: 1px solid var(--ps-line);
+}
+.oc-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  justify-self: start;
+  font-size: 12px;
+  color: var(--pa);
+}
+.oc-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--pa) 52%, var(--ps-line));
+  background: var(--field);
+  color: var(--pa);
+}
+.oc-drop:is([data-drag='true'], :hover, :focus-within) {
+  border-color: var(--pa);
+  background: var(--ps-tint);
+}
+.oc-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.oc-dialog .oc-template select {
+  width: auto;
+  font-size: 12px;
+  min-height: 34px;
+}
+.oc-format,
+.oc-imported {
+  font-size: 12px;
+  display: grid;
+  gap: 5px;
+}
+.oc-imported > div {
+  color: var(--pc);
+  font-weight: 600;
+}
+.oc-privacy,
+.oc-correction {
+  align-items: flex-start;
+  border-color: transparent;
+}
+.oc-privacy svg,
+.oc-correction svg {
+  margin-top: 2px;
+}
+.oc-privacy svg {
+  color: var(--pc);
+}
+.oc-privacy strong {
+  color: var(--ink);
+  font-weight: 580;
+}
+.oc-privacy[data-auto='true'],
+.oc-correction {
+  border-color: color-mix(in srgb, var(--pb) 35%, var(--ps-line));
+  background: color-mix(in srgb, var(--pb) 5%, var(--field));
+}
+.oc-privacy[data-auto='true'] svg,
+.oc-privacy[data-auto='true'] strong {
+  color: var(--pb);
+}
+.oc-dialog footer {
+  gap: 9px;
+  padding-block: 13px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ps-line);
+}
+.oc-dialog footer label {
+  flex: 1;
+  margin-right: auto;
+  font-size: 12px;
+}
+.oc-dialog footer input {
+  margin: 0;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--pa);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oc-track i,
+  .oc-track em {
+    transition:
+      left 0.22s,
+      width 0.22s;
+  }
+}
+@media (max-width: 680px) {
+  html[data-theme] .ui-modal.oc-dialog {
+    --oc-pad: 13px;
+    max-height: calc(100dvh - 14px);
+    width: calc(100vw - 14px);
+    padding-top: 8px;
+    border-radius: 16px;
+  }
+  .oc-dialog .ui-modal-heading h2 {
+    font-size: 17px;
+  }
+  .oc-dialog .ui-modal-description {
+    font-size: 11px;
+  }
+  .oc-scroll {
+    gap: 10px;
+    padding-block: 10px;
+  }
+  .oc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .oc-layout aside,
+  .oc-fields {
+    gap: 8px;
+  }
+  .oc-target {
+    gap: 7px;
+    padding: 8px;
+  }
+  .oc-target summary {
+    font-size: 11px;
+  }
+  .oc-dialog .oc-target select {
+    min-width: 125px;
+  }
+  .oc-grid {
+    gap: 7px;
+  }
+  .oc-dialog :is(input:not([type='checkbox'], [type='file']), select) {
+    font-size: 14px;
+  }
+  .oc-meter {
+    gap: 6px;
+    padding: 11px;
+  }
+  .oc-meter .oc-observed {
+    font-size: 24px;
+  }
+  .oc-history,
+  .oc-privacy,
+  .oc-correction {
+    padding: 10px;
+  }
+  .oc-dialog footer {
+    justify-content: flex-end;
+    gap: 7px;
+    padding-block: 10px;
+  }
+  .oc-dialog footer label {
+    flex-basis: 100%;
+  }
+  .oc-dialog footer button {
+    flex: 1;
+  }
+}
+@media (max-width: 416px) {
+  .oc-dialog .oc-date input {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .oc-dialog .oc-date button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .oc-dialog .oc-date button svg {
+    display: none;
+  }
+  .oc-template {
+    font-size: 11px;
+  }
+  .oc-target details {
+    flex-basis: 100%;
+  }
+}

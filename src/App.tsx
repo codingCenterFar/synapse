@@ -1,5 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GitBranch, LoaderCircle } from 'lucide-react';
+import { useLens, lensHash } from './research-lens/launch';
+import { travel } from './components/workspaceTravel';
 import { InferenceProgress } from './components/InferenceProgress';
 import { MoleculeDesigner } from './components/MoleculeDesigner';
 import { currentView, StudioHeader, type View } from './components/StudioHeader';
@@ -12,9 +14,16 @@ import type { Target } from './scenarios/engine';
 import type { OpenScenario } from './assistant/actions';
 import { useAssistant } from './assistant/bridge';
 import './assistant/entry.css';
+import './research-lens/entry.css';
 import { useMission } from './assistant/mission/launch';
+import { LoopSignal } from './parallel/LoopSignal';
 import { useLibrary, hideLibrary } from './enterprise/launch';
 
+const SeminarDesk=lazy(()=>import('./seminar/SeminarDesk'));
+const Frontier = lazy(() => import('./frontier/Frontier'));
+const Station = lazy(() => import('./parallel/Station'));
+const ParallelStudio = lazy(() => import('./parallel/ParallelStudio'));
+const ResearchLens = lazy(() => import('./research-lens/ResearchLens'));
 const ResearchSpace = lazy(() => import('./research-space/ResearchSpace'));
 const RouteExplorer = lazy(() => import('./components/RouteExplorer'));
 const RouteHandoff = lazy(() => import('./components/RouteHandoff'));
@@ -145,11 +154,23 @@ function RouteStage({ navigate, sourceRoute, onExplore }: RouteStageProps) {
 
 export default function App() {
   const [view, setView] = useState(currentView);
+  const request = useLens((s) => s.request);
+  const ticket = useLens((s) => s.ticket);
+  const savedPosition = useRef<{ top: number; trigger: HTMLElement | null }>();
+  const closeLens = useCallback(() => {
+    useLens.getState().release();
+    if (lensHash()) window.history.replaceState(null, '', '#' + previousView.current);
+  }, []);
   const previousView = useRef(view);
+  const origin = useRef<View>();
+  const offsets = useRef(new Map<string, number>());
+  const positionKey = (page: View) =>
+    page === 'routes' ? 'routes-' + useWorkspace.getState().activeBatchId : page;
   const entry = useRef<SpaceEntry>({});
   const [transfer, setTransfer] = useState<{ smiles: string }>();
   const [sourceRoute, setSourceRoute] = useState<string>();
   const research = useRef<Session>();
+  const missionVisible = useMission((s) => s.visible);
   const missionLaunched = useMission((s) => s.ticket > 0);
   const dockOpen = useAssistant((s) => s.open);
   const launched = useAssistant((s) => s.launch > 0);
@@ -160,7 +181,11 @@ export default function App() {
 
   const changeView = useCallback((next: View) => {
     const previous = previousView.current;
+    if (previous === next) return;
+    origin.current = previous;
     previousView.current = next;
+    if (previous !== 'workflow' && previous !== 'space')
+      offsets.current.set(positionKey(previous), window.scrollY);
     if (next === 'space' && previous !== 'space') {
       const page = useAssistant.getState().pages[previous];
       entry.current = {
@@ -181,27 +206,86 @@ export default function App() {
     } else if (next !== 'routes' && next !== 'space' && store.step === 'loading') {
       store.cancelInference();
     }
-    setView(next);
+    travel(previous, next, () => setView(next));
   }, []);
 
   const navigate = useCallback(
     (next: View) => {
+      if (useLens.getState().request) closeLens();
       changeView(next);
       if (currentView() !== next) location.hash = next;
     },
-    [changeView],
+    [changeView, closeLens],
   );
 
   useEffect(() => {
-    const onHistoryChange = () => changeView(currentView());
+    const onHistoryChange = () => {
+      const section = lensHash();
+      if (section) {
+        const old = useLens.getState().request;
+        if (
+          !old ||
+          !!old.seminar!==(section==='seminar')||
+          !!old.frontier !== (section === 'frontier') ||
+          !!old.station !== (section === 'station') ||
+          !!old.parallel !== (section === 'branches') ||
+          !!old.timeline !== (section === 'timeline')
+        )
+          useLens
+            .getState()
+            .show(
+              section==='seminar'?{seminar:true}:section === 'frontier' ? {frontier:true} : section === 'station'
+                ? { station: true }
+                : section === 'branches'
+                  ? { parallel: {} }
+                  : { timeline: section === 'timeline' },
+            );
+        return;
+      }
+      if (useLens.getState().request) useLens.getState().release();
+      changeView(currentView());
+    };
     window.addEventListener('hashchange', onHistoryChange);
     return () => window.removeEventListener('hashchange', onHistoryChange);
   }, [changeView]);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    main.current?.focus({ preventScroll: true });
+  useLayoutEffect(() => {
+    // The wizard restores a separate offset for each draft and step.
+    const key = positionKey(view);
+    const host = main.current;
+    host?.focus({ preventScroll: true });
+    if (view === 'workflow' && host?.querySelector('.exp-wizard')) return;
+    const offset = offsets.current.get(key) ?? 0;
+    window.scrollTo({ top: offset, behavior: 'instant' });
+    if (!host || !offset || !host.querySelector('.panel-loading')) return;
+    const observer = new MutationObserver(() => {
+      if (host.querySelector('.panel-loading')) return;
+      observer.disconnect();
+      window.scrollTo({ top: offset, behavior: 'instant' });
+    });
+    observer.observe(host, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [view]);
+
+  // Inspect a comparison in place without losing the underlying workflow, camera or draft.
+  useLayoutEffect(() => {
+    const host = main.current;
+    if (!host) return;
+    if (request) {
+      if (!savedPosition.current)
+        savedPosition.current = { top: window.scrollY, trigger: document.activeElement as HTMLElement };
+      host.hidden = true;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      host.hidden = false;
+      const saved = savedPosition.current;
+      savedPosition.current = undefined;
+      if (saved && previousView.current === view) {
+        window.scrollTo({ top: saved.top, behavior: 'instant' });
+        if (saved.trigger?.isConnected) saved.trigger.focus({ preventScroll: true });
+      }
+    }
+  }, [request, view]);
 
   const infer = useCallback(
     async (input: MoleculeInput, source?: 'local' | 'demo' | 'remote') => {
@@ -229,7 +313,11 @@ export default function App() {
   };
 
   return (
-    <div data-view={view} className={'studio-shell' + (dockOpen ? ' with-assistant' : '')}>
+    <div
+      data-view={view}
+      data-lens={!!request}
+      className={'studio-shell' + (dockOpen ? ' with-assistant' : '')}
+    >
       <a
         href="#studio-main"
         className="skip-link"
@@ -240,6 +328,7 @@ export default function App() {
       >
         跳到工作区
       </a>
+      <LoopSignal visible={!request && !missionVisible && !dockOpen} />
       <StudioHeader view={view} navigate={navigate} />
       <main id="studio-main" ref={main} tabIndex={-1} className={`studio-main view-${view}`}>
         {view !== 'workflow' && view !== 'space' && historyMessage && (
@@ -264,10 +353,39 @@ export default function App() {
           {view === 'routes' && (
             <RouteStage navigate={navigate} sourceRoute={sourceRoute} onExplore={exploreBatch} />
           )}
-          {view === 'workflow' && <ExperimentWizard onBack={returnFromExperiment} />}
+          {view === 'workflow' && (
+            <ExperimentWizard
+              onBack={returnFromExperiment}
+              returnToSpace={origin.current === 'space' ? () => navigate('space') : undefined}
+            />
+          )}
           {view === 'strategy' && <ScenarioStudio session={research} onPreview={previewCandidate} />}
         </Suspense>
       </main>
+      {request && (
+        <Suspense fallback={<PanelLoading />}>
+          {request.seminar ? (
+            <SeminarDesk key={ticket} initial={request.seminarId} design={(smiles)=>{setTransfer({smiles});navigate('editor')}}/>
+          ):request.frontier ? (
+            <Frontier onClose={closeLens} design={(smiles)=>{setTransfer({smiles});navigate('editor')}} />
+          ) : request.station ? (
+            <Station onClose={closeLens} navigate={navigate} />
+          ) : request.parallel ? (
+            <ParallelStudio key={ticket} launch={request.parallel} onClose={closeLens} navigate={navigate} />
+          ) : (
+            <ResearchLens
+              key={ticket}
+              request={request}
+              onClose={closeLens}
+              navigate={navigate}
+              onRoute={(routeId) => {
+                setSourceRoute(routeId);
+                navigate('routes');
+              }}
+            />
+          )}
+        </Suspense>
+      )}
       {missionLaunched && (
         <Suspense
           fallback={
@@ -287,7 +405,7 @@ export default function App() {
             </div>
           }
         >
-          <AssistantDock view={view} navigate={navigate} explore={exploreBatch} />
+          <AssistantDock view={request ? 'space' : view} navigate={navigate} explore={exploreBatch} />
         </Suspense>
       )}
     </div>

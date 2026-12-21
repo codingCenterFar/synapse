@@ -25,7 +25,12 @@ import {
   RotateCcw,
   Scan,
   View,
+  ScanLine,
 } from 'lucide-react';
+import { parameterInputs } from '../assistant/form-parameters';
+import { useContinuity } from '../assistant/continuity';
+import { pinsFor, type Project } from './anchors';
+import { DeviceInput, DevicePins, type LensSelection } from './DeviceLens';
 import { REVIEW_OPERATION_CODE, REVIEW_PLATFORM_ID } from '../workflow/adapter';
 import type { WorkflowNode, WorkflowEdge, WorkflowRouteLink } from '../workflow/types';
 import { MoleculeView } from '../components/MoleculeView';
@@ -57,6 +62,11 @@ const platformTones: Record<number, string> = {
   8: '#f181ee',
 };
 interface Props {
+  /** The gallery, mission snapshots and library viewer omit editing capabilities. */
+  draftId?: string;
+  detail?: boolean;
+  onDetailChange?: (active: boolean) => void;
+  onLocate?: (nodeId: string, path: string) => void;
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
   choice?: string | null;
@@ -71,6 +81,9 @@ interface Props {
   route?: WorkflowRouteLink;
 }
 
+// Camera positions only, local to this tab. Do not store any experiment values.
+const lastPose = new Map<string, LabPose>();
+
 function Scene({
   items,
   edges,
@@ -82,6 +95,8 @@ function Scene({
   onSelect,
   controller,
   fallback,
+  draftId,
+  lens,
 }: {
   items: Station[];
   edges: [string, string][];
@@ -93,21 +108,26 @@ function Scene({
   onSelect: (id: string) => void;
   controller: React.MutableRefObject<ReturnType<typeof createLab> | undefined>;
   fallback?: ReactNode;
+  draftId?: string;
+  lens?: LensSelection;
 }) {
   const host = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const selection = useRef(onSelect);
   selection.current = onSelect;
-  const camera = useRef({ selected, exploded, closeup });
+  const project = useRef<Project>(null);
+  const liveLens = useRef(lens);
+  const camera = useRef({ selected, exploded, closeup, anchors: lens?.pins });
   const preset = useRef(angle);
   preset.current = angle;
   const manual = useRef(onManual);
   manual.current = onManual;
-  const remembered = useRef<LabPose>();
+  const remembered = useRef<LabPose | undefined>(draftId ? lastPose.get(draftId) : undefined);
   useLayoutEffect(() => {
-    camera.current = { selected, exploded, closeup };
+    liveLens.current = lens;
+    camera.current = { selected, exploded, closeup, anchors: lens?.pins };
     controller.current?.update(camera.current);
-  }, [controller, selected, exploded, closeup]);
+  }, [controller, selected, exploded, closeup, lens, state]);
   // Editing a parameter should not recreate the scene or reset the user's camera.
   const signature = JSON.stringify({ items, edges });
   useEffect(() => {
@@ -126,10 +146,22 @@ function Scene({
     import('./scene')
       .then(({ createLab }) => {
         if (!alive) return;
-        controller.current = createLab(element, snapshot.items, snapshot.edges, (id) => selection.current(id), fail, {
-          pose: remembered.current,
-          manual: (kind) => manual.current(kind),
-        });
+        controller.current = createLab(
+          element,
+          snapshot.items,
+          snapshot.edges,
+          (id) => selection.current(id),
+          fail,
+          {
+            pose: remembered.current,
+            manual: (kind) => manual.current(kind),
+            project: (points, width, height, settled) => project.current?.(points, width, height, settled),
+            hit: (part) => {
+              const target = liveLens.current?.pins.find((pin) => pin.part === part);
+              if (target) liveLens.current?.locate(target.field.id);
+            },
+          },
+        );
         controller.current.update(camera.current);
         if (!remembered.current && preset.current !== 'default' && preset.current !== 'orbit')
           controller.current.angle(preset.current);
@@ -138,11 +170,16 @@ function Scene({
       .catch(fail);
     return () => {
       alive = false;
-      remembered.current = controller.current?.pose();
+      if (controller.current) remembered.current = controller.current.pose();
+      if (draftId && remembered.current) {
+        lastPose.delete(draftId);
+        lastPose.set(draftId, remembered.current);
+        if (lastPose.size > 24) lastPose.delete(lastPose.keys().next().value!);
+      }
       controller.current?.dispose();
       controller.current = undefined;
     };
-  }, [signature, controller]);
+  }, [signature, controller, draftId]);
   return (
     <div className="lab-scene" data-renderer={state}>
       <canvas
@@ -153,6 +190,7 @@ function Scene({
         aria-label="三维实验台，拖动旋转，方向键切换视角，点击设备选择操作"
         title="拖动旋转 · 滚轮或双指捏合缩放 · Home 复位"
       />
+      {state === 'ready' && closeup && lens && <DevicePins key={selected} ref={project} {...lens} />}
       {state === 'loading' && (
         <div className="lab-loading">
           <LoaderCircle className="spin" size={24} />
@@ -160,7 +198,9 @@ function Scene({
         </div>
       )}
       {state === 'fallback' && (
-        <div className="lab-unavailable">{fallback ?? <span>三维预览暂不可用，仍可使用流程图与操作列表。</span>}</div>
+        <div className="lab-unavailable">
+          {fallback ?? <span>三维预览暂不可用，仍可使用流程图与操作列表。</span>}
+        </div>
       )}
     </div>
   );
@@ -177,8 +217,16 @@ function structuresFor(node: WorkflowNode) {
     const { smiles, name, kind } = item as Record<string, unknown>;
     if (typeof smiles !== 'string' || !smiles.trim() || smiles.length > 50000) return [];
     const role =
-      kind === 'intermediate' ? '中间体' : kind === 'target' ? '目标分子' : kind === 'starting' ? '起始结构' : label;
-    return [{ label: role, name: typeof name === 'string' && name.trim() ? name : role, smiles: smiles.trim() }];
+      kind === 'intermediate'
+        ? '中间体'
+        : kind === 'target'
+          ? '目标分子'
+          : kind === 'starting'
+            ? '起始结构'
+            : label;
+    return [
+      { label: role, name: typeof name === 'string' && name.trim() ? name : role, smiles: smiles.trim() },
+    ];
   };
   let inputs = Array.isArray(source?.inputs) ? source.inputs.flatMap((item) => read(item, '输入结构')) : [];
   const output = read(source?.output, '输出结构');
@@ -217,7 +265,8 @@ function ReviewStructures({ node, route }: { node: WorkflowNode; route?: Workflo
     source.routeId === route.routeId &&
     !!node.data.reactionId &&
     source.reactionId === node.data.reactionId &&
-    (!route.provenance || (source.resultId === route.provenance.resultId && route.provenance.source === 'api'));
+    (!route.provenance ||
+      (source.resultId === route.provenance.resultId && route.provenance.source === 'api'));
   if (!focus)
     return (
       <div className="wf-review-missing" role="status">
@@ -268,7 +317,9 @@ function ReviewStructures({ node, route }: { node: WorkflowNode; route?: Workflo
 export function LabView(props: Props) {
   const { nodes, choice, onSelect, route } = props;
   const [local, setLocal] = useState<string>();
-  const reviews = nodes.some((n) => n.data.kind === 'operation' && n.data.operationCode === REVIEW_OPERATION_CODE);
+  const reviews = nodes.some(
+    (n) => n.data.kind === 'operation' && n.data.operationCode === REVIEW_OPERATION_CODE,
+  );
   if (!reviews) return <EquipmentView {...props} />;
 
   // Mixed drafts may contain user-added equipment. A review must never be
@@ -329,6 +380,10 @@ function EquipmentView({
   compact,
   fallback,
   ordinals,
+  detail,
+  draftId,
+  onDetailChange,
+  onLocate,
 }: Props) {
   const items = useMemo(
     () =>
@@ -346,9 +401,12 @@ function EquipmentView({
     [nodes, ordinals],
   );
   const [local, setLocal] = useState('');
+  const [localDetail, setLocalDetail] = useState(false);
   const [closeup, setCloseup] = useState(false);
   const [lift, setLift] = useState(split ?? !!initialSplit);
-  const [angle, setAngle] = useState<LabAngle | 'orbit'>('default');
+  const [angle, setAngle] = useState<LabAngle | 'orbit'>(() =>
+    draftId && lastPose.has(draftId) ? 'orbit' : 'default',
+  );
   const [page, setPage] = useState(0);
   const [tour, setTour] = useState(false);
   const host = useRef<HTMLElement>(null);
@@ -389,9 +447,105 @@ function EquipmentView({
   }, [tour, stopTour]);
   const controller = useRef<ReturnType<typeof createLab>>();
   const active = items.find((n) => n.id === (onSelect ? choice : local || choice));
+  const editNode =
+    draftId && onLocate && active && !compact
+      ? nodes.find((n) => n.id === active.id && n.data.kind === 'operation' && n.data.fields.length > 0)
+      : undefined;
+  const fields = useMemo(() => (editNode ? parameterInputs(editNode) : []), [editNode]);
+  const linked = useContinuity((s) =>
+    editNode && s.focus?.draftId === draftId && s.focus?.nodeId === editNode.id ? s.focus?.path : undefined,
+  );
+  const preview = useContinuity((s) =>
+    editNode && s.preview?.document.id === draftId ? s.preview : undefined,
+  );
+  const formOpen = useContinuity((s) => !!editNode && s.formOpen);
+  const handoff = useContinuity((s) =>
+    editNode && s.handoff?.document.id === draftId ? s.handoff : undefined,
+  );
+  const changes = useMemo(() => {
+    if (!editNode) return;
+    if (
+      preview?.kind === 'parameters' &&
+      preview.nodeId === editNode.id &&
+      preview.document.nodes.find((n) => n.id === editNode.id) === editNode
+    )
+      return preview.changes;
+    if (
+      handoff?.nodeId !== editNode.id ||
+      handoff.document.nodes.find((n) => n.id === editNode.id)?.data !== editNode.data
+    )
+      return;
+    const staged = parameterInputs({
+      ...editNode,
+      data: { ...editNode.data, parameters: handoff.parameters },
+    });
+    return staged.flatMap((field) => {
+      const old = fields.find((f) => f.id === field.id);
+      if (!old || (old.value === field.value && old.unit === field.unit)) return [];
+      return [
+        {
+          id: field.id,
+          path: field.id,
+          label: field.label,
+          before: [old.value, old.unit].filter(Boolean).join(' '),
+          after: [field.value, field.unit].filter(Boolean).join(' '),
+        },
+      ];
+    });
+  }, [editNode, preview, handoff, fields]);
+  const canInspect = !!editNode && fields.length > 0;
+  const inspecting = canInspect && !tour && (detail ?? localDetail);
+  const focused = inspecting || closeup;
+  const setDetail = (show: boolean) => {
+    setLocalDetail(show);
+    onDetailChange?.(show);
+  };
+  const proposedPath = changes?.[0]?.path ?? changes?.[0]?.id;
+  const preferred = fields.find((f) => f.id === linked)?.id ?? proposedPath;
+  const pins = useMemo(
+    () => (editNode ? pinsFor(editNode.data.operationCode, fields, preferred, changes) : []),
+    [fields, preferred, editNode, changes],
+  );
+  const path = fields.find((f) => f.id === preferred)?.id ?? pins[0]?.field.id;
+  const locate = (path: string) => {
+    if (!draftId || !editNode || !onLocate || !fields.some((f) => f.id === path)) return;
+    stopTour();
+    if (!inspecting) {
+      setCloseup(false);
+      setDetail(true);
+    }
+    onLocate(editNode.id, path);
+    requestAnimationFrame(() => {
+      const editor = host.current?.querySelector<HTMLInputElement | HTMLSelectElement>(
+        '.lab-lens-control :is(input,select)',
+      );
+      if (editor && !matchMedia('(pointer: coarse)').matches) editor.focus({ preventScroll: true });
+    });
+  };
+  // In the overview a direct hit on the selected station can already choose
+  // a field. Only the focused view renders its labels and quick editor.
+  const lens = canInspect && !tour && path ? { pins, path, locate } : undefined;
+  const blocked = handoff ? '先核对空间中的修改' : preview || formOpen ? '先核对助理建议' : undefined;
+  const toggleFocus = () => {
+    stopTour();
+    if (canInspect) {
+      setCloseup(false);
+      setDetail(!focused);
+    } else setCloseup(!closeup);
+  };
+  const previewing = !!changes?.length;
+  useEffect(() => {
+    if (previewing && canInspect) {
+      stopTour();
+      setCloseup(false);
+      setDetail(true);
+    }
+  }, [previewing, editNode?.id, canInspect]);
   const duplicates = active ? items.filter((n) => n.code === active.code) : [];
   const total = Math.ceil(items.length / maxVisible);
-  const current = active ? Math.floor(items.indexOf(active) / maxVisible) : Math.max(0, Math.min(page, total - 1));
+  const current = active
+    ? Math.floor(items.indexOf(active) / maxVisible)
+    : Math.max(0, Math.min(page, total - 1));
   useEffect(() => {
     if (page !== current) setPage(current);
   }, [current, page]);
@@ -407,7 +561,10 @@ function EquipmentView({
   };
   const manual = (kind: LabInteraction) => {
     stopTour();
-    if (kind === 'default') setCloseup(false);
+    if (kind === 'default') {
+      setCloseup(false);
+      if (inspecting) setDetail(false);
+    }
     if (kind === 'orbit' || kind === 'left' || kind === 'right') setAngle('orbit');
     if (kind === 'default' || kind === 'top' || kind === 'front') setAngle(kind);
   };
@@ -440,6 +597,7 @@ function EquipmentView({
       return;
     }
     destination.current = items[0].id;
+    if (inspecting) setDetail(false);
     choose(items[0].id);
     setAngle('default');
     controller.current?.angle('default');
@@ -460,7 +618,13 @@ function EquipmentView({
   };
   if (!visible.length) return <div className="lab-unavailable">添加操作后可查看平台空间。</div>;
   const tool = (id: LabAngle, label: string, icon: ReactNode) => (
-    <button type="button" title={label} aria-label={label} aria-pressed={angle === id} onClick={() => change(id)}>
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={angle === id}
+      onClick={() => change(id)}
+    >
       {icon}
     </button>
   );
@@ -472,6 +636,7 @@ function EquipmentView({
       data-paged={total > 1}
       data-operation={active?.ordinal}
       data-page={current + 1}
+      data-inspecting={inspecting}
     >
       <button type="button" className="lab-tour" onClick={toggleTour} aria-pressed={tour}>
         {tour ? <Pause /> : <Play />}
@@ -482,11 +647,19 @@ function EquipmentView({
         edges={connections}
         selected={active?.id ?? ''}
         exploded={separated}
-        closeup={closeup}
+        closeup={focused}
+        draftId={draftId}
+        lens={closeup && !inspecting ? undefined : lens}
         angle={angle}
         onManual={manual}
         controller={controller}
-        onSelect={select}
+        onSelect={(id) => {
+          if (id === active?.id && canInspect && !inspecting) {
+            stopTour();
+            setCloseup(false);
+            setDetail(true);
+          } else select(id);
+        }}
         fallback={fallback}
       />
       <div className="lab-camera">
@@ -510,6 +683,18 @@ function EquipmentView({
           <span>{separated ? '合并层级' : '拆分层级'}</span>
         </button>
       </div>
+      {inspecting && lens && editNode && draftId && (
+        <DeviceInput
+          key={editNode.id + ':' + lens.path}
+          node={editNode}
+          fields={fields}
+          draftId={draftId}
+          selection={lens}
+          resume={!!preview && preview.nodeId === editNode.id && !formOpen && !handoff}
+          proposed={changes?.find((c) => (c.path ?? c.id) === lens.path)?.after}
+          blocked={blocked}
+        />
+      )}
       <div
         className="lab-track"
         role="group"
@@ -533,7 +718,7 @@ function EquipmentView({
               ' 项 · ' +
               item.name +
               ' · ' +
-              (item === active ? (closeup ? '返回全景' : '聚焦查看') : '选中操作')
+              (item === active ? (focused ? '返回全景' : '聚焦查看') : '选中操作')
             }
             data-code={item.code}
             data-platform={item.platformId}
@@ -544,7 +729,7 @@ function EquipmentView({
             }
             onClick={() => {
               stopTour();
-              if (active === item) setCloseup(!closeup);
+              if (active === item) toggleFocus();
               else select(item.id);
             }}
           >
@@ -553,7 +738,12 @@ function EquipmentView({
           </button>
         ))}
         {total > 1 && (
-          <button type="button" aria-label="后一组设备" disabled={current === total - 1} onClick={() => jump(1)}>
+          <button
+            type="button"
+            aria-label="后一组设备"
+            disabled={current === total - 1}
+            onClick={() => jump(1)}
+          >
             <ArrowRight size={15} />
           </button>
         )}
@@ -567,11 +757,30 @@ function EquipmentView({
                 ? String(active.ordinal).padStart(2, '0') +
                   ' · ' +
                   active.name +
-                  (duplicates.length > 1 ? ' · 同类 ' + (duplicates.indexOf(active) + 1) + '/' + duplicates.length : '')
+                  (duplicates.length > 1
+                    ? ' · 同类 ' + (duplicates.indexOf(active) + 1) + '/' + duplicates.length
+                    : '')
                 : '操作示意 · 拖动旋转 · 点选设备'}
             </span>
           </span>
           <div>
+            {canInspect && (
+              <button
+                type="button"
+                className="lab-lens-toggle"
+                aria-label="部件参数"
+                title="点选三维部件，直接调整参数"
+                aria-pressed={inspecting}
+                onClick={() => {
+                  stopTour();
+                  setCloseup(false);
+                  setDetail(!inspecting);
+                }}
+              >
+                <ScanLine />
+                <span>部件参数</span>
+              </button>
+            )}
             {total > 1 && (
               <span className="lab-station-page">
                 示意 · {current + 1} / {total} 组
@@ -580,16 +789,9 @@ function EquipmentView({
             <button aria-label="上一台设备" disabled={!active || items.length < 2} onClick={() => step(-1)}>
               <ArrowLeft size={14} />
             </button>
-            <button
-              aria-pressed={closeup}
-              disabled={!active}
-              onClick={() => {
-                stopTour();
-                setCloseup(!closeup);
-              }}
-            >
+            <button aria-pressed={focused} disabled={!active} onClick={toggleFocus}>
               <Focus size={15} />
-              {closeup ? '全景' : '聚焦'}
+              {focused ? '全景' : '聚焦'}
             </button>
             <button aria-label="下一台设备" disabled={!active || items.length < 2} onClick={() => step(1)}>
               <ArrowRight size={14} />

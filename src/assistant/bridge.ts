@@ -1,8 +1,10 @@
+import type { LensTools } from '../research-lens/launch';
 import { useLayoutEffect } from 'react';
 import { create } from 'zustand';
 import type { View } from '../components/StudioHeader';
 import type { InferenceOptions, InferenceResult, SynthesisNode, SynthesisRoute } from '../types';
 import type { WorkflowDocument, WorkflowNode } from '../workflow/types';
+import type { ExperimentMetadata, ExperimentRecord, ReviewedEdit } from '../workflow/experiment';
 import type { ManualStockEntry } from '../workflow/materials';
 import type { EvidenceBundle } from '../evidence/types';
 import type { Atlas, Rules, Result } from '../scenarios/engine';
@@ -39,6 +41,8 @@ export type SpaceCommand =
   | { type: 'project' | 'route' | 'operation' | 'reaction' | 'molecule'; id: string };
 export interface SpacePage {
   view: 'space';
+  /** Explicitly supplied only for a writable equipment close-up. */
+  formPage?: Extract<ToolPage, { view: 'workflow' }>;
   name: string;
   level: SpaceLevel;
   availableLevels?: readonly SpaceLevel[];
@@ -138,6 +142,11 @@ export type ToolPage =
       selected?: string | null;
       stocks: Record<string, ManualStockEntry>;
       scene?: boolean;
+      form?: {
+        metadata: ExperimentMetadata;
+        gallery: boolean;
+        submit: (expected: ExperimentRecord, edit: ReviewedEdit) => string | null;
+      };
       showLab?: (node?: string) => void;
       gotoStep: (n: 1 | 2 | 3) => void;
       locate: (id: string, field?: string) => void;
@@ -156,6 +165,7 @@ export type ToolPage =
       scan: () => void;
     };
 export type Scope = {
+  lens?: LensTools;
   view: View;
   name: string;
   key: string;
@@ -195,9 +205,12 @@ export const predictionNote = '模型预测未经实验验证，评分仅用于�
 export const coverageNote = '参考库命中率按起始结构统计，实际库存未知。';
 
 interface Bridge {
+  lens?:LensTools;
   open: boolean;
   launch: number;
   seed?: string;
+  formLaunch?: boolean;
+  showForm: () => void;
   submitted?: { text: string; key: string };
   pages: Partial<Record<View, ToolPage>>;
   selection?: { route: SynthesisRoute; node: SynthesisNode };
@@ -211,18 +224,20 @@ export const useAssistant = create<Bridge>((set, get) => ({
   open: false,
   launch: 0,
   pages: {},
-  show: (seed) => set((s) => ({ open: true, launch: s.launch + 1, seed, submitted: undefined })),
+  show: (seed) => set((s) => ({ open: true, launch: s.launch + 1, seed, submitted: undefined, formLaunch: false })),
+  showForm: () => set((s) => ({ open: true, launch: s.launch + 1, formLaunch: true, seed: undefined, submitted: undefined })),
   ask: (text) => {
     const scope = scopeFor('space', false, get());
-    if (!text.trim() || !scope.page) return get().show(text);
+    if (!text.trim() || (!scope.page && !scope.lens)) return get().show(text);
     set((s) => ({
       open: true,
       launch: s.launch + 1,
       seed: undefined,
+      formLaunch: false,
       submitted: { text: text.trim(), key: scope.key },
     }));
   },
-  hide: () => set({ open: false, seed: undefined, submitted: undefined }),
+  hide: () => set({ open: false, formLaunch: false, seed: undefined, submitted: undefined }),
 }));
 
 // Each workspace publishes a read-only view of its actual state and a short
@@ -268,6 +283,7 @@ export function modelId(model: SpatialModel) {
 
 const keyOf = (...parts: unknown[]) => JSON.stringify(parts);
 export function scopeFor(view: View, loading: boolean, b: Bridge): Scope {
+  if(b.lens) return {view:'space',lens:b.lens,key:b.lens.key,name:b.lens.title,hint:b.lens.hint};
   const page = b.pages[view];
   if (!page || (loading && page.view !== 'space')) {
     const name = loading ? '正在推理' : view === 'routes' ? '还没有候选路线' : '工作区准备中';

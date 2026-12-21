@@ -1,3 +1,4 @@
+import type { LensCommand } from '../research-lens/launch';
 import type { View } from '../components/StudioHeader';
 import { compareStructures } from '../routes/difference';
 import { intranetRouteEnabled } from '../services/network';
@@ -38,6 +39,8 @@ type Page<K extends View> = Extract<ToolPage, { view: K }>;
 
 // Actions are constructed here, never deserialized from the model or a transcript.
 export type Action = { label: string; confirm?: boolean } & (
+  | { kind:'lens'; change:LensCommand }
+  | { kind:'inspect'; timeline:boolean; mode?:'lab'|'evidence'|'overlay' }
   | { kind: 'navigate'; to: View }
   | { kind: 'infer'; then?: string }
   | { kind: 'scene'; change: SceneCommand }
@@ -112,6 +115,7 @@ function editorNote(p: Page<'editor'>) {
   return '将向已配置的逆合成接口发送目标结构和推理设置。' + predictionNote;
 }
 export function menu(scope: Scope) {
+  if(scope.lens)return [];
   if (scope.page?.view === 'space')
     return [
       { id: 'selected', label: '当前科研空间层级、选中的对象和可访问视图' },
@@ -134,6 +138,7 @@ export function menu(scope: Scope) {
 }
 
 export function suggestions(scope: Scope): string[] {
+  if(scope.lens)return scope.lens.suggestions;
   const p = scope.page;
   if (p?.view === 'space') return spaceSuggestions(p);
   if (scope.loading) return ['推理完成后做什么？'];
@@ -1096,6 +1101,12 @@ const overview = (): Answer => ({
 export function localAnswer(scope: Scope, question: string, context?: Topic, intent?: string): Answer | null {
   const p = scope.page,
     q = question.trim();
+  if(scope.lens) return scope.lens.answer(q);
+  if(!scope.loading && !(p?.view==='routes'&&p.stress) && /科研时间轴|研究时间轴|三维路线对比|三维叠合|路线叠合|研究分支|对比路线影响|(?:切换|换一条|更换|改用).*路线.*影响/.test(q)){
+    const timeline=/时间轴|研究分支/.test(q);
+    return {title:timeline?'科研时间轴':'三维路线对比',text:timeline?'可以查看当前记录的来源，从历史节点创建独立分支。创建前需核对名称和复制范围。':'按结构对齐两条路线，查看实验、操作与出处的变化。原采用记录会保留。',
+      actions:[{kind:'inspect',timeline,label:timeline?'打开科研时间轴':'打开三维对比',mode:/证据|文献/.test(q)?'evidence':/实验/.test(q)?'lab':'overlay'}]};
+  }
   if (/^(你好|嗨|hello|hi)[！!。\s]*$/i.test(q))
     return {
       title: '你好，我是研究助理',
@@ -1245,6 +1256,7 @@ export function localAnswer(scope: Scope, question: string, context?: Topic, int
 }
 
 export function contextText(scope: Scope) {
+  if(scope.lens)return scope.lens.context;
   const p = scope.page;
   if (!p) return scope.hint;
   if (p.view === 'space') return spaceContext(p, scope.loading);

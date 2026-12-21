@@ -1,0 +1,103 @@
+Synapse Studio  |  Windows x64 持续研讨升级包
+
+使用原始 Synapse-Windows-x64-ModelPool.zip 和本更新即可直接升级。新版包含模型画像、团队进化、ACCS 实验闭环、多分支项目、方向探索、自主发现和持续研讨，已安装中间版本的用户也请使用原始 ModelPool 基线。更新包不含全部模型和运行时，不能单独启动。
+
+一、离线安装
+
+1. 停止旧服务，导出重要记录和草稿，核对两份压缩包与可信交付渠道提供的 SHA-256 摘要。使用本地可写短路径。同时解压两份 ZIP 时建议预留 6 GB，已有未修改的原版目录时至少预留 3 GB。
+2. 将两个压缩包解压到同一个父目录，确认两个顶层目录并列。
+
+   D:\Synapse\Synapse-Windows-x64-ModelPool\SHA256SUMS
+   D:\Synapse\Synapse-Windows-x64-ModelPool\bin\node.exe
+   D:\Synapse\Synapse-Windows-x64-Seminar-Update\upgrade.cmd
+
+3. 双击更新目录下的 upgrade.cmd，等待脚本核对原版、组装新目录并验证文件。使用 Windows PowerShell 5.1 与随包 Node，无需联网。请勿覆盖原版，也不要将本升级包拖到 update.cmd。
+4. 进入 Synapse-Windows-x64-Seminar 并运行 verify.cmd。此包在 macOS 上交叉构建，部署时须在目标 Windows 机器完成运行时自检。
+5. 若旧目录已更新过题录、模型或程序，另行解压原始 ModelPool 压缩包。更新不会迁移其他用户文件或环境配置，旧版资料可按新版 server\UPDATE-DATA.md 重新导入。遇到目标已存在、校验失败或权限不足，请勿启动临时目录内的程序。
+
+旧值守服务升级时，先用原程序的 station.ps1 Stop 和 Uninstall 停止并注销原任务。单独备份原配置和整个私有数据目录，再由新版独占数据目录。切换到新目录后重新检查和注册，勿同时启用两套调度器。回退时使用升级前的独立备份。
+
+二、选择启动方式
+
+桌面单机模式直接运行 start.cmd。它不会注册常驻任务。
+如需无人登录时持续值守，请由管理员完成下列配置。不要让桌面版和常驻版同时占用同一端口。升级脚本只生成文件，绝不自动修改任务计划或运行系统服务。
+
+三、准备专用目录
+
+以下示例使用本机 NTFS 目录，管理员在 Windows PowerShell 5.1 中运行。程序目录须受信任，限定管理员修改，LOCAL SERVICE 需要读取和执行权限。站点密钥与 SQLite 数据放在程序目录以外，使用全新空目录。请勿将下列权限命令用于已有数据目录。
+
+   New-Item -ItemType Directory -Path 'D:\SynapsePrivate'
+   icacls.exe 'D:\SynapsePrivate' /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-19:(OI)(CI)RX'
+   New-Item -ItemType Directory -Path 'D:\SynapsePrivate\Data'
+   icacls.exe 'D:\SynapsePrivate\Data' /grant:r '*S-1-5-19:(OI)(CI)M'
+
+先确认上述每条命令成功，再在 D:\SynapsePrivate 中新建 station.json。配置文件及其父目录只允许 SYSTEM、Administrators 和 LOCAL SERVICE 访问，其中 LOCAL SERVICE 只能读取配置；它需要对 Data 目录及其内容的修改权限。不要使用共享盘或链接。独立模型清单文件也需保存在受保护目录并使用绝对路径。
+
+四、外部 JSON 配置
+
+使用 UTF-8 格式，所有简单值都写为字符串，下面的空令牌必须替换为由组织生成的专用随机凭据。管理令牌 SYNAPSE_STATION_TOKEN 必须是 32–256 个可见 ASCII 字符且不含空格。禁止将真实令牌放在程序目录、脚本、计划任务命令行或截图里。
+
+{
+  "SYNAPSE_STATION_ENABLED": "1",
+  "SYNAPSE_STATION_DIR": "D:\\SynapsePrivate\\Data",
+  "SYNAPSE_STATION_TOKEN": "",
+  "SYNAPSE_PORT": "5188"
+}
+
+按 server\STATION.md 配置常驻评审及通知，按 server\ENTERPRISE.md 增补企业接口。执行任务的进程从此文件读取 SYNAPSE_* 设置，忽略系统中遗留的同名前缀变量。ACCS、企业推理、内网模型和反向代理继续使用各自独立的凭据。模型列表 SYNAPSE_STATION_MODELS 可以直接填写 JSON 数组。也可以指定 SYNAPSE_STATION_MODELS_FILE，二者只选其一。独立模型密钥使用 SYNAPSE_STATION_KEY_ 开头的变量。SYNAPSE_ACCS_RESULT_FIELDS、SYNAPSE_ACCS_FORECAST_FIELDS 可填写 JSON 对象。此启动方式关闭公网模型和自动打开浏览器。
+
+可选通知仅向管理员设置的内网接收服务发送。只有配置 SYNAPSE_STATION_WEBHOOK_URL 后才启用，必须配独立的 SYNAPSE_STATION_WEBHOOK_TOKEN，接收方使用 Bearer 鉴权。生产环境使用完整内网 HTTPS 地址，不能带用户名、口令、查询串或片段，不跟随重定向。测试可用本机环回 HTTP。SYNAPSE_STATION_WEBHOOK_ORIGIN 可指定内网 HTTPS 工作台来源，不含路径。接收端按 Idempotency-Key 去重。通知只包含事件类别 kind、任务短编号 task、固定提示 request 及选填的工作台链接 url。工作台、ACCS 和模型密钥均不得兼用为通知凭据。
+
+五、可选的审核后自动接续
+
+默认不创建企业实验。真实创建接口尚未经过生产验证，先按 server\STATION-API.md 在内网验收草稿、幂等与回执查询，再按 server\STATION.md 设置外部 JSON。SYNAPSE_STATION_SUBMIT_TOKEN 是独立网关凭据。多人部署建议设置 SYNAPSE_STATION_APPROVER_TOKEN 作为审核人专用登录口令。若省略，所有团队登录人员均可审核。默认逐轮确认，只创建草稿并自动关联编号，不下发设备操作。
+
+六、按研究目标授权
+
+如需脱离浏览器连续创建新一轮草稿，先完成上述网关联调，确认每份草稿对应的单轮费用上限，再在外部 station.json 指定 SYNAPSE_STATION_ROUND_CAP_CENTS。单位为人民币分，示例 "12500" 表示每轮按 125 元占用授权额度，不代表真实费用。没有可信上限就省略，仍可使用逐轮审核。建议多人环境独立设置审核口令，站点默认不授予任何研究链自主权。
+
+配置后登录值守台，在已绑定实验上打开“设置自主授权”。设置实测目标、总预算、最大新增轮次和允许的研究范围，核对后开启。仅当有确认的实测且目标未达成，才可继续复盘及接续。详情和例外处理见 server\STATION.md。
+
+七、从一句研究目标启动
+
+使用新项目时，无需人工建立分支或绑定首轮实验。默认关闭。确认网关支持 server\STATION-API.md 中的首代草稿协议，并按 server\STATION.md 完成只读监测、独立草稿凭据、模型、费用上限和权限配置，再在受保护的外部 station.json 增加 "SYNAPSE_STATION_CAMPAIGN_ENABLED": "1"。
+
+登录后向研究助理输入“研究阿司匹林，收率达到 80%，预算 375 元”，核对结构、目标、预算和并行上限，确认授权一次即可。额度上限按每份草稿计算，首代也计入预算。系统只创建待审草稿，企业系统另行安排实际实验。无实测则等待，不用预测代替。
+
+八、从研究方向启动跨项目探索
+
+从“方向探索”入口输入“探索芳香酯的绿色合成，总预算 625 元”。未给量化目标时，授权单显示可修改的建议收率 ≥ 80%，仅作停止条件，不能代表文献结论或环境效益。一次确认后，服务器从离线题录和候选索引检索，提出假设并用已配置的路线模型预筛。未命中时暂停，不补入演示分子。
+
+按第七节完成首代网关和站点配置后，在外部 station.json 同时设置 "SYNAPSE_STATION_CAMPAIGN_ENABLED": "1" 和 "SYNAPSE_STATION_PROGRAM_ENABLED": "1"。还需启用独立的草稿通道和 SYNAPSE_STATION_ROUND_CAP_CENTS。默认关闭。详见 server\STATION.md 与 server\DISCOVERY.md。
+
+所有项目共用单一总预算，首代也占用额度。可以在知识树暂停某一项目、指定优先追加、调整总预算或裁决方向。任何项目实测达标，全方向停止追加。仅创建待审草稿，不自动审批、排程或启动设备。正式启用前仍需完成企业 ACCS 及目标 Windows 机器实测。
+
+九、自主发现
+
+从“科研空间 → 自主发现”导入自有资料，在浏览器内归纳方向与假设，查看候选、出处与历次变化。本地 PDF 文本提取和资料分析工作线程随包交付。扫描件请先完成 OCR。本机发现不依赖企业接口。示例数据仅用于操作演示。
+
+需要从自有资料立项时，先按第七、八节配置站点及内网服务。确认后，整组标准化来源可能包含正文和历史实验，将发给本站服务器复算。请只使用获准共享的资料。通过复核后才可在授权内创建 ACCS 待审草稿。项目回传和本机数据管理见 server\FRONTIER.md。须在目标 Windows 机器另行核实工作线程加载、开机启动、真实企业网关和结果回读。
+
+十、可选的持续研讨
+
+只需持续研讨时，按前文完成站点、私有数据和登录配置后，在外部 station.json 增加 "SYNAPSE_STATION_SEMINAR_ENABLED": "1"，配置至少两个不同的 compatible 内网模型部署，并验证本机逆合成模型。可跳过第五至第八节的企业草稿与项目创建配置。核对模型是否支持结构化响应、授权资料是否允许分段送给这些模型，详见 server\SEMINAR.md。
+
+登录后打开 /#space/seminar，从本机资料库选择可用来源，指定 2 至 5 个独立模型、研讨目标、轮数和间隔。持续至手动停止会长期占用服务器和模型资源。研讨可引用最多四个同站点已有关联方向的实测，不会创建实验或操作设备。上线前仍须在目标 Windows 机器验证开机拉起、权限、内网模型和关页续跑。
+
+十一、注册与维护
+
+在管理员 Windows PowerShell 中切换到新程序根目录。按公司策略核验并允许所交付的脚本，遇到策略阻止请联系系统管理员。下列命令按需执行。Check 核查目录和权限，Install 只注册，Start 才立即启动。
+
+   Set-Location 'D:\Synapse\Synapse-Windows-x64-Seminar'
+   .\server\station-release\station.ps1 Check -Config 'D:\SynapsePrivate\station.json'
+   .\server\station-release\station.ps1 Install -Config 'D:\SynapsePrivate\station.json'
+   .\server\station-release\station.ps1 Start
+   .\server\station-release\station.ps1 Status
+
+任务名为 SynapseStudio-Station，使用 LOCAL SERVICE 身份，不要求交互登录。开机启动，异常退出每分钟重试，最多 30 次。启动时先检查完整包和外部权限，再启动工作台。任务运行中不代表检查已完成，请等待并实际打开工作台核验。默认回环地址 http://127.0.0.1:5188/#space/station 。如需多台电脑访问，使用组织内网 HTTPS 反向代理，详见 server\ENTERPRISE.md。启动后确认值守页面可登录，并按授权范围连接实际企业服务。
+
+   .\server\station-release\station.ps1 Restart
+   .\server\station-release\station.ps1 Stop
+   .\server\station-release\station.ps1 Uninstall
+
+修改受保护配置后使用 Restart。Stop 停止当前任务并禁用开机拉起，Start 恢复。请先 Stop 再 Uninstall。卸载只移除本版本的计划任务，不删除程序、配置或数据库。需要更换程序目录或配置文件路径时先用旧目录脚本停止并卸载，再用新目录注册。备份数据库前停机，并完整备份 Data 目录和受保护的配置。回退到旧版时勿让不同版本共用同一运行中的数据库。

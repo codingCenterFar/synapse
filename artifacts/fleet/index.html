@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立模型评审 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1.6;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:inherit;padding:clamp(6px,0.8vw,11px) 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>SYNAPSE STUDIO · 浏览器实测</small><h1>两位成员各执一票，如何作出选择？</h1><p>阿司匹林 · 两个本机模拟网关 · 实际运行 AiZynthFinder 和离线文献检索 · 1440 × 900</p></div>
+<a href="http://127.0.0.1:5175/#space/branches">打开研究工作室 ↗</a></header>
+<section><video controls playsinline preload="metadata" poster="split.png" src="interaction.webm" aria-label="多模型研讨与裁决的浏览器实测">请使用支持 WebM 的浏览器播放。</video>
+<nav aria-label="跳到录屏章节">
+<button data-at="0"><time>00:00</time>逐位启用独立模型</button>
+<button data-at="9"><time>00:09</time>确认目标和成员分工</button>
+<button data-at="14"><time>00:14</time>独立选路与检索</button>
+<button data-at="22"><time>00:22</time>互相质疑并核对引用</button>
+<button data-at="25"><time>00:25</time>点选第二席，向它追问</button>
+<button data-at="35"><time>00:35</time>独立投票，等待全部提交</button>
+<button data-at="39"><time>00:39</time>对比成员的初选和终票</button>
+<button data-at="44"><time>00:44</time>裁决前回看分支依据</button>
+<button data-at="47"><time>00:47</time>确认理由与优先评审分支</button>
+<button data-at="53"><time>00:53</time>刷新恢复与手机视图</button></nav></section>
+<footer><p>本次分歧由两套隔离的兼容接口模拟。画面中的部署名为测试标签。点击第二席可追问，裁决只改变优先评审顺序。另有本机 Qwen 实际推理记录。</p>
+<div><a href="settings.png">成员配置</a><a href="team.png">四席研讨</a><a href="four-votes.png">四人票面</a><a href="decision.png">人工裁决</a><a href="qwen.png">混合推理</a><a href="phone.png">手机查看</a><a href="verification.json">验证摘要</a></div></footer>
+</main>
+<script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+function show(){
+ const index=chapters.filter(b=>Number(b.dataset.at)<=video.currentTime).length-1;
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(index===i)));
+}
+chapters.forEach(button=>button.addEventListener('click',()=>{
+ video.currentTime=Number(button.dataset.at);
+ if(matchMedia('(max-width:900px)').matches)video.scrollIntoView({block:'start'});
+ video.play().catch(()=>{});
+ show();
+}));
+video.addEventListener('timeupdate',show);
+show();
+</script>
+</body></html>

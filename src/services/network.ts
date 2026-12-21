@@ -21,3 +21,6 @@ export function externalRetro(): string | undefined {
   // Preserve existing public developer integrations outside packaged builds.
   return offline() ? undefined : import.meta.env.VITE_RETRO_API_URL?.trim();
 }
+
+// The offline scheduler builds this same client with its private local adapter.
+export const serviceFetch:typeof fetch=(input,init)=>fetch(input,init);

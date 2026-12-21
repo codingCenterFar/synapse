@@ -53,6 +53,20 @@ type Tool = [string, string, typeof Atom];
 export function quickTools(scope: Scope) {
   const p = scope.page;
   const items: Tool[] = [];
+  if (scope.lens)
+    return scope.lens.suggestions.map(
+      (q, i): Tool => [
+        scope.lens?.submit
+          ? (['分支对比', '实验依据', '调整方向'][i] ?? '提问')
+          : /版本/.test(q)
+            ? i === 0
+              ? '节点来源'
+              : '回看版本'
+            : (['当前差异', '关联证据', '研究分支'][i] ?? '提问'),
+        q,
+        [GitCompare, ScanSearch, GitBranch][i] ?? Orbit,
+      ],
+    );
   if (p?.view === 'space') {
     items.push(['空间导航', '当前在哪一层？', Orbit], ['研究项目', '列出研究项目', Boxes]);
     if (p.level === 'molecule' && p.atom) items.push(['选中原子', '解释选中原子', Atom]);
@@ -88,6 +102,7 @@ export function quickTools(scope: Scope) {
   }
   if (p?.view === 'workflow') {
     items.push(
+      ['智能填表', '帮我填写当前表单', ListChecks],
       ['实验溯源', '当前实验关联了哪条路线？', Bookmark],
       ['草稿检查', '检查流程和缺失参数', ListChecks],
       ['物料核对', '哪些物料还要核对？', Boxes],

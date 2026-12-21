@@ -119,6 +119,7 @@ const bridge = { trustedOrigin, httpServer: server, middlewares: { use: (fn) => 
 for (const module of ['./assistant.mjs', './retro.mjs', './evidence.mjs', './route-provider.mjs', './accs.mjs']) {
   (await import(module)).default().configureServer(bridge);
 }
+await (await import('./station.mjs')).mountStation(bridge);
 server.requestTimeout = 120000;
 server.listen(port, '127.0.0.1', () =>
   console.log('Synapse · 离线工作台 ' + (trustedOrigin ?? 'http://127.0.0.1:' + port)),

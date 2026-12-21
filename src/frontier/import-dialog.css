@@ -1,0 +1,497 @@
+html[data-theme] .ui-modal.fi-dialog {
+  --fi-pad: clamp(14px, 2vw, 23px);
+  --fi-ink: var(--ink);
+  --fi-glow: var(--pc, #51e5cf);
+  --fi-warn: var(--pb, #ffd19b);
+  --fi-edge: color-mix(in srgb, var(--muted) 26%, transparent);
+  --fi-panel: var(--ps-plate, var(--panel-solid));
+  display: flex;
+  flex-direction: column;
+  width: min(950px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 10% -10%, color-mix(in srgb, var(--fi-glow) 8%, transparent), transparent 54%),
+    var(--fi-panel);
+  border-radius: 18px;
+  border: 1px solid var(--fi-edge);
+  padding: 16px 0 0;
+  box-shadow: 0 22px 90px #03142d60;
+  color: var(--fi-ink);
+  font-size: 13px;
+}
+html[data-theme='light'] .ui-modal.fi-dialog {
+  --fi-glow: #007569;
+  --fi-warn: #9d5300;
+}
+.fi-dialog :is(.ui-modal-heading, .ui-modal-description, footer) {
+  flex: none;
+  padding-inline: var(--fi-pad);
+}
+.fi-dialog .ui-modal-heading h2 {
+  font-size: 20px;
+  font-weight: 660;
+}
+.fi-dialog .ui-modal-description {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.fi-dialog :is(button, select, summary, label, input[type='checkbox']) {
+  cursor: pointer;
+}
+.fi-dialog :disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.fi-dialog :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--fi-glow);
+  outline-offset: 2px;
+}
+.fi-dialog :is(small, p) {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.fi-dialog :is(p, b, strong, code, li, span) {
+  overflow-wrap: anywhere;
+}
+.fi-dialog svg {
+  flex: none;
+}
+.fi-dialog :is(button, textarea, select) {
+  font-family: inherit;
+}
+.fi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
+  gap: 18px;
+  min-height: 0;
+  max-height: 640px;
+  overflow: auto;
+  padding: 16px var(--fi-pad);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.fi-provide,
+.fi-preview,
+.fi-drop,
+.fi-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+.fi-row,
+.fi-row label,
+.fi-tools,
+.fi-dialog footer,
+.fi-dialog footer small,
+.fi-dialog button:not(.fi-drop),
+.fi-counts span,
+.fi-records summary,
+.fi-records small,
+.fi-errors summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.fi-row,
+.fi-dialog footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fi-row label,
+.fi-row > b {
+  font-size: 13px;
+  font-weight: 620;
+}
+.fi-dialog select,
+.fi-dialog textarea {
+  min-width: 0;
+  min-height: 34px;
+  background: var(--field);
+  border: 1px solid var(--fi-edge);
+  border-radius: 9px;
+  color: var(--fi-ink);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.fi-dialog textarea {
+  resize: vertical;
+  min-height: 112px;
+  max-height: 240px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.fi-dialog textarea::placeholder {
+  color: var(--muted);
+}
+.fi-drop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed color-mix(in srgb, var(--fi-glow) 65%, transparent);
+  background: linear-gradient(
+    126deg,
+    color-mix(in srgb, var(--fi-glow) 11%, var(--field)),
+    var(--field) 70%,
+    var(--ps-tint)
+  );
+  border-radius: 15px;
+  min-height: 132px;
+  color: var(--fi-glow);
+  gap: 7px;
+  padding: 15px;
+}
+.fi-drop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--fi-glow) 0.75px, transparent 0.95px) 0 0/11px 11px;
+  opacity: 0.28;
+  mask-image: linear-gradient(110deg, black, transparent 76%);
+}
+.fi-drop > * {
+  pointer-events: none;
+}
+.fi-drop b {
+  font-size: 15px;
+  font-weight: 640;
+}
+.fi-drop:enabled:hover,
+.fi-drop[data-over='true'] {
+  background: color-mix(in srgb, var(--fi-glow) 15%, var(--field));
+  border-style: solid;
+}
+.fi-link,
+.fi-guidance summary {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--pa, var(--accent-text));
+  font-weight: 600;
+  background: none;
+  border: none;
+  padding: 1px;
+}
+.fi-guidance p {
+  margin-top: 7px;
+}
+.fi-tools {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.fi-tools button {
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 9px;
+  font-weight: 570;
+  font-size: 12px;
+  color: var(--fi-ink);
+  background: var(--field);
+  border: 1px solid var(--fi-edge);
+  padding: 6px 11px;
+}
+.fi-provide > .fi-tools {
+  margin-top: auto;
+}
+.fi-provide > .fi-tools button {
+  flex: 1;
+}
+.fi-dialog .fi-tools button:enabled:hover {
+  border-color: var(--fi-glow);
+}
+.fi-link:enabled:hover,
+.fi-guidance summary:hover {
+  color: var(--fi-glow);
+}
+.fi-preview {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding: 15px;
+  gap: 10px;
+  background: var(--field);
+  border: 1px solid var(--fi-edge);
+  border-radius: 15px;
+  scrollbar-width: thin;
+}
+.fi-preview > * {
+  flex: none;
+  min-width: 0;
+}
+.fi-preview [data-kind='paper'] {
+  --kind: var(--fi-glow);
+}
+.fi-preview [data-kind='patent'] {
+  --kind: var(--pa, var(--accent-text));
+}
+.fi-preview [data-kind='experiment'] {
+  --kind: var(--fi-warn);
+}
+.fi-counts {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fi-counts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  background: color-mix(in srgb, var(--kind) 7%, var(--fi-panel));
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--kind) 24%, transparent);
+}
+.fi-counts span {
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 590;
+}
+.fi-counts svg,
+.fi-counts b,
+.fi-records small {
+  color: var(--kind);
+}
+.fi-counts b {
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 640;
+}
+.fi-errors {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--fi-warn);
+}
+.fi-errors ul {
+  padding: 0 0 0 17px;
+  margin: 6px 0 0;
+  max-height: 96px;
+  overflow: auto;
+  scrollbar-width: thin;
+  font-weight: 470;
+}
+.fi-preview .fi-empty {
+  flex: auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 9px;
+  color: var(--muted);
+}
+.fi-empty p {
+  max-width: 22em;
+}
+.fi-empty b {
+  font-weight: 630;
+  color: var(--fi-ink);
+}
+.fi-empty svg {
+  color: var(--fi-glow);
+}
+.fi-preview .fi-records {
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  flex: auto;
+  min-height: 0;
+  align-content: start;
+  grid-auto-rows: max-content;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.fi-records > li {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: var(--fi-panel);
+  border: 1px solid var(--fi-edge);
+}
+.fi-records > li:has(details[open]) {
+  border-color: var(--kind);
+}
+.fi-records input {
+  appearance: auto;
+  margin: 2px 0 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--kind);
+}
+.fi-records li[data-checked='false'] details {
+  opacity: 0.64;
+}
+.fi-records summary {
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.fi-records summary::-webkit-details-marker,
+.fi-errors summary::-webkit-details-marker {
+  display: none;
+}
+.fi-records summary > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: 3px;
+}
+.fi-records summary b {
+  font-weight: 620;
+}
+.fi-records small {
+  font-size: 11px;
+  font-weight: 570;
+}
+.fi-ref {
+  color: var(--muted);
+  font-size: 11px;
+}
+.fi-records strong {
+  font-size: 11px;
+  color: var(--kind);
+  font-weight: 600;
+  max-width: 31%;
+  text-align: right;
+}
+.fi-records details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.fi-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+}
+.fi-body span {
+  display: inline-block;
+  color: var(--kind);
+  font-size: 11px;
+  font-weight: 560;
+  border-radius: 5px;
+  padding: 2px 6px;
+  margin: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--kind) 9%, transparent);
+}
+.fi-body code {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.fi-body p {
+  white-space: pre-wrap;
+  max-height: 175px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.fi-dialog footer {
+  background: var(--fi-panel);
+  border-top: 1px solid var(--fi-edge);
+  padding-block: 13px;
+}
+.fi-dialog footer small {
+  flex: 1;
+}
+.fi-dialog footer .ps-button {
+  min-height: 37px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fi-spin {
+    animation: fi-spin 1.2s linear infinite;
+  }
+  @keyframes fi-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 740px) {
+  html[data-theme] .ui-modal.fi-dialog {
+    width: calc(100vw - 14px);
+    max-height: calc(100dvh - 14px);
+    padding-top: 9px;
+    border-radius: 15px;
+  }
+  .fi-dialog .ui-modal-heading h2 {
+    font-size: 17px;
+  }
+  .fi-dialog .ui-modal-description {
+    font-size: 11px;
+  }
+  .fi-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    padding-block: 10px;
+    gap: 12px;
+    max-height: none;
+    scroll-padding: 9px;
+  }
+  .fi-provide {
+    gap: 8px;
+  }
+  .fi-preview {
+    padding: 12px;
+    overflow: visible;
+  }
+  .fi-preview .fi-records {
+    min-height: unset;
+    max-height: 46dvh;
+  }
+  .fi-drop {
+    min-height: 109px;
+    gap: 4px;
+    padding: 11px;
+  }
+  .fi-dialog textarea {
+    min-height: 92px;
+  }
+  .fi-dialog footer {
+    padding-block: 9px;
+    gap: 8px;
+  }
+  .fi-dialog footer small,
+  .fi-dialog footer .fi-tools {
+    flex-basis: 100%;
+  }
+  .fi-dialog footer button {
+    flex: 1;
+  }
+  .fi-counts > div {
+    padding: 7px 8px;
+  }
+  .fi-counts span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .fi-records > li {
+    padding: 8px;
+    gap: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .fi-counts span svg {
+    display: none;
+  }
+  .fi-dialog footer small {
+    font-size: 10.5px;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  html[data-theme] .ui-modal.fi-dialog {
+    display: block;
+    overflow: auto;
+  }
+}

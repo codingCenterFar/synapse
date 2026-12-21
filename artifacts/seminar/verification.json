@@ -1,0 +1,1799 @@
+{
+  "scope": "Synthetic documents and role responses on two isolated HTTP endpoints, real local route inference. Offline means the browser was closed. No production account.",
+  "recording": {
+    "passed": true,
+    "stage": "核对独立值守账号和空数据库",
+    "result": {
+      "id": "859cb91e-1595-4548-9d1b-7f9ce242209d",
+      "phase": "complete",
+      "linked": false,
+      "rounds": 4,
+      "exchanges": [
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749080058,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749080059,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749081065,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749081065,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749082059,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749082059,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749083061,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749083062,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "reading",
+          "offline": true,
+          "at": 1797749148110,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "reading",
+          "offline": true,
+          "at": 1797749148110,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "debating",
+          "offline": true,
+          "at": 1797749149116,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "debating",
+          "offline": true,
+          "at": 1797749149116,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "revising",
+          "offline": true,
+          "at": 1797749150115,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "revising",
+          "offline": true,
+          "at": 1797749150115,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "deciding",
+          "offline": true,
+          "at": 1797749151118,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "deciding",
+          "offline": true,
+          "at": 1797749151118,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749169176,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749169176,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749170177,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749170178,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749171180,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749171180,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749172185,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749172185,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749176196,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749176196,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749177199,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749177200,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749178201,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749178202,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749179206,
+          "documents": 4,
+          "records": 4
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749179206,
+          "documents": 4,
+          "records": 4
+        }
+      ],
+      "notices": 1,
+      "seminarWrites": 0
+    },
+    "modelCalls": [],
+    "events": [
+      {
+        "at": "2026-12-20T06:45:52.120Z",
+        "kind": "decision",
+        "task": "859CB91E",
+        "offline": true
+      }
+    ],
+    "shots": [
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "20-entry",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "21-grant",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "22-reading",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 8,
+        "renderer": "spatial",
+        "timeline": "第 1 轮"
+      },
+      {
+        "name": "23-first",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 8,
+        "renderer": "spatial",
+        "timeline": "第 1 轮"
+      },
+      {
+        "name": "24-dispute",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 9,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "25-challenges",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 9,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "26-citation",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 9,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "27-focus",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 5,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "28-vote",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 9,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "29-steering",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 9,
+        "renderer": "spatial",
+        "timeline": "第 2 轮"
+      },
+      {
+        "name": "30-tree",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 11,
+        "renderer": "spatial",
+        "timeline": "第 4 轮"
+      },
+      {
+        "name": "31-history",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 10,
+        "renderer": "spatial",
+        "timeline": "第 3 轮"
+      },
+      {
+        "name": "32-log",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 11,
+        "renderer": "spatial",
+        "timeline": "第 4 轮"
+      },
+      {
+        "name": "33-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 11,
+        "renderer": "spatial",
+        "timeline": "第 4 轮"
+      },
+      {
+        "name": "34-mobile-details",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 11,
+        "renderer": "spatial",
+        "timeline": "第 4 轮"
+      },
+      {
+        "name": "35-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 11,
+        "renderer": "spatial",
+        "timeline": "第 4 轮"
+      }
+    ],
+    "requests": [
+      "/__synapse/station/login",
+      "/__synapse/station/seminars",
+      "/__synapse/station/login",
+      "/__synapse/station/seminars/id",
+      "/__synapse/station/seminars/id",
+      "/__synapse/station/seminars/id",
+      "/__synapse/station/seminars/id",
+      "/__synapse/station/seminars/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "rounds": [
+    {
+      "number": 1,
+      "at": 1797749079551,
+      "passages": [
+        {
+          "id": "P1-0",
+          "sourceId": "src-1a588531e130fb5f",
+          "text": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸稳定性，涉及对苯二甲酸和乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T2-0",
+          "sourceId": "src-9c55b3cfca2bf6a7",
+          "text": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对苯二甲酸、乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "P5-0",
+          "sourceId": "src-ae77fc9dc099a809",
+          "text": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透光性，涉及1,4-苯二甲醇和1,3-苯二甲醇。",
+          "offset": 0
+        },
+        {
+          "id": "T6-0",
+          "sourceId": "src-087086eb51d6de91",
+          "text": "模拟专利索引，仅用于界面演示。光学聚合物候选结构包括1,4-苯二甲醇、1,3-苯二甲醇。",
+          "offset": 0
+        }
+      ],
+      "team": [
+        {
+          "id": "S1",
+          "model": "Station-Atlas",
+          "skills": [
+            "review",
+            "planning"
+          ],
+          "role": "文献证据与可反驳性"
+        },
+        {
+          "id": "S2",
+          "model": "Station-Lumen",
+          "skills": [
+            "process",
+            "literature"
+          ],
+          "role": "材料结构与替代解释"
+        }
+      ],
+      "observations": [
+        {
+          "metric": "yield",
+          "value": 81,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3f15c402da832898",
+          "id": "H1",
+          "smiles": "O=C(O)c1ccc(C(=O)O)cc1"
+        },
+        {
+          "metric": "yield",
+          "value": 86,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3e15c26f229b3337",
+          "id": "H2",
+          "smiles": "OCCO"
+        },
+        {
+          "metric": "purity",
+          "value": 92,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-675d7796960e905e",
+          "id": "H3",
+          "smiles": "OCc1ccc(CO)cc1"
+        },
+        {
+          "metric": "purity",
+          "value": 88,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-665d7603d35be229",
+          "id": "H4",
+          "smiles": "OCc1cccc(CO)c1"
+        }
+      ],
+      "proposals": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(C)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R1-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(OC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "T2-0",
+              "quote": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R1-S2"
+        }
+      ],
+      "challenges": [
+        {
+          "proposalId": "R1-S2",
+          "verdict": "revise",
+          "text": "专利片段缺少独立对照，请标明哪些判断尚待验证。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R1-S1",
+          "verdict": "revise",
+          "text": "文献中的尺寸稳定性和历史纯度并非同一指标，能否区分两者？",
+          "citations": [
+            {
+              "passageId": "T2-0",
+              "quote": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "revisions": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(C)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "采纳对方意见，分开讨论纯度与透光性，不将相关性当作因果。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R1-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(OC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "接受质疑，专利只支持结构线索，缺少可比实验。",
+          "citations": [
+            {
+              "passageId": "T2-0",
+              "quote": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R1-S2"
+        }
+      ],
+      "votes": [
+        {
+          "proposalId": "R1-S1",
+          "reason": "优先核查结构变化与性能记录的一致性。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R1-S1",
+          "reason": "保留来源可追溯的结构差异，需补充对照记录。",
+          "citations": [
+            {
+              "passageId": "T2-0",
+              "quote": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "chosen": "R1-S1",
+      "reason": "R1-S1 获 2 / 2 票，进入结构复核。",
+      "result": {
+        "model": "AiZynthFinder USPTO ONNX",
+        "routes": 5,
+        "solved": 5
+      },
+      "completedAt": 1797749087233
+    },
+    {
+      "number": 2,
+      "at": 1797749147604,
+      "passages": [
+        {
+          "id": "P5-0",
+          "sourceId": "src-ae77fc9dc099a809",
+          "text": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透光性，涉及1,4-苯二甲醇和1,3-苯二甲醇。",
+          "offset": 0
+        },
+        {
+          "id": "P1-0",
+          "sourceId": "src-1a588531e130fb5f",
+          "text": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸稳定性，涉及对苯二甲酸和乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T2-0",
+          "sourceId": "src-9c55b3cfca2bf6a7",
+          "text": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对苯二甲酸、乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T6-0",
+          "sourceId": "src-087086eb51d6de91",
+          "text": "模拟专利索引，仅用于界面演示。光学聚合物候选结构包括1,4-苯二甲醇、1,3-苯二甲醇。",
+          "offset": 0
+        }
+      ],
+      "team": [
+        {
+          "id": "S1",
+          "model": "Station-Atlas",
+          "skills": [
+            "review",
+            "planning"
+          ],
+          "role": "材料结构与替代解释"
+        },
+        {
+          "id": "S2",
+          "model": "Station-Lumen",
+          "skills": [
+            "process",
+            "literature"
+          ],
+          "role": "历史实验与统计局限"
+        }
+      ],
+      "observations": [
+        {
+          "metric": "yield",
+          "value": 81,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3f15c402da832898",
+          "id": "H1",
+          "smiles": "O=C(O)c1ccc(C(=O)O)cc1"
+        },
+        {
+          "metric": "yield",
+          "value": 86,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3e15c26f229b3337",
+          "id": "H2",
+          "smiles": "OCCO"
+        },
+        {
+          "metric": "purity",
+          "value": 92,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-675d7796960e905e",
+          "id": "H3",
+          "smiles": "OCc1ccc(CO)cc1"
+        },
+        {
+          "metric": "purity",
+          "value": 88,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-665d7603d35be229",
+          "id": "H4",
+          "smiles": "OCc1cccc(CO)c1"
+        }
+      ],
+      "proposals": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R2-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R2-S2"
+        }
+      ],
+      "challenges": [
+        {
+          "proposalId": "R2-S2",
+          "verdict": "revise",
+          "text": "专利片段缺少独立对照，请标明哪些判断尚待验证。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R2-S1",
+          "verdict": "revise",
+          "text": "文献中的尺寸稳定性和历史纯度并非同一指标，能否区分两者？",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "revisions": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "采纳对方意见，分开讨论纯度与透光性，不将相关性当作因果。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R2-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "接受质疑，专利只支持结构线索，缺少可比实验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R2-S2"
+        }
+      ],
+      "votes": [
+        {
+          "proposalId": "R2-S1",
+          "reason": "优先核查结构变化与性能记录的一致性。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R2-S2",
+          "reason": "保留来源可追溯的结构差异，需补充对照记录。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "chosen": "R2-S2",
+      "byUser": true,
+      "reason": "研究者裁决，采用 R2-S2",
+      "result": {
+        "model": "AiZynthFinder USPTO ONNX",
+        "routes": 5,
+        "solved": 5
+      },
+      "completedAt": 1797749166254
+    },
+    {
+      "number": 3,
+      "at": 1797749168671,
+      "passages": [
+        {
+          "id": "P5-0",
+          "sourceId": "src-ae77fc9dc099a809",
+          "text": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透光性，涉及1,4-苯二甲醇和1,3-苯二甲醇。",
+          "offset": 0
+        },
+        {
+          "id": "P1-0",
+          "sourceId": "src-1a588531e130fb5f",
+          "text": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸稳定性，涉及对苯二甲酸和乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T2-0",
+          "sourceId": "src-9c55b3cfca2bf6a7",
+          "text": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对苯二甲酸、乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T6-0",
+          "sourceId": "src-087086eb51d6de91",
+          "text": "模拟专利索引，仅用于界面演示。光学聚合物候选结构包括1,4-苯二甲醇、1,3-苯二甲醇。",
+          "offset": 0
+        }
+      ],
+      "team": [
+        {
+          "id": "S1",
+          "model": "Station-Atlas",
+          "skills": [
+            "review",
+            "planning"
+          ],
+          "role": "历史实验与统计局限"
+        },
+        {
+          "id": "S2",
+          "model": "Station-Lumen",
+          "skills": [
+            "process",
+            "literature"
+          ],
+          "role": "反例和风险核查"
+        }
+      ],
+      "observations": [
+        {
+          "metric": "yield",
+          "value": 81,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3f15c402da832898",
+          "id": "H1",
+          "smiles": "O=C(O)c1ccc(C(=O)O)cc1"
+        },
+        {
+          "metric": "yield",
+          "value": 86,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3e15c26f229b3337",
+          "id": "H2",
+          "smiles": "OCCO"
+        },
+        {
+          "metric": "purity",
+          "value": 92,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-675d7796960e905e",
+          "id": "H3",
+          "smiles": "OCc1ccc(CO)cc1"
+        },
+        {
+          "metric": "purity",
+          "value": 88,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-665d7603d35be229",
+          "id": "H4",
+          "smiles": "OCc1cccc(CO)c1"
+        }
+      ],
+      "proposals": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R3-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R3-S2"
+        }
+      ],
+      "challenges": [
+        {
+          "proposalId": "R3-S2",
+          "verdict": "revise",
+          "text": "专利片段缺少独立对照，请标明哪些判断尚待验证。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R3-S1",
+          "verdict": "revise",
+          "text": "文献中的尺寸稳定性和历史纯度并非同一指标，能否区分两者？",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "revisions": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "采纳对方意见，分开讨论纯度与透光性，不将相关性当作因果。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R3-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "接受质疑，专利只支持结构线索，缺少可比实验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R3-S2"
+        }
+      ],
+      "votes": [
+        {
+          "proposalId": "R3-S1",
+          "reason": "优先核查结构变化与性能记录的一致性。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R3-S1",
+          "reason": "保留来源可追溯的结构差异，需补充对照记录。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "instruction": "下一轮优先核对两个来源是否具有可比样本，区分纯度和透光性。",
+      "chosen": "R3-S1",
+      "reason": "R3-S1 获 2 / 2 票，进入结构复核。",
+      "result": {
+        "model": "AiZynthFinder USPTO ONNX",
+        "routes": 5,
+        "solved": 5
+      },
+      "completedAt": 1797749175054
+    },
+    {
+      "number": 4,
+      "at": 1797749175692,
+      "passages": [
+        {
+          "id": "P5-0",
+          "sourceId": "src-ae77fc9dc099a809",
+          "text": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透光性，涉及1,4-苯二甲醇和1,3-苯二甲醇。",
+          "offset": 0
+        },
+        {
+          "id": "P1-0",
+          "sourceId": "src-1a588531e130fb5f",
+          "text": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸稳定性，涉及对苯二甲酸和乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T2-0",
+          "sourceId": "src-9c55b3cfca2bf6a7",
+          "text": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对苯二甲酸、乙二醇。",
+          "offset": 0
+        },
+        {
+          "id": "T6-0",
+          "sourceId": "src-087086eb51d6de91",
+          "text": "模拟专利索引，仅用于界面演示。光学聚合物候选结构包括1,4-苯二甲醇、1,3-苯二甲醇。",
+          "offset": 0
+        }
+      ],
+      "team": [
+        {
+          "id": "S1",
+          "model": "Station-Atlas",
+          "skills": [
+            "review",
+            "planning"
+          ],
+          "role": "反例和风险核查"
+        },
+        {
+          "id": "S2",
+          "model": "Station-Lumen",
+          "skills": [
+            "process",
+            "literature"
+          ],
+          "role": "独立方法复核"
+        }
+      ],
+      "observations": [
+        {
+          "metric": "yield",
+          "value": 81,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3f15c402da832898",
+          "id": "H1",
+          "smiles": "O=C(O)c1ccc(C(=O)O)cc1"
+        },
+        {
+          "metric": "yield",
+          "value": 86,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-3e15c26f229b3337",
+          "id": "H2",
+          "smiles": "OCCO"
+        },
+        {
+          "metric": "purity",
+          "value": 92,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-675d7796960e905e",
+          "id": "H3",
+          "smiles": "OCc1ccc(CO)cc1"
+        },
+        {
+          "metric": "purity",
+          "value": 88,
+          "unit": "%",
+          "experimentId": 0,
+          "sourceId": "src-665d7603d35be229",
+          "id": "H4",
+          "smiles": "OCc1cccc(CO)c1"
+        }
+      ],
+      "proposals": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCCC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R4-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCCO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R4-S2"
+        }
+      ],
+      "challenges": [
+        {
+          "proposalId": "R4-S2",
+          "verdict": "revise",
+          "text": "专利片段缺少独立对照，请标明哪些判断尚待验证。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R4-S1",
+          "verdict": "revise",
+          "text": "文献中的尺寸稳定性和历史纯度并非同一指标，能否区分两者？",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "revisions": [
+        {
+          "title": "取代结构与光学一致性",
+          "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+          "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCCC)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "采纳对方意见，分开讨论纯度与透光性，不将相关性当作因果。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S1",
+          "id": "R4-S1"
+        },
+        {
+          "title": "侧链极性与薄膜稳定性",
+          "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+          "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+          "smiles": "OCc1ccc(CO)c(CCCO)c1",
+          "parent": "OCc1ccc(CO)cc1",
+          "rationale": "接受质疑，专利只支持结构线索，缺少可比实验。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "observationIds": [
+            "H1",
+            "H2"
+          ],
+          "agent": "S2",
+          "id": "R4-S2"
+        }
+      ],
+      "votes": [
+        {
+          "proposalId": "R4-S1",
+          "reason": "优先核查结构变化与性能记录的一致性。",
+          "citations": [
+            {
+              "passageId": "P5-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论光学聚合物的透"
+            }
+          ],
+          "agent": "S1"
+        },
+        {
+          "proposalId": "R4-S1",
+          "reason": "保留来源可追溯的结构差异，需补充对照记录。",
+          "citations": [
+            {
+              "passageId": "P1-0",
+              "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+            }
+          ],
+          "agent": "S2"
+        }
+      ],
+      "instruction": "下一轮优先核对两个来源是否具有可比样本，区分纯度和透光性。",
+      "chosen": "R4-S1",
+      "reason": "R4-S1 获 2 / 2 票，进入结构复核。",
+      "result": {
+        "model": "AiZynthFinder USPTO ONNX",
+        "routes": 5,
+        "solved": 5
+      },
+      "completedAt": 1797749182046
+    }
+  ],
+  "linked": {
+    "result": {
+      "id": "52478aee-39a8-4274-94f9-e2a131777858",
+      "phase": "complete",
+      "linked": true,
+      "rounds": 4,
+      "exchanges": [
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749138340,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749138341,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749139340,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749139340,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749140343,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749140343,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 1,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749141346,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 1,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749141346,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "reading",
+          "offline": true,
+          "at": 1797749204249,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "reading",
+          "offline": true,
+          "at": 1797749204249,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "debating",
+          "offline": true,
+          "at": 1797749205248,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "debating",
+          "offline": true,
+          "at": 1797749205248,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "revising",
+          "offline": true,
+          "at": 1797749206252,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "revising",
+          "offline": true,
+          "at": 1797749206252,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 2,
+          "phase": "deciding",
+          "offline": true,
+          "at": 1797749207254,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 2,
+          "phase": "deciding",
+          "offline": true,
+          "at": 1797749207254,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749223313,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749223313,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749224315,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749224315,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749225317,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749225317,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 3,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749226316,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 3,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749226317,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749230327,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "reading",
+          "offline": false,
+          "at": 1797749230328,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749231329,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "debating",
+          "offline": false,
+          "at": 1797749231329,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749232334,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "revising",
+          "offline": false,
+          "at": 1797749232335,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S1",
+          "round": 4,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749233337,
+          "documents": 4,
+          "records": 5
+        },
+        {
+          "agent": "S2",
+          "round": 4,
+          "phase": "deciding",
+          "offline": false,
+          "at": 1797749233337,
+          "documents": 4,
+          "records": 5
+        }
+      ],
+      "notices": 1,
+      "seminarWrites": 0
+    },
+    "observations": [
+      {
+        "id": "E1",
+        "experimentId": 7303,
+        "metric": "yield",
+        "value": 91,
+        "unit": "%",
+        "smiles": "OCc(cc(cc1)C(O)=O)c1C(O)=O"
+      },
+      {
+        "metric": "yield",
+        "value": 81,
+        "unit": "%",
+        "experimentId": 0,
+        "sourceId": "src-3f15c402da832898",
+        "id": "H2",
+        "smiles": "O=C(O)c1ccc(C(=O)O)cc1"
+      },
+      {
+        "metric": "yield",
+        "value": 86,
+        "unit": "%",
+        "experimentId": 0,
+        "sourceId": "src-3e15c26f229b3337",
+        "id": "H3",
+        "smiles": "OCCO"
+      },
+      {
+        "metric": "purity",
+        "value": 92,
+        "unit": "%",
+        "experimentId": 0,
+        "sourceId": "src-675d7796960e905e",
+        "id": "H4",
+        "smiles": "OCc1ccc(CO)cc1"
+      },
+      {
+        "metric": "purity",
+        "value": 88,
+        "unit": "%",
+        "experimentId": 0,
+        "sourceId": "src-665d7603d35be229",
+        "id": "H5",
+        "smiles": "OCc1cccc(CO)c1"
+      }
+    ],
+    "proposals": [
+      {
+        "title": "取代结构与光学一致性",
+        "hypothesis": "同一材料系列内，侧链形态差异可能与透光性离散程度相关。",
+        "test": "若同一评价口径下透光性离散程度未缩小，则不支持该假设。",
+        "smiles": "OCc1ccc(CO)c(C)c1",
+        "parent": "OCc1ccc(CO)cc1",
+        "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+        "citations": [
+          {
+            "passageId": "P1-0",
+            "quote": "模拟题录，供演示关键词与结构关联。讨论聚酯薄膜的尺寸"
+          }
+        ],
+        "observationIds": [
+          "E1",
+          "H2"
+        ],
+        "agent": "S1",
+        "id": "R1-S1"
+      },
+      {
+        "title": "侧链极性与薄膜稳定性",
+        "hypothesis": "在相近材料系列中，极性侧链可能改变薄膜尺寸稳定性。",
+        "test": "在可比历史样本中，若尺寸变动未缩小则不支持该假设。",
+        "smiles": "OCc1ccc(CO)c(OC)c1",
+        "parent": "OCc1ccc(CO)cc1",
+        "rationale": "从导入材料中提取结构线索，性能仍需独立检验。",
+        "citations": [
+          {
+            "passageId": "T2-0",
+            "quote": "模拟专利索引，仅用于界面演示。聚酯薄膜候选结构包括对"
+          }
+        ],
+        "observationIds": [
+          "E1",
+          "H2"
+        ],
+        "agent": "S2",
+        "id": "R1-S2"
+      }
+    ]
+  }
+}

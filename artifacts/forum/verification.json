@@ -1,0 +1,1133 @@
+{
+  "runtime": "macOS / Chrome / Qwen3 1.7B / AiZynthFinder / offline index",
+  "time": "2026-12-18",
+  "recording": {
+    "model": "Qwen3 1.7B",
+    "provider": "local",
+    "counts": {
+      "design": 1,
+      "inference": 4,
+      "evidence": 23,
+      "respond": 2,
+      "propose": 5,
+      "challenge": 5,
+      "verify": 5,
+      "review": 4,
+      "decide": 1
+    },
+    "roles": [
+      {
+        "id": "R1",
+        "role": "专利匹配专家",
+        "brief": "分析专利结构与步骤匹配度",
+        "strategy": "专利结构匹配优先",
+        "primary": "exact",
+        "secondary": "stock",
+        "weight": 80
+      },
+      {
+        "id": "R2",
+        "role": "原料易得性专家",
+        "brief": "评估原料来源与出处可靠性",
+        "strategy": "原料来源优先",
+        "primary": "stock",
+        "secondary": "coverage",
+        "weight": 75
+      }
+    ],
+    "branches": [
+      {
+        "id": "A",
+        "selected": "local-a5c6f03ed3c14a",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "结构匹配 80% + 原料可得性 20%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。"
+      },
+      {
+        "id": "B",
+        "selected": "local-a5c6f03ed3c14a",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "原料可得性 75% + 出处覆盖 25%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。",
+        "disposition": "merged"
+      },
+      {
+        "id": "C",
+        "selected": "local-bfe41d67c4e1a6",
+        "stage": "report",
+        "status": "complete",
+        "revision": 2,
+        "reason": "调整 C · 1 步缺少结构匹配专利，改查第 4 条候选（1 步，54.73 分）。"
+      },
+      {
+        "id": "D",
+        "selected": "local-64ecf4a5339f1b",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "结构匹配 80% + 原料可得性 20%。3 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。衍生分支已排除其他分支的相同路径。"
+      }
+    ],
+    "decisions": [
+      [
+        "plan",
+        "model",
+        "组建 2 人研究组",
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        "merge",
+        "model",
+        "B 合并至 A",
+        [
+          "B",
+          "A"
+        ]
+      ],
+      [
+        "fork",
+        "model",
+        "A 衍生 C · 原料来源优先",
+        [
+          "A",
+          "C"
+        ]
+      ],
+      [
+        "fork",
+        "model",
+        "C 衍生 D · 专利结构匹配优先",
+        [
+          "C",
+          "D"
+        ]
+      ],
+      [
+        "adjust",
+        "model",
+        "调整 C · R2",
+        [
+          "C"
+        ]
+      ],
+      [
+        "recommend",
+        "model",
+        "建议优先评审 C · R2",
+        [
+          "C"
+        ]
+      ]
+    ],
+    "review": [
+      {
+        "member": "R1",
+        "branch": "A",
+        "revision": 1,
+        "check": "match",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。尚未实验验证。"
+      },
+      {
+        "member": "R2",
+        "branch": "B",
+        "revision": 1,
+        "check": "match",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。原料种类不等于采购成本。"
+      },
+      {
+        "member": "R2",
+        "branch": "C",
+        "revision": 1,
+        "check": "gap",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。"
+      },
+      {
+        "member": "R1",
+        "branch": "D",
+        "revision": 1,
+        "check": "gap",
+        "fact": "D · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20040023933A1。库命中不能核实实际库存。"
+      },
+      {
+        "member": "R2",
+        "branch": "C",
+        "revision": 2,
+        "check": "gap",
+        "fact": "C · R2 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US5154930。题录未核对全文。"
+      }
+    ],
+    "transcript": [
+      {
+        "id": "6d14c502-3c12-4228-8fb2-65ca18090935",
+        "at": "2026-12-18T15:53:10.102Z",
+        "cycle": 0,
+        "speaker": "user",
+        "phase": "user",
+        "text": "参考库命中能代表实际库存吗？",
+        "target": "R2"
+      },
+      {
+        "id": "c88dfafb-6e2b-415e-b7a5-7fe471c67f82",
+        "at": "2026-12-18T15:53:11.524Z",
+        "cycle": 0,
+        "speaker": "R2",
+        "phase": "respond",
+        "text": "参考库命中不能代表实际库存，需核查实际库存情况。",
+        "replyTo": "6d14c502-3c12-4228-8fb2-65ca18090935",
+        "target": "user",
+        "branch": "B",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "B · R1 · 尚未选路。参考库命中仅表示能找到对应结构，实际库存未知。"
+      },
+      {
+        "id": "528d1477-6d69-4b6e-886b-0d57a89fb994",
+        "at": "2026-12-18T15:53:19.864Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "propose",
+        "text": "建议核对结构匹配专利覆盖是否准确，是否存在遗漏或误判。",
+        "branch": "A",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "A · R1 · 结构匹配专利覆盖 1/1 步"
+      },
+      {
+        "id": "c5843066-ec15-43f0-9f8b-5e80649a6da3",
+        "at": "2026-12-18T15:53:21.629Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "propose",
+        "text": "建议核实原料出处是否真实可靠，排除虚假或重复记载情况。",
+        "branch": "B",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "B · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "350e6ee0-21d7-402b-acaf-fc3ea12850f8",
+        "at": "2026-12-18T15:53:23.013Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "challenge",
+        "text": "该条记录是否准确反映了实际出处情况？",
+        "replyTo": "528d1477-6d69-4b6e-886b-0d57a89fb994",
+        "target": "R1",
+        "branch": "A",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "A · R1 · 有出处 1/1 步，检索专利 8 件"
+      },
+      {
+        "id": "b52faea9-dcc9-4c05-861a-68a925fac9f7",
+        "at": "2026-12-18T15:53:25.912Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "verify",
+        "text": "仍需核查专利来源是否与草稿一致，确认检索结果准确性。",
+        "replyTo": "350e6ee0-21d7-402b-acaf-fc3ea12850f8",
+        "target": "R2",
+        "branch": "A",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。尚未实验验证。",
+        "verification": "match"
+      },
+      {
+        "id": "2635720a-147a-46a4-8c11-8f35ff0a3666",
+        "at": "2026-12-18T15:53:27.709Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "challenge",
+        "text": "该条记录是否真实反映实际采购情况？",
+        "replyTo": "c5843066-ec15-43f0-9f8b-5e80649a6da3",
+        "target": "R2",
+        "branch": "B",
+        "revision": 1,
+        "metric": "simplicity",
+        "fact": "B · R1 · 2 种起始结构，采购待核实"
+      },
+      {
+        "id": "9ab7f97a-cd79-4e37-a4ca-cc8da6950ff3",
+        "at": "2026-12-18T15:53:30.292Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "verify",
+        "text": "仍需核查原料出处是否真实可靠，排除虚假或重复记载情况。",
+        "replyTo": "2635720a-147a-46a4-8c11-8f35ff0a3666",
+        "target": "R1",
+        "branch": "B",
+        "revision": 1,
+        "metric": "simplicity",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。原料种类不等于采购成本。",
+        "verification": "match"
+      },
+      {
+        "id": "e7d82e4f-80d2-46f2-81ba-0dfee9959689",
+        "at": "2026-12-18T15:53:40.871Z",
+        "cycle": 2,
+        "speaker": "R2",
+        "phase": "propose",
+        "text": "建议核对专利结构匹配是否准确，确保与原料来源的关联性。",
+        "branch": "C",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "C · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "0069413d-4a30-4052-9c8f-8ad857508e94",
+        "at": "2026-12-18T15:53:42.279Z",
+        "cycle": 2,
+        "speaker": "R1",
+        "phase": "challenge",
+        "text": "结构匹配专利覆盖是否准确？",
+        "replyTo": "e7d82e4f-80d2-46f2-81ba-0dfee9959689",
+        "target": "R2",
+        "branch": "C",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "C · R1 · 结构匹配专利覆盖 0/1 步"
+      },
+      {
+        "id": "b8d90678-46e9-41e4-a38c-5260c58c53c9",
+        "at": "2026-12-18T15:53:44.800Z",
+        "cycle": 2,
+        "speaker": "R2",
+        "phase": "verify",
+        "text": "仍需核查专利结构匹配是否准确，确保与原料来源的关联性。",
+        "replyTo": "0069413d-4a30-4052-9c8f-8ad857508e94",
+        "target": "R1",
+        "branch": "C",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。",
+        "verification": "gap"
+      },
+      {
+        "id": "e33d0bec-b1aa-4cbb-b4dd-cf6a16b075c8",
+        "at": "2026-12-18T15:53:52.438Z",
+        "cycle": 3,
+        "speaker": "R1",
+        "phase": "propose",
+        "text": "建议核对结构匹配专利覆盖是否准确，是否存在误判或遗漏。",
+        "branch": "D",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "D · R1 · 结构匹配专利覆盖 1/1 步"
+      },
+      {
+        "id": "356faa09-58c3-4d3f-ae74-827885322a4d",
+        "at": "2026-12-18T15:53:53.626Z",
+        "cycle": 3,
+        "speaker": "R2",
+        "phase": "challenge",
+        "text": "该路径是否准确反映了实际库存情况？",
+        "replyTo": "e33d0bec-b1aa-4cbb-b4dd-cf6a16b075c8",
+        "target": "R1",
+        "branch": "D",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "D · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "4ccf0ef1-545f-4ff0-a526-f2b867b7ca3b",
+        "at": "2026-12-18T15:53:56.025Z",
+        "cycle": 3,
+        "speaker": "R1",
+        "phase": "verify",
+        "text": "仍需核查结构匹配专利覆盖是否准确，是否存在误判或遗漏。",
+        "replyTo": "356faa09-58c3-4d3f-ae74-827885322a4d",
+        "target": "R2",
+        "branch": "D",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "D · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20040023933A1。库命中不能核实实际库存。",
+        "verification": "gap"
+      },
+      {
+        "id": "39d5fd26-bd72-43d6-b588-7cd3f5108406",
+        "at": "2026-12-18T15:54:00.542Z",
+        "cycle": 4,
+        "speaker": "R2",
+        "phase": "propose",
+        "text": "建议核实原料来源是否真实可靠，是否存在专利与实际原料的脱节情况。",
+        "branch": "C",
+        "revision": 2,
+        "metric": "stock",
+        "fact": "C · R2 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "7ed8aab9-3956-472d-bee6-a813d749846f",
+        "at": "2026-12-18T15:54:01.588Z",
+        "cycle": 4,
+        "speaker": "R1",
+        "phase": "challenge",
+        "text": "论文题录是否真实适用？",
+        "replyTo": "39d5fd26-bd72-43d6-b588-7cd3f5108406",
+        "target": "R2",
+        "branch": "C",
+        "revision": 2,
+        "metric": "papers",
+        "fact": "C · R2 · 论文题录 2 篇，适用性待核对"
+      },
+      {
+        "id": "209aed59-45a8-4d10-8558-545a0e041d7d",
+        "at": "2026-12-18T15:54:03.949Z",
+        "cycle": 4,
+        "speaker": "R2",
+        "phase": "verify",
+        "text": "仍需核查题录全文是否真实适用。",
+        "replyTo": "7ed8aab9-3956-472d-bee6-a813d749846f",
+        "target": "R1",
+        "branch": "C",
+        "revision": 2,
+        "metric": "papers",
+        "fact": "C · R2 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US5154930。题录未核对全文。",
+        "verification": "gap"
+      },
+      {
+        "id": "bdff2e03-7117-4a11-b668-40d46f21bff6",
+        "at": "2026-12-18T15:54:05.565Z",
+        "cycle": 4,
+        "speaker": "R2",
+        "phase": "decide",
+        "text": "建议继续核查出处覆盖情况，补充原料来源与专利匹配的交叉验证数据。",
+        "branch": "C",
+        "revision": 2,
+        "fact": "C · 原料来源优先 R2 · 1 步，评分 54.73，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+      },
+      {
+        "id": "e100d85b-1b0e-4940-91ae-e1ca5ab2ff99",
+        "at": "2026-12-18T15:54:09.364Z",
+        "cycle": 4,
+        "speaker": "user",
+        "phase": "user",
+        "text": "这个判断还需要补充什么证据？",
+        "replyTo": "350e6ee0-21d7-402b-acaf-fc3ea12850f8",
+        "target": "R2"
+      },
+      {
+        "id": "09a2bced-dbbc-4321-a836-392888fa17d0",
+        "at": "2026-12-18T15:54:10.739Z",
+        "cycle": 4,
+        "speaker": "R2",
+        "phase": "respond",
+        "text": "该记录未提供实际出处信息，仅显示检索专利数量。",
+        "replyTo": "e100d85b-1b0e-4940-91ae-e1ca5ab2ff99",
+        "target": "user",
+        "branch": "A",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "A · R1 · 有出处 1/1 步，检索专利 8 件"
+      }
+    ],
+    "linkedReplies": true,
+    "recommendation": {
+      "id": "C",
+      "revision": 2,
+      "reason": "C · 原料来源优先 R2 · 1 步，评分 54.73，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 A，多检索到 2 篇题录，评分低 37.87 分。出处示例为 结构匹配专利 US5154930 · DOI 10.1016/j.molcata.2005.09.049。",
+      "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "problems": []
+  },
+  "four": {
+    "model": "Qwen3 1.7B",
+    "provider": "local",
+    "counts": {
+      "design": 1,
+      "inference": 4,
+      "evidence": 20,
+      "propose": 4,
+      "challenge": 4,
+      "verify": 4,
+      "review": 1,
+      "decide": 1,
+      "respond": 1
+    },
+    "roles": [
+      {
+        "id": "R1",
+        "role": "原料库专家",
+        "brief": "核对原料库中阿司匹林的匹配度和种类",
+        "strategy": "原料库匹配优先",
+        "primary": "stock",
+        "secondary": "simplicity",
+        "weight": 80
+      },
+      {
+        "id": "R2",
+        "role": "专利结构分析师",
+        "brief": "分析专利中阿司匹林的结构匹配度和多样性",
+        "strategy": "专利结构匹配优先",
+        "primary": "exact",
+        "secondary": "diversity",
+        "weight": 75
+      },
+      {
+        "id": "R3",
+        "role": "论文覆盖专家",
+        "brief": "核对论文中阿司匹林的题录覆盖度和出处",
+        "strategy": "论文题录覆盖优先",
+        "primary": "papers",
+        "secondary": "coverage",
+        "weight": 70
+      },
+      {
+        "id": "R4",
+        "role": "反应步数优化师",
+        "brief": "优化反应步骤，提升反应步数和条件支持度",
+        "strategy": "反应步数优化优先",
+        "primary": "steps",
+        "secondary": "support",
+        "weight": 65
+      }
+    ],
+    "branches": [
+      {
+        "id": "A",
+        "selected": "local-a5c6f03ed3c14a",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "原料可得性 80% + 精简原料 20%。5 条候选，所选两项归一值分别为 100%、50%。加权值 90%，不表示成功率。"
+      },
+      {
+        "id": "B",
+        "selected": "local-64ecf4a5339f1b",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "结构匹配 75% + 结构差异 25%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。"
+      },
+      {
+        "id": "C",
+        "selected": "local-0cc387193249e4",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "论文覆盖 70% + 出处覆盖 30%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。"
+      },
+      {
+        "id": "D",
+        "selected": "local-a5c6f03ed3c14a",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "缩短路线 65% + 条件支持 35%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。"
+      }
+    ],
+    "decisions": [
+      [
+        "plan",
+        "model",
+        "组建 4 人研究组",
+        [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      ],
+      [
+        "finish",
+        "model",
+        "结束探索",
+        []
+      ],
+      [
+        "recommend",
+        "model",
+        "建议优先评审 A · R1",
+        [
+          "A"
+        ]
+      ]
+    ],
+    "review": [
+      {
+        "member": "R3",
+        "branch": "A",
+        "revision": 1,
+        "check": "match",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。尚未实验验证。"
+      },
+      {
+        "member": "R4",
+        "branch": "B",
+        "revision": 1,
+        "check": "gap",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20040023933A1。题录未核对全文。"
+      },
+      {
+        "member": "R1",
+        "branch": "C",
+        "revision": 1,
+        "check": "gap",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。步骤数不代表实际工时。"
+      },
+      {
+        "member": "R2",
+        "branch": "D",
+        "revision": 1,
+        "check": "gap",
+        "fact": "D · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。库命中不能核实实际库存。"
+      }
+    ],
+    "transcript": [
+      {
+        "id": "c3b90a41-8c76-43b1-b4db-5c35529956fe",
+        "at": "2026-12-18T15:57:23.500Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "propose",
+        "text": "建议核实原料种类精简是否符合实际采购需求，确保与参考库命中率一致。",
+        "branch": "A",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "A · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "4033fd5b-d58b-4ec8-b5cb-e8a87cf3e0af",
+        "at": "2026-12-18T15:57:24.749Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "propose",
+        "text": "建议核对结构匹配专利覆盖是否准确，是否存在误判或遗漏。",
+        "branch": "B",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "B · R1 · 结构匹配专利覆盖 1/1 步"
+      },
+      {
+        "id": "fd87bd45-fc83-47e9-9b51-00c808814121",
+        "at": "2026-12-18T15:57:25.949Z",
+        "cycle": 1,
+        "speaker": "R3",
+        "phase": "propose",
+        "text": "建议核对论文题录适用性是否符合实际需求。",
+        "branch": "C",
+        "revision": 1,
+        "metric": "papers",
+        "fact": "C · R1 · 论文题录 2 篇，适用性待核对"
+      },
+      {
+        "id": "1d5bf7a2-6dc3-4327-b4c5-003d08c5423f",
+        "at": "2026-12-18T15:57:27.174Z",
+        "cycle": 1,
+        "speaker": "R4",
+        "phase": "propose",
+        "text": "建议核实实际工艺验证情况，确保步数优化可行性。",
+        "branch": "D",
+        "revision": 1,
+        "metric": "steps",
+        "fact": "D · R1 · 1 步，实际工艺待验证"
+      },
+      {
+        "id": "e2da4d6f-5373-4d14-9f26-72573dfcccd4",
+        "at": "2026-12-18T15:57:28.102Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "challenge",
+        "text": "参考库命中率是否与实际采购库存一致？",
+        "replyTo": "c3b90a41-8c76-43b1-b4db-5c35529956fe",
+        "target": "R1",
+        "branch": "A",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "A · R1 · 结构匹配专利覆盖 1/1 步"
+      },
+      {
+        "id": "71768615-2eb2-452a-ae8a-45de0d941182",
+        "at": "2026-12-18T15:57:29.616Z",
+        "cycle": 1,
+        "speaker": "R3",
+        "phase": "verify",
+        "text": "仍需核查专利结构匹配是否与实际采购库存一致，确认参考库命中率与原料种类精简是否匹配。",
+        "replyTo": "e2da4d6f-5373-4d14-9f26-72573dfcccd4",
+        "target": "R2",
+        "branch": "A",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。尚未实验验证。",
+        "verification": "match"
+      },
+      {
+        "id": "b2a59272-ef6a-4634-903b-0bd162e39612",
+        "at": "2026-12-18T15:57:30.524Z",
+        "cycle": 1,
+        "speaker": "R3",
+        "phase": "challenge",
+        "text": "论文题录适用性是否准确？",
+        "replyTo": "4033fd5b-d58b-4ec8-b5cb-e8a87cf3e0af",
+        "target": "R2",
+        "branch": "B",
+        "revision": 1,
+        "metric": "papers",
+        "fact": "B · R1 · 论文题录 2 篇，适用性待核对"
+      },
+      {
+        "id": "d259e2c7-2e44-4fea-9c9c-babf57ce7bf9",
+        "at": "2026-12-18T15:57:31.884Z",
+        "cycle": 1,
+        "speaker": "R4",
+        "phase": "verify",
+        "text": "仍需核查题录全文是否覆盖论文内容，确保适用性准确。",
+        "replyTo": "b2a59272-ef6a-4634-903b-0bd162e39612",
+        "target": "R3",
+        "branch": "B",
+        "revision": 1,
+        "metric": "papers",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20040023933A1。题录未核对全文。",
+        "verification": "gap"
+      },
+      {
+        "id": "e55425b5-bd7f-4f01-b817-ec2bfbb075b0",
+        "at": "2026-12-18T15:57:32.801Z",
+        "cycle": 1,
+        "speaker": "R4",
+        "phase": "challenge",
+        "text": "论文题录适用性是否符合实际需求？",
+        "replyTo": "fd87bd45-fc83-47e9-9b51-00c808814121",
+        "target": "R3",
+        "branch": "C",
+        "revision": 1,
+        "metric": "steps",
+        "fact": "C · R1 · 1 步，实际工艺待验证"
+      },
+      {
+        "id": "852ebfe7-11ba-4140-a525-7811c77745ee",
+        "at": "2026-12-18T15:57:34.165Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "verify",
+        "text": "仍需核查结构匹配专利覆盖是否准确，步骤数与实际工时不符。",
+        "replyTo": "e55425b5-bd7f-4f01-b817-ec2bfbb075b0",
+        "target": "R4",
+        "branch": "C",
+        "revision": 1,
+        "metric": "steps",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。步骤数不代表实际工时。",
+        "verification": "gap"
+      },
+      {
+        "id": "ff627c0b-d8a6-4fc0-9864-6cebf1ec6491",
+        "at": "2026-12-18T15:57:35.075Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "challenge",
+        "text": "该记录是否包含实际库存验证信息？",
+        "replyTo": "1d5bf7a2-6dc3-4327-b4c5-003d08c5423f",
+        "target": "R4",
+        "branch": "D",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "D · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "7cc523eb-9f1c-4237-b4d9-3ce106d9eda1",
+        "at": "2026-12-18T15:57:36.401Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "verify",
+        "text": "仍需核查实际工艺验证情况，确保步数优化可行性。",
+        "replyTo": "ff627c0b-d8a6-4fc0-9864-6cebf1ec6491",
+        "target": "R1",
+        "branch": "D",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "D · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。库命中不能核实实际库存。",
+        "verification": "gap"
+      },
+      {
+        "id": "d93e595c-c972-4d4e-a247-5d44d311b9c4",
+        "at": "2026-12-18T15:57:39.317Z",
+        "cycle": 1,
+        "speaker": "R3",
+        "phase": "decide",
+        "text": "建议核查原料库实际工艺验证情况，确保步数优化可行性。",
+        "replyTo": "7cc523eb-9f1c-4237-b4d9-3ce106d9eda1",
+        "target": "R2",
+        "branch": "A",
+        "revision": 1,
+        "fact": "A · 原料库匹配优先 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+      },
+      {
+        "id": "003ff9c4-ac6d-4e09-ba04-cfb0db9fbdf0",
+        "at": "2026-12-18T15:57:41.797Z",
+        "cycle": 1,
+        "speaker": "user",
+        "phase": "user",
+        "text": "这些题录能直接证明路线可行吗？",
+        "target": "R1"
+      },
+      {
+        "id": "8e131116-b662-4c31-a049-fe625f379db0",
+        "at": "2026-12-18T15:57:42.839Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "respond",
+        "text": "文献题录不能直接证明路线可行，需结合原文内容逐项验证适用性。",
+        "replyTo": "003ff9c4-ac6d-4e09-ba04-cfb0db9fbdf0",
+        "target": "user",
+        "branch": "A",
+        "revision": 1,
+        "metric": "papers",
+        "fact": "A · R1 · 论文题录 0 篇，适用性待核对"
+      }
+    ],
+    "linkedReplies": true,
+    "recommendation": {
+      "id": "A",
+      "revision": 1,
+      "reason": "A · 原料库匹配优先 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 C，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+      "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "problems": []
+  },
+  "custom": {
+    "model": "Qwen3 1.7B",
+    "provider": "local",
+    "counts": {
+      "design": 1,
+      "respond": 1,
+      "inference": 3,
+      "evidence": 10,
+      "propose": 3,
+      "challenge": 3,
+      "verify": 3,
+      "review": 3,
+      "decide": 2
+    },
+    "roles": [
+      {
+        "id": "R1",
+        "role": "结构差异分析员",
+        "brief": "分析目标结构与候选结构的差异，优化原料种类",
+        "strategy": "结构差异分析与原料种类优化",
+        "primary": "diversity",
+        "secondary": "simplicity",
+        "weight": 80
+      },
+      {
+        "id": "R2",
+        "role": "来源可靠性研究员",
+        "brief": "验证目标结构的出处可靠性，确保原料库命中率",
+        "strategy": "出处验证与原料库匹配",
+        "primary": "coverage",
+        "secondary": "stock",
+        "weight": 75
+      }
+    ],
+    "branches": [
+      {
+        "id": "A",
+        "selected": "local-1e823ca65a6cf5",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "结构差异 80% + 精简原料 20%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。",
+        "disposition": "retired"
+      },
+      {
+        "id": "B",
+        "selected": "local-d71cd4c7a0aea6",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "出处覆盖 75% + 原料可得性 25%。5 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。"
+      },
+      {
+        "id": "C",
+        "selected": "local-1e823ca65a6cf5",
+        "stage": "report",
+        "status": "complete",
+        "revision": 1,
+        "reason": "结构差异 80% + 精简原料 20%。4 条候选，所选两项归一值分别为 100%、100%。加权值 100%，不表示成功率。衍生分支已排除其他分支的相同路径。"
+      }
+    ],
+    "decisions": [
+      [
+        "plan",
+        "model",
+        "组建 2 人研究组",
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        "control",
+        "user",
+        "暂停全部",
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        "control",
+        "user",
+        "继续全部",
+        [
+          "A",
+          "B"
+        ]
+      ],
+      [
+        "retire",
+        "model",
+        "淘汰 A",
+        [
+          "A"
+        ]
+      ],
+      [
+        "finish",
+        "model",
+        "结束探索",
+        []
+      ],
+      [
+        "recommend",
+        "model",
+        "建议优先评审 B · R1",
+        [
+          "B"
+        ]
+      ],
+      [
+        "fork",
+        "user",
+        "B 衍生 C",
+        [
+          "B",
+          "C"
+        ]
+      ],
+      [
+        "finish",
+        "model",
+        "结束探索",
+        []
+      ],
+      [
+        "recommend",
+        "model",
+        "建议优先评审 B · R1",
+        [
+          "B"
+        ]
+      ]
+    ],
+    "review": [
+      {
+        "member": "R1",
+        "branch": "A",
+        "revision": 1,
+        "check": "gap",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。"
+      },
+      {
+        "member": "R2",
+        "branch": "B",
+        "revision": 1,
+        "check": "gap",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。"
+      },
+      {
+        "member": "R1",
+        "branch": "C",
+        "revision": 1,
+        "check": "gap",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。库命中不能核实实际库存。"
+      }
+    ],
+    "transcript": [
+      {
+        "id": "40e2bc70-0807-4838-9e88-a95ec9603a7a",
+        "at": "2026-12-18T15:56:25.426Z",
+        "cycle": 0,
+        "speaker": "user",
+        "phase": "user",
+        "text": "如何判断这些文献是否适用？",
+        "target": "R1"
+      },
+      {
+        "id": "07f97be3-f34e-49ca-9f8a-5b8b03e5f65d",
+        "at": "2026-12-18T15:56:28.456Z",
+        "cycle": 0,
+        "speaker": "R1",
+        "phase": "respond",
+        "text": "题录未完成检索，无法直接证明实验可行。",
+        "replyTo": "40e2bc70-0807-4838-9e88-a95ec9603a7a",
+        "target": "user",
+        "branch": "A",
+        "revision": 1,
+        "metric": "papers",
+        "fact": "A · R1 · 尚未完成检索。题录仅供线索，不能直接证明实验可行。"
+      },
+      {
+        "id": "606c829a-aa50-4715-b8ab-6774b5368c2a",
+        "at": "2026-12-18T15:56:34.653Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "propose",
+        "text": "建议核实起始结构是否符合目标要求，确保精简后仍具备必要功能。",
+        "branch": "A",
+        "revision": 1,
+        "metric": "simplicity",
+        "fact": "A · R1 · 1 种起始结构，采购待核实"
+      },
+      {
+        "id": "d5e3635f-06c5-4b0d-9e1a-8e5356ef1da2",
+        "at": "2026-12-18T15:56:35.701Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "propose",
+        "text": "建议核对专利覆盖是否准确，是否存在遗漏或误判。",
+        "branch": "B",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "B · R1 · 有出处 1/1 步，检索专利 8 件"
+      },
+      {
+        "id": "2315605c-2f63-49d9-a568-5aea82b4637b",
+        "at": "2026-12-18T15:56:36.608Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "challenge",
+        "text": "该分支是否已确认起始结构与目标结构一致？",
+        "replyTo": "606c829a-aa50-4715-b8ab-6774b5368c2a",
+        "target": "R1",
+        "branch": "A",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "A · R1 · 有出处 1/1 步，检索专利 8 件"
+      },
+      {
+        "id": "4f2a2306-efb8-477a-9290-e84043aefc71",
+        "at": "2026-12-18T15:56:37.907Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "verify",
+        "text": "仍需核查起始结构与目标结构是否一致，确保精简后功能不变。",
+        "replyTo": "2315605c-2f63-49d9-a568-5aea82b4637b",
+        "target": "R2",
+        "branch": "A",
+        "revision": 1,
+        "metric": "coverage",
+        "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。",
+        "verification": "gap"
+      },
+      {
+        "id": "8c53b34e-a3a8-447c-a94d-7e5a8fd3e5b6",
+        "at": "2026-12-18T15:56:38.749Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "challenge",
+        "text": "结构匹配专利覆盖是否准确？",
+        "replyTo": "d5e3635f-06c5-4b0d-9e1a-8e5356ef1da2",
+        "target": "R2",
+        "branch": "B",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "B · R1 · 结构匹配专利覆盖 0/1 步"
+      },
+      {
+        "id": "07685525-0b18-4394-8003-f4ab0ed0577b",
+        "at": "2026-12-18T15:56:40.076Z",
+        "cycle": 1,
+        "speaker": "R2",
+        "phase": "verify",
+        "text": "仍需核查重新检索是否覆盖所有来源一致的专利，确认结构匹配专利覆盖准确性。",
+        "replyTo": "8c53b34e-a3a8-447c-a94d-7e5a8fd3e5b6",
+        "target": "R1",
+        "branch": "B",
+        "revision": 1,
+        "metric": "exact",
+        "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。尚未实验验证。",
+        "verification": "gap"
+      },
+      {
+        "id": "c4d7ebb6-8423-4486-b465-22f58f660e70",
+        "at": "2026-12-18T15:56:43.135Z",
+        "cycle": 1,
+        "speaker": "R1",
+        "phase": "decide",
+        "text": "建议核查论文题录与专利覆盖的匹配度，确认结构差异与来源可靠性是否一致。",
+        "replyTo": "07685525-0b18-4394-8003-f4ab0ed0577b",
+        "target": "R2",
+        "branch": "B",
+        "revision": 1,
+        "fact": "B · 出处验证与原料库匹配 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+      },
+      {
+        "id": "f5eed5b5-3aa2-48c2-9282-72e1e9b9926c",
+        "at": "2026-12-18T15:56:51.399Z",
+        "cycle": 2,
+        "speaker": "R1",
+        "phase": "propose",
+        "text": "建议核实起始结构是否符合目标要求，确保精简后仍保持核心功能。",
+        "branch": "C",
+        "revision": 1,
+        "metric": "simplicity",
+        "fact": "C · R1 · 1 种起始结构，采购待核实"
+      },
+      {
+        "id": "9a5a9f56-1111-4b9f-bda5-da6d2b6f0ba8",
+        "at": "2026-12-18T15:56:52.339Z",
+        "cycle": 2,
+        "speaker": "R2",
+        "phase": "challenge",
+        "text": "该分支原料库命中率是否真实？",
+        "replyTo": "f5eed5b5-3aa2-48c2-9282-72e1e9b9926c",
+        "target": "R1",
+        "branch": "C",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "C · R1 · 参考库命中率 100%，未连接库存"
+      },
+      {
+        "id": "1b7a860a-ec34-4cd1-a26f-f9a2c3f28485",
+        "at": "2026-12-18T15:56:53.755Z",
+        "cycle": 2,
+        "speaker": "R1",
+        "phase": "verify",
+        "text": "仍需核查重新检索与草稿的来源一致性，确认结构匹配专利覆盖是否真实有效。",
+        "replyTo": "9a5a9f56-1111-4b9f-bda5-da6d2b6f0ba8",
+        "target": "R2",
+        "branch": "C",
+        "revision": 1,
+        "metric": "stock",
+        "fact": "C · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 0/1 步。库命中不能核实实际库存。",
+        "verification": "gap"
+      },
+      {
+        "id": "1adec8f8-d4cf-4761-b54b-bd72906585d5",
+        "at": "2026-12-18T15:56:56.073Z",
+        "cycle": 2,
+        "speaker": "R2",
+        "phase": "decide",
+        "text": "建议核查结构匹配专利覆盖真实性，确认出处与原料库的完全一致性。",
+        "replyTo": "1b7a860a-ec34-4cd1-a26f-f9a2c3f28485",
+        "target": "R1",
+        "branch": "B",
+        "revision": 1,
+        "fact": "B · 出处验证与原料库匹配 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+      }
+    ],
+    "linkedReplies": true,
+    "recommendation": {
+      "id": "B",
+      "revision": 1,
+      "reason": "B · 出处验证与原料库匹配 R1 · 1 步，评分 86.11，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 0 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 C，评分高 32.96 分，多检索到 2 篇题录。出处示例为 DOI 10.1039/c4dt01133c。",
+      "caveat": "1 步缺少结构匹配专利。仅供评审，未验证实验可行性。"
+    },
+    "problems": []
+  }
+}

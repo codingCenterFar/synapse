@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState } from 'react';
-import { ChevronRight, Clock3, Search, X } from 'lucide-react';
+import { openLens } from '../research-lens/launch';
+import { ChevronRight, Clock3, Search, X, GitFork, History } from 'lucide-react';
 import { productSmiles } from '../lib/chemistry';
 import { predictionSource } from '../assistant/providers';
 import type { InferenceBatch } from '../store/inference-history';
@@ -39,6 +40,11 @@ export function InferenceHistory(props: InferenceHistoryProps) {
           <Dialog.Close type="button" className="icon-button" aria-label="关闭推理历史"><X size={20} /></Dialog.Close>
         </div>
         <Dialog.Description className="ui-modal-description">按时间查看推理目标、候选和采用记录。</Dialog.Description>
+        <Dialog.Close asChild>
+          <button type="button" className="button secondary history-lens" onClick={()=>openLens({timeline:true,batchId:props.activeBatchId??undefined})}>
+            <History size={16}/>科研时间轴 <ChevronRight size={14}/>
+          </button>
+        </Dialog.Close>
         <HistoryRecords {...props}/>
       </Dialog.Content>
     </Dialog.Portal>
@@ -69,6 +75,7 @@ function HistoryRecords({ history, activeBatchId, message, onOpen }: InferenceHi
               <div className="inference-history-record" data-current={batch.id === activeBatchId}>
                 <div className="inference-history-record-text">
                   <strong>{target}</strong>
+                  {batch.branch && <span className="history-branch"><GitFork size={13}/>研究分支 · {batch.branch.name}</span>}
                   <span>{dateFormat.format(new Date(batch.startedAt))} · 批次 {batch.id.slice(0, 8)}</span>
                   <span>{batch.source === 'demo' ? '演示' : predictionSource(batch.result?.routeProvider)} · {statusLabel[batch.status]}{batch.result && ` · ${batch.result.routes.length} 条候选`}</span>
                   <span>{strategyLabel[batch.options.strategy]} · 最多 {batch.options.maxRoutes} 条候选 / {batch.options.maxSteps} 步</span>

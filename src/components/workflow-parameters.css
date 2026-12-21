@@ -1,21 +1,360 @@
-.wf-parameters .wf-number-list {
-  padding: 6px 9px 9px;
+/* Parameter controls are also used in the research-space draft dialog. */
+:is(.wf-inspector, .rs-fields) {
+  --param-height: max(39px, var(--wf-control, 39px));
+  --param-edge: color-mix(in srgb, var(--muted) 12%, var(--line));
+  --param-active: color-mix(in srgb, var(--accent-text) 68%, var(--line));
+  --param-error: color-mix(in srgb, var(--status-negative) 65%, var(--line));
+  --param-text-size: var(--studio-text, 13px);
 }
-.wf-number-list .wf-field.wf-number-row {
+html[data-theme] .wf-inspector .wf-selected-hero:has(.wf-station-number) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 10px;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--accent-text) 18%, var(--line));
+  background: linear-gradient(105deg, var(--accent-soft), transparent 100%), var(--field);
+  border-radius: 11px;
+}
+.wf-station-number {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  min-width: 37px;
+  height: 37px;
+  padding-inline: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 24%, var(--line));
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font:
+    600 15px/1 ui-monospace,
+    monospace;
+}
+html[data-theme] .wf-inspector .wf-selected-hero:has(.wf-station-number) :is(h3, strong) {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 640;
+}
+.wf-inspector .wf-selected-hero p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wf-inspector .wf-association-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wf-association-title::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+
+.wf-parameter-group {
+  container: wf-parameter-fields / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rs-fields .wf-parameter-group .wf-field {
+  gap: 0;
+}
+:is(.wf-inspector, .rs-fields) .wf-parameter-group :is(.wf-field, .wf-object) {
+  margin: 0;
+  min-width: 0;
+}
+.wf-inspector-scroll > .wf-parameters + .wf-field {
+  margin-top: 10px;
+}
+html[data-theme] :is(.wf-designer .wf-inspector .wf-inspector-scroll, .rs-fields) .wf-field > label {
+  display: block;
+  margin: 0 0 4px;
+  color: color-mix(in srgb, var(--ink) 56%, var(--muted)) !important;
+  font-weight: 480;
+  font-size: var(--studio-text, 13px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:is(.wf-inspector, .rs-fields) .wf-field > label > span {
+  margin-left: 7px;
+  font-size: 12px;
+}
+.wf-parameter-group :is(.wf-field > label, .wf-object > legend) > i {
+  margin-left: 4px;
+  color: var(--status-negative);
+}
+html[data-theme] :is(.wf-designer .wf-inspector, .rs-fields) .wf-field > :is(input, textarea),
+html[data-theme] :is(.wf-designer .wf-inspector, .rs-fields) .wf-field .ui-select-trigger,
+.wf-parameter-group .wf-find-box,
+.wf-parameter-group .wf-measure {
+  min-height: var(--param-height);
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--param-edge);
+  border-radius: 10px;
+  background: var(--field);
+  font-size: var(--param-text-size);
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 31px;
+}
+html[data-theme] .wf-designer .wf-inspector .wf-field textarea {
+  min-height: 56px;
+}
+html[data-theme] :is(.wf-designer .wf-inspector, .rs-fields) .wf-field > :is(input, textarea):hover,
+html[data-theme] :is(.wf-designer .wf-inspector, .rs-fields) .wf-field .ui-select-trigger:hover,
+.wf-parameter-group :is(.wf-measure, .wf-find-box):hover {
+  border-color: color-mix(in srgb, var(--muted) 42%, var(--line));
+}
+html[data-theme] :is(.wf-designer .wf-inspector, .rs-fields) .wf-field > :is(input, textarea):focus,
+html[data-theme]
+  :is(.wf-designer .wf-inspector, .rs-fields)
+  .wf-field
+  .ui-select-trigger:is(:focus, [data-state='open']),
+.wf-parameter-group :is(.wf-measure, .wf-find-box):focus-within {
+  border-color: var(--param-active);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: 2px solid transparent;
+}
+html[data-theme]
+  :is(.wf-designer .wf-inspector .wf-inspector-scroll, .rs-fields)
+  .wf-field:focus-within
+  > label {
+  color: var(--accent-text) !important;
+}
+.wf-inspector .wf-connect-row > .wf-icon-button,
+.wf-number-list .wf-number-row > .wf-icon-button {
+  height: var(--param-height);
+  width: var(--param-height);
+  flex: none;
+  border-radius: 9px;
+}
+
+/* The suffix lives outside the editable number, including its native stepper. */
+.wf-parameter-group :is(.wf-measure, .wf-find-box) {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  color: var(--muted);
+}
+html[data-theme] :is(.wf-inspector, .rs-fields) .wf-parameter-group :is(.wf-measure, .wf-find-box) > input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--param-height) - 2px);
+  padding: 7px 9px 7px 11px;
+  scroll-margin-block: 31px;
+  font-size: var(--param-text-size);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--ink);
+}
+.wf-measure > span {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  max-width: 48%;
+  min-width: min(4rem, 40%);
+  padding: 5px 10px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 540;
+}
+.wf-measure:focus-within > span {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Labels and help can wrap independently without misaligning the two controls. */
+.wf-quantity-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  column-gap: 9px;
+}
+@supports (grid-template-rows: subgrid) {
+  .wf-quantity-pair > .wf-field {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .wf-quantity-pair > .wf-field > label {
+    align-self: end;
+  }
+}
+@container wf-parameter-fields (max-width: 238px) {
+  .wf-quantity-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .wf-quantity-pair > .wf-field {
+    display: block;
+  }
+}
+html[data-theme] :is(.wf-inspector, .rs-fields) .wf-parameter-group .wf-object {
+  padding: 8px 10px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--param-edge);
+  background: color-mix(in srgb, var(--muted) 4%, transparent);
+  scroll-margin-block: 12px;
+}
+html[data-theme] :is(.wf-inspector, .rs-fields) .wf-object .wf-object {
+  border-width: 0 0 0 2px;
+  border-color: var(--param-active);
+  border-radius: 0;
+  padding: 4px 0 0 9px;
+  background: transparent;
+}
+html[data-theme] :is(.wf-designer .wf-inspector-scroll, .rs-fields) .wf-parameter-group .wf-object > legend {
+  color: var(--ink) !important;
+  padding-inline: 5px;
+  font-weight: 610;
+  font-size: 13px;
+  line-height: 1.6;
+}
+html[data-theme] .wf-parameter-group .wf-object > legend > span {
+  color: var(--accent-text);
+  font-weight: 500;
+  margin-left: 8px;
+}
+.wf-object .wf-parameter-group {
+  gap: 9px;
+}
+.wf-parameter-group .wf-unknown-field {
+  background: var(--field);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.wf-parameter-group .wf-field-help {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+html[data-theme] :is(.wf-inspector, .rs-fields) .wf-parameter-group .has-error > :is(input, .wf-measure),
+html[data-theme]
+  :is(.wf-inspector, .rs-fields)
+  .wf-parameter-group
+  .has-error
+  > .ui-select-field
+  .ui-select-trigger,
+html[data-theme] :is(.wf-inspector, .rs-fields) .wf-parameter-group .wf-object.has-error {
+  border-color: var(--param-error);
+}
+html[data-theme]
+  :is(.wf-inspector, .rs-fields)
+  .wf-parameter-group
+  :is(.wf-field, .wf-object)
+  > .wf-field-error {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  margin: 5px 0 0;
+  line-height: 1.5;
+  color: var(--status-negative) !important;
+}
+.wf-field-error > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.wf-parameter-group .wf-number-list .wf-field.wf-number-row {
   display: flex;
   align-items: center;
   gap: 7px;
   margin-bottom: 7px;
 }
+.wf-number-row > span {
+  color: var(--muted);
+  font:
+    12px ui-monospace,
+    monospace;
+}
 .wf-number-row input {
   min-width: 0;
   flex: 1;
 }
-.wf-number-row .wf-icon-button {
+.wf-number-list > .wf-button {
+  width: 100%;
+  border-style: dashed;
+}
+.wf-find-box > svg {
+  margin-left: 11px;
   flex: none;
 }
-.wf-parameters .wf-field-help {
-  display: block;
-  margin-block: 4px;
-  color: var(--muted);
+.wf-find-box > span {
+  font-size: 12px;
+  padding-right: 10px;
+}
+.wf-parameter-finder button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  text-align: left;
+  cursor: pointer;
+}
+.wf-parameter-finder button > svg {
+  flex: none;
+}
+.wf-parameter-finder .wf-find-box button {
+  color: var(--status-negative);
+  margin-right: 3px;
+}
+.wf-find-results {
+  display: grid;
+  margin-top: 5px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  max-height: 156px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.wf-parameter-finder .wf-find-results button {
+  justify-content: space-between;
+  color: var(--ink);
+  min-width: 0;
+  min-height: 34px;
+}
+.wf-parameter-finder button:hover {
+  background: var(--accent-soft);
+}
+@container workflow (max-width: 535px) {
+  .wf-inspector {
+    --param-text-size: 16px;
+  }
+  .wf-parameter-finder .wf-find-results button {
+    min-height: var(--param-height);
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-inspector .wf-field :is(input, textarea, label),
+  .wf-parameter-group :is(.wf-measure, .wf-measure > span, .wf-find-box) {
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
 }

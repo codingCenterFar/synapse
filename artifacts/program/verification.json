@@ -1,0 +1,993 @@
+{
+  "scope": "Local inference and evidence; temporary synthetic ACCS, model responses and notification gateway. offline=true indicates Chrome was closed.",
+  "recorded": {
+    "passed": true,
+    "stage": "回放证据关系与预算生长，核对深浅色和窄屏",
+    "result": {
+      "state": "achieved",
+      "submissions": [
+        {
+          "id": 7303,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T04:01:48.308Z",
+          "offline": false
+        },
+        {
+          "id": 7304,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T04:01:51.331Z",
+          "offline": false
+        },
+        {
+          "id": 7305,
+          "origin": 7303,
+          "round": 2,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T04:02:33.546Z",
+          "offline": true
+        }
+      ],
+      "lookups": 0,
+      "notices": 0,
+      "frames": 36,
+      "budgetCents": 62500,
+      "committedCents": 37500,
+      "reservedCents": 0,
+      "remainingCents": 25000,
+      "source": "OpenAlex · 2026-12-16 · 离线主题题录",
+      "papers": [
+        {
+          "id": "P1",
+          "title": "Effect of water on sulfuric acid catalyzed esterification",
+          "doi": "10.1016/j.molcata.2005.09.049",
+          "year": "2005",
+          "journal": "Journal of Molecular Catalysis A Chemical",
+          "topic": "esterification"
+        },
+        {
+          "id": "P2",
+          "title": "Iodine as an extremely powerful catalyst for the acetylation of alcohols under solvent-free conditions",
+          "doi": "10.1016/j.tetlet.2004.04.076",
+          "year": "2004",
+          "journal": "Tetrahedron Letters",
+          "topic": "acetylation"
+        },
+        {
+          "id": "P3",
+          "title": "A Metal‐Free Oxidative Esterification of the Benzyl CH Bond",
+          "doi": "10.1002/adsc.201100920",
+          "year": "2012",
+          "journal": "Advanced Synthesis & Catalysis",
+          "topic": "esterification"
+        },
+        {
+          "id": "P4",
+          "title": "Nafion-H Catalyzed Acetylation of Alcohols",
+          "doi": "10.1055/s-2000-7925",
+          "year": "2000",
+          "journal": "Synlett",
+          "topic": "acetylation"
+        },
+        {
+          "id": "P5",
+          "title": "Current developments in esterification reaction: A review on process and parameters",
+          "doi": "10.1016/j.jiec.2021.07.018",
+          "year": "2021",
+          "journal": "Journal of Industrial and Engineering Chemistry",
+          "topic": "esterification"
+        },
+        {
+          "id": "P6",
+          "title": "Highly efficient and versatile acetylation of alcohols catalyzed by cerium(III) triflate",
+          "doi": "10.1016/s0040-4039(03)01358-3",
+          "year": "2003",
+          "journal": "Tetrahedron Letters",
+          "topic": "acetylation"
+        }
+      ],
+      "hypotheses": [
+        {
+          "id": "H1",
+          "text": "以结构匹配优先筛选乙酸对甲苯酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+          "label": "乙酰化 · 收率≥80%",
+          "strategy": "Evidence",
+          "paperIds": [
+            "P2",
+            "P4",
+            "P6"
+          ],
+          "basis": "同主题的 3 篇题录提供 乙酰化 研究线索。产物结构见 USPTO_Condition 第 54060 行。仅凭路线评分或达标不能认定工艺绿色。"
+        },
+        {
+          "id": "H2",
+          "text": "以结构匹配优先筛选4-甲基苯甲酸甲酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+          "label": "酯化 · 收率≥80%",
+          "strategy": "Evidence",
+          "paperIds": [
+            "P1",
+            "P3",
+            "P5"
+          ],
+          "basis": "同主题的 3 篇题录提供 酯化 研究线索。产物结构见 USPTO_Condition 第 62211 行。仅凭路线评分或达标不能认定工艺绿色。"
+        },
+        {
+          "id": "H3",
+          "text": "以结构匹配优先筛选乙酸对甲氧基苯酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+          "label": "乙酰化 · 收率≥80%",
+          "strategy": "Evidence",
+          "paperIds": [
+            "P2",
+            "P4",
+            "P6"
+          ],
+          "basis": "同主题的 3 篇题录提供 乙酰化 研究线索。产物结构见 USPTO_Condition 第 226496 行。仅凭路线评分或达标不能认定工艺绿色。"
+        }
+      ],
+      "targets": [
+        {
+          "id": "M1",
+          "name": "乙酸对甲苯酯",
+          "status": "winner",
+          "score": 97.1,
+          "basis": "USPTO US20110218192A1 · 数据行 54060 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 85.61。",
+          "latest": 86,
+          "allocatedCents": 25000,
+          "committedCents": 25000,
+          "experiments": [
+            {
+              "id": "M1-A1",
+              "branchId": "A1",
+              "round": 1,
+              "stage": "advanced",
+              "experimentId": 7303,
+              "actual": 68,
+              "steps": 1,
+              "exact": 1,
+              "reason": "实测距目标 12 个百分点，保留并衍生。"
+            },
+            {
+              "id": "M1-A2",
+              "branchId": "A2",
+              "round": 2,
+              "stage": "winner",
+              "experimentId": 7305,
+              "actual": 86,
+              "steps": 1,
+              "exact": 1,
+              "reason": "达到目标"
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "name": "4-甲基苯甲酸甲酯",
+          "status": "retired",
+          "score": 96.7,
+          "basis": "USPTO US03931268 · 数据行 62211 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 83.71。",
+          "latest": 56,
+          "allocatedCents": 12500,
+          "committedCents": 12500,
+          "experiments": [
+            {
+              "id": "M2-A1",
+              "branchId": "A1",
+              "round": 1,
+              "stage": "measured",
+              "experimentId": 7304,
+              "actual": 56,
+              "steps": 1,
+              "exact": 1,
+              "reason": "距目标 24 个百分点"
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "name": "乙酸对甲氧基苯酯",
+          "status": "shortlist",
+          "score": 96.4,
+          "basis": "USPTO US20120028953A1 · 数据行 226496 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 82.14。",
+          "allocatedCents": 0,
+          "committedCents": 0,
+          "experiments": []
+        }
+      ],
+      "offlineDraftReads": {
+        "7303": 1,
+        "7304": 1,
+        "7305": 2
+      },
+      "offlineResultReads": {
+        "7303": 6,
+        "7304": 2,
+        "7305": 1
+      }
+    },
+    "modelCalls": [
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:01:38.220Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:01:38.220Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:01:43.762Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:01:43.762Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:01:44.067Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:01:44.068Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:02:28.492Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:02:28.492Z",
+        "offline": true,
+        "choice": "Evidence"
+      }
+    ],
+    "events": [],
+    "shots": [
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "04-direction",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "05-program-grant",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "06-sources",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 7,
+        "renderer": "spatial",
+        "timeline": "结构与路线预筛 · 1 / 3 · 乙酸对甲苯酯"
+      },
+      {
+        "name": "07-screened",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 13,
+        "renderer": "spatial",
+        "timeline": "4-甲基苯甲酸甲酯 · 第 1 代 · 研究规划 S1 / 结果评审 S2"
+      },
+      {
+        "name": "08-funded",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "4-甲基苯甲酸甲酯 · A1 · 收到 ACCS #7304，预留转为已用。"
+      },
+      {
+        "name": "09-paused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "研究者已暂停 · 不再发出新的草稿。"
+      },
+      {
+        "name": "09-commitment",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "研究者已暂停 · 不再发出新的草稿。"
+      },
+      {
+        "name": "10-running",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "恢复研究方向。"
+      },
+      {
+        "name": "11-achieved",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "11-transfer",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "实测更接近目标 · M1 68% / M2 56% · 乙酸对甲苯酯 追加 ¥125.00，可用份额增加 ¥125.00"
+      },
+      {
+        "name": "12-paper",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "13-hypothesis",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "14-budget",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "15-winner",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "16-molecule",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "17-project",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "spatial",
+        "timeline": "A2 实测 86% · 达到目标，已停止新增实验。"
+      },
+      {
+        "name": "18-growth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 · 筛得 1 条不同路线，准备分配共享额度。"
+      },
+      {
+        "name": "19-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "20-mobile-details",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      },
+      {
+        "name": "21-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 15,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲苯酯 实测达标 · 全方向停止追加额度。"
+      }
+    ],
+    "requests": [
+      "/__synapse/station/login",
+      "/__synapse/station/programs",
+      "/__synapse/station/programs/id",
+      "/__synapse/station/programs/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "independent": {
+    "state": "achieved",
+    "submissions": [
+      {
+        "id": 7303,
+        "origin": "A1",
+        "round": 1,
+        "steps": 1,
+        "sources": 8,
+        "at": "2026-12-20T04:01:04.122Z",
+        "offline": false
+      },
+      {
+        "id": 7304,
+        "origin": "A1",
+        "round": 1,
+        "steps": 1,
+        "sources": 10,
+        "at": "2026-12-20T04:01:06.631Z",
+        "offline": false
+      },
+      {
+        "id": 7305,
+        "origin": 7303,
+        "round": 2,
+        "steps": 1,
+        "sources": 10,
+        "at": "2026-12-20T04:01:49.666Z",
+        "offline": true
+      }
+    ],
+    "lookups": 0,
+    "notices": 0,
+    "frames": 36,
+    "budgetCents": 62500,
+    "committedCents": 37500,
+    "reservedCents": 0,
+    "remainingCents": 25000,
+    "source": "OpenAlex · 2026-12-16 · 离线主题题录",
+    "papers": [
+      {
+        "id": "P1",
+        "title": "Effect of water on sulfuric acid catalyzed esterification",
+        "doi": "10.1016/j.molcata.2005.09.049",
+        "year": "2005",
+        "journal": "Journal of Molecular Catalysis A Chemical",
+        "topic": "esterification"
+      },
+      {
+        "id": "P2",
+        "title": "Iodine as an extremely powerful catalyst for the acetylation of alcohols under solvent-free conditions",
+        "doi": "10.1016/j.tetlet.2004.04.076",
+        "year": "2004",
+        "journal": "Tetrahedron Letters",
+        "topic": "acetylation"
+      },
+      {
+        "id": "P3",
+        "title": "A Metal‐Free Oxidative Esterification of the Benzyl CH Bond",
+        "doi": "10.1002/adsc.201100920",
+        "year": "2012",
+        "journal": "Advanced Synthesis & Catalysis",
+        "topic": "esterification"
+      },
+      {
+        "id": "P4",
+        "title": "Nafion-H Catalyzed Acetylation of Alcohols",
+        "doi": "10.1055/s-2000-7925",
+        "year": "2000",
+        "journal": "Synlett",
+        "topic": "acetylation"
+      },
+      {
+        "id": "P5",
+        "title": "Current developments in esterification reaction: A review on process and parameters",
+        "doi": "10.1016/j.jiec.2021.07.018",
+        "year": "2021",
+        "journal": "Journal of Industrial and Engineering Chemistry",
+        "topic": "esterification"
+      },
+      {
+        "id": "P6",
+        "title": "Highly efficient and versatile acetylation of alcohols catalyzed by cerium(III) triflate",
+        "doi": "10.1016/s0040-4039(03)01358-3",
+        "year": "2003",
+        "journal": "Tetrahedron Letters",
+        "topic": "acetylation"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "text": "以结构匹配优先筛选乙酸对甲苯酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+        "label": "乙酰化 · 收率≥80%",
+        "strategy": "Evidence",
+        "paperIds": [
+          "P2",
+          "P4",
+          "P6"
+        ],
+        "basis": "同主题的 3 篇题录提供 乙酰化 研究线索。产物结构见 USPTO_Condition 第 54060 行。仅凭路线评分或达标不能认定工艺绿色。"
+      },
+      {
+        "id": "H2",
+        "text": "以结构匹配优先筛选4-甲基苯甲酸甲酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+        "label": "酯化 · 收率≥80%",
+        "strategy": "Evidence",
+        "paperIds": [
+          "P1",
+          "P3",
+          "P5"
+        ],
+        "basis": "同主题的 3 篇题录提供 酯化 研究线索。产物结构见 USPTO_Condition 第 62211 行。仅凭路线评分或达标不能认定工艺绿色。"
+      },
+      {
+        "id": "H3",
+        "text": "以结构匹配优先筛选乙酸对甲氧基苯酯的 2 条候选路线，是否至少有一轮实测满足收率 ≥ 80%？",
+        "label": "乙酰化 · 收率≥80%",
+        "strategy": "Evidence",
+        "paperIds": [
+          "P2",
+          "P4",
+          "P6"
+        ],
+        "basis": "同主题的 3 篇题录提供 乙酰化 研究线索。产物结构见 USPTO_Condition 第 226496 行。仅凭路线评分或达标不能认定工艺绿色。"
+      }
+    ],
+    "targets": [
+      {
+        "id": "M1",
+        "name": "乙酸对甲苯酯",
+        "status": "winner",
+        "score": 97.1,
+        "basis": "USPTO US20110218192A1 · 数据行 54060 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 85.61。",
+        "latest": 86,
+        "allocatedCents": 25000,
+        "committedCents": 25000,
+        "experiments": [
+          {
+            "id": "M1-A1",
+            "branchId": "A1",
+            "round": 1,
+            "stage": "advanced",
+            "experimentId": 7303,
+            "actual": 68,
+            "steps": 1,
+            "exact": 1,
+            "reason": "实测距目标 12 个百分点，保留并衍生。"
+          },
+          {
+            "id": "M1-A2",
+            "branchId": "A2",
+            "round": 2,
+            "stage": "winner",
+            "experimentId": 7305,
+            "actual": 86,
+            "steps": 1,
+            "exact": 1,
+            "reason": "达到目标"
+          }
+        ]
+      },
+      {
+        "id": "M2",
+        "name": "4-甲基苯甲酸甲酯",
+        "status": "retired",
+        "score": 96.7,
+        "basis": "USPTO US03931268 · 数据行 62211 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 83.71。",
+        "latest": 56,
+        "allocatedCents": 12500,
+        "committedCents": 12500,
+        "experiments": [
+          {
+            "id": "M2-A1",
+            "branchId": "A1",
+            "round": 1,
+            "stage": "measured",
+            "experimentId": 7304,
+            "actual": 56,
+            "steps": 1,
+            "exact": 1,
+            "reason": "距目标 24 个百分点"
+          }
+        ]
+      },
+      {
+        "id": "M3",
+        "name": "乙酸对甲氧基苯酯",
+        "status": "shortlist",
+        "score": 96.4,
+        "basis": "USPTO US20120028953A1 · 数据行 226496 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 82.14。",
+        "allocatedCents": 0,
+        "committedCents": 0,
+        "experiments": []
+      }
+    ],
+    "offlineDraftReads": {
+      "7303": 1,
+      "7304": 1,
+      "7305": 2
+    },
+    "offlineResultReads": {
+      "7303": 6,
+      "7304": 2,
+      "7305": 1
+    }
+  },
+  "manual": {
+    "passed": true,
+    "stage": "三个项目同时跟踪，人工指定下一轮优先项",
+    "result": {
+      "state": "achieved",
+      "submissions": [
+        {
+          "id": 7303,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T04:04:29.972Z",
+          "offline": false
+        },
+        {
+          "id": 7304,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T04:04:32.978Z",
+          "offline": false
+        },
+        {
+          "id": 7305,
+          "origin": "A1",
+          "round": 1,
+          "steps": 1,
+          "sources": 8,
+          "at": "2026-12-20T04:04:39.005Z",
+          "offline": false
+        },
+        {
+          "id": 7306,
+          "origin": 7304,
+          "round": 2,
+          "steps": 1,
+          "sources": 10,
+          "at": "2026-12-20T04:04:57.554Z",
+          "offline": false
+        }
+      ],
+      "notices": 0,
+      "frames": 47,
+      "budgetCents": 62500,
+      "committedCents": 50000,
+      "reservedCents": 0,
+      "allocation": {
+        "target": "M2",
+        "roundCents": 12500,
+        "transfer": 12500,
+        "reason": "研究者指定优先 · M2 56% / M1 68% / M3 63%"
+      },
+      "targets": [
+        {
+          "id": "M1",
+          "name": "乙酸对甲苯酯",
+          "smiles": "CC(=O)Oc1ccc(C)cc1",
+          "hypothesisId": "H1",
+          "score": 97.1,
+          "basis": "USPTO US20110218192A1 · 数据行 54060 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 85.61。",
+          "status": "retired",
+          "reason": "4-甲基苯甲酸甲酯 实测达标 · 全方向停止追加额度。",
+          "allocatedCents": 12500,
+          "reservedCents": 0,
+          "committedCents": 12500,
+          "experiments": [
+            {
+              "id": "M1-A1",
+              "branchId": "A1",
+              "round": 1,
+              "stage": "measured",
+              "experimentId": 7303,
+              "actual": 68,
+              "steps": 1,
+              "exact": 1,
+              "reason": "距目标 12 个百分点"
+            }
+          ],
+          "campaignId": "598c087e-b166-46e5-9509-43c9e363f7f8",
+          "grantedCents": 12500,
+          "latest": 68
+        },
+        {
+          "id": "M2",
+          "name": "4-甲基苯甲酸甲酯",
+          "smiles": "COC(=O)c1ccc(C)cc1",
+          "hypothesisId": "H2",
+          "score": 96.7,
+          "basis": "USPTO US03931268 · 数据行 62211 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 83.71。",
+          "status": "winner",
+          "reason": "A2 实测 84% · 达到目标，已停止新增实验。",
+          "allocatedCents": 25000,
+          "reservedCents": 0,
+          "committedCents": 25000,
+          "experiments": [
+            {
+              "id": "M2-A1",
+              "branchId": "A1",
+              "round": 1,
+              "stage": "advanced",
+              "experimentId": 7304,
+              "actual": 56,
+              "steps": 1,
+              "exact": 1,
+              "reason": "实测距目标 24 个百分点，保留并衍生。"
+            },
+            {
+              "id": "M2-A2",
+              "branchId": "A2",
+              "round": 2,
+              "stage": "winner",
+              "experimentId": 7306,
+              "actual": 84,
+              "steps": 1,
+              "exact": 1,
+              "reason": "达到目标"
+            }
+          ],
+          "campaignId": "3a808239-7167-4f6f-9f3a-0f9f590754f4",
+          "grantedCents": 25000,
+          "latest": 84,
+          "held": false
+        },
+        {
+          "id": "M3",
+          "name": "乙酸对甲氧基苯酯",
+          "smiles": "COc1ccc(OC(C)=O)cc1",
+          "hypothesisId": "H3",
+          "score": 96.4,
+          "basis": "USPTO US20120028953A1 · 数据行 226496 · 产物结构命中。预检 2 条不同路径，优选 1 步，结构精确匹配 1/1，模型评分 82.14。",
+          "status": "retired",
+          "reason": "4-甲基苯甲酸甲酯 实测达标 · 全方向停止追加额度。",
+          "allocatedCents": 12500,
+          "reservedCents": 0,
+          "committedCents": 12500,
+          "experiments": [
+            {
+              "id": "M3-A1",
+              "branchId": "A1",
+              "round": 1,
+              "stage": "measured",
+              "experimentId": 7305,
+              "actual": 63,
+              "steps": 1,
+              "exact": 1,
+              "reason": "距目标 17 个百分点"
+            }
+          ],
+          "campaignId": "da6c75af-4bed-4c7e-af2a-4e0fd357cf4e",
+          "grantedCents": 12500,
+          "latest": 63
+        }
+      ]
+    },
+    "modelCalls": [
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:04:18.219Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:04:18.220Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:04:24.433Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:04:24.434Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:04:24.738Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:04:24.738Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:04:25.042Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:04:25.042Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-20T04:04:53.020Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-20T04:04:53.021Z",
+        "offline": false,
+        "choice": "Evidence"
+      }
+    ],
+    "events": [],
+    "shots": [
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "04-direction",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "05-program-grant",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "spatial"
+      },
+      {
+        "name": "06-sources",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 7,
+        "renderer": "spatial",
+        "timeline": "结构与路线预筛 · 1 / 3 · 乙酸对甲苯酯"
+      },
+      {
+        "name": "07-screened",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 13,
+        "renderer": "spatial",
+        "timeline": "已筛选 3 个候选 · 并行启动 3 个项目，首代各授权 ¥125.00"
+      },
+      {
+        "name": "08-trio",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 16,
+        "renderer": "spatial",
+        "timeline": "乙酸对甲氧基苯酯 · A1 · 收到 ACCS #7305，预留转为已用。"
+      },
+      {
+        "name": "09-priority",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 16,
+        "renderer": "spatial",
+        "timeline": "4-甲基苯甲酸甲酯 · 优先获得下一次可用额度"
+      },
+      {
+        "name": "10-manual",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 16,
+        "renderer": "spatial",
+        "timeline": "4-甲基苯甲酸甲酯 · A2 · 已自动关联 #7306"
+      },
+      {
+        "name": "11-conclusion",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 16,
+        "renderer": "spatial",
+        "timeline": "4-甲基苯甲酸甲酯 实测达标 · 全方向停止追加额度。"
+      }
+    ],
+    "requests": [
+      "/__synapse/station/login",
+      "/__synapse/station/programs",
+      "/__synapse/station/programs/id",
+      "/__synapse/station/programs/id",
+      "/__synapse/station/programs/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  }
+}

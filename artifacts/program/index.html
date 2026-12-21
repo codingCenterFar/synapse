@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方向探索与科研知识树 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1536/978;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:13px/1.45 system-ui;padding:8px 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+article{border:1px solid #8ab7ff33;background:#97c6fc08;padding:18px;border-radius:16px;margin:20px 0}article h2{margin:0 0 10px;font-size:16px}article ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));margin:0;padding:0;list-style:none;gap:12px}article li{display:grid;padding-left:12px;border-left:2px solid #5acebd;color:#c5d3e9}article p{max-width:none;margin:14px 0 0}.summary{color:#c3d5ea;box-shadow:inset 0 0 0 1px #5be6ca44;background:#1c3b4f55;padding:10px 16px;border-radius:12px;font-variant-numeric:tabular-nums}.summary strong{display:block;font-size:21px;color:#6ee6db}.summary span{display:block;font-size:12px}</style>
+</head>
+<body><main>
+<header><div><small>SYNAPSE STUDIO　/　科研知识树</small><h1>从一个方向，到两个并行研究项目</h1>
+<p>真实浏览器录屏 · 本机推理与离线题录检索。评审回复、ACCS 和实测读数使用本机模拟数据。</p></div>
+<a href="explore.html">进入可交互的三维回放　↗</a></header>
+<section><video controls playsinline preload="metadata" poster="tree.png" src="start.webm" aria-label="研究方向授权及重开后的科研知识树"></video>
+<nav aria-label="跳到录屏章节"><button data-video="start" data-at="0"><time>A　00:00</time>空库登录与方向输入</button>
+<button data-video="start" data-at="5"><time>A　00:05</time>核对建议指标和总预算</button>
+<button data-video="start" data-at="8"><time>A　00:08</time>从题录到分子预筛</button>
+<button data-video="start" data-at="14"><time>A　00:14</time>两个首代项目与回执</button>
+<button data-video="start" data-at="22"><time>A　00:22</time>暂停并用助理调整预算</button>
+<button data-video="finish" data-at="0"><time>B　00:00</time>重开后查看达标记录</button>
+<button data-video="finish" data-at="5"><time>B　00:05</time>回到调配发生的时刻</button>
+<button data-video="finish" data-at="8"><time>B　00:08</time>题录、假设与跨项目对比</button>
+<button data-video="finish" data-at="13"><time>B　00:13</time>深入分子与两代实验</button>
+<button data-video="finish" data-at="19"><time>B　00:19</time>时间轴、手机与浅色主题</button></nav></section>
+<article><h2>两段录屏之间，测试浏览器已退出　<small>本机网关记录 · UTC +8</small></h2><ol>
+<li><time>12:02:16 · 重启</time>仅重启值守服务，读入首代结果</li>
+<li><time>M1 · 68%　/　M2 · 56%</time>向更接近目标的 M1 转入 ¥125</li>
+<li><time>12:02:33 · M1-A2</time>取回第二代草稿编号 #7305</li>
+<li><time>12:02:47 · 重开前</time>已读取达标结果 86%</li>
+</ol><p>本次输入为「探索芳香酯的绿色合成，总预算 625 元」。系统找到 6 篇题录，筛得 3 个候选，2 个立项。授权以收率 ≥ 80% 为停止条件，该指标不能证明工艺绿色。共 3 份草稿，按上限占用 ¥375，余 ¥250。没有真实支出。</p></article><article><h2>如果研究者改变优先级　<small>另一次三项目实测</small></h2>
+ <p>在三个项目同时跟踪时，先暂停再恢复 M2，通过助理指定「优先追加 M2」。首轮模拟读数依次为 68%、56%、63%。系统按裁决把第四个名额交给 M2，收到模拟读数 84% 后停止追加。总计占用 ¥500，未使用 ¥125。</p>
+ <p><a href="priority.png">研究者指定优先</a>　　 <a href="manual.png">查看分配</a>　　 <a href="conclusion.png">核对结果</a></p></article>
+<footer><p>未连接企业生产账号，未写入真实实验或控制设备。</p><div>
+<a href="authorization.png">授权</a><a href="tree.png">全景</a><a href="allocation.png">额度变化</a><a href="source.png">题录</a><a href="hypothesis.png">假设</a><a href="molecule.png">分子</a><a href="project.png">子项目</a><a href="mobile.png">窄屏</a><a href="light.png">浅色</a><a href="verification.json">数据</a>
+</div></footer></main><script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+let part='start';
+function show(){
+ const current=chapters.filter(b=>b.dataset.video===part&&Number(b.dataset.at)<=video.currentTime).at(-1);
+ chapters.forEach(b=>b.setAttribute('aria-current',String(b===current)));
+}
+function play(button){
+ const next=button.dataset.video;
+ if(next!==part){part=next;video.src=part+'.webm';video.removeAttribute('poster')}
+ video.currentTime=Number(button.dataset.at);
+ if(matchMedia('(max-width:900px)').matches)video.scrollIntoView({block:'start'});
+ video.play().catch(()=>{});show();
+}
+chapters.forEach(b=>b.onclick=()=>play(b));
+video.onended=()=>{if(part==='start')play(chapters.find(b=>b.dataset.video==='finish'))};
+video.addEventListener('timeupdate',show);show();
+</script></body></html>

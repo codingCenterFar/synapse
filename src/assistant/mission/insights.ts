@@ -3,7 +3,14 @@ import type { InferenceResult, SynthesisRoute } from '../../types';
 import type { WorkflowDocument } from '../../workflow/types';
 import { scopes } from '../../scenarios/engine';
 import { REVIEW_OPERATION_CODE } from '../../workflow/adapter';
-import { analyze, availabilityLabel, hasReference, type Ranked, type Audit, type Constraint } from './analysis';
+import {
+  analyze,
+  availabilityLabel,
+  hasReference,
+  type Ranked,
+  type Audit,
+  type Constraint,
+} from './analysis';
 import { preferenceNames, scopeNames } from './engine';
 import type { Goal } from './intent';
 import type { ConditionRole, EvidenceBundle, Patent, StepEvidence } from '../../evidence/types';
@@ -21,6 +28,8 @@ export interface Evidence {
   bundle?: EvidenceBundle;
   error?: string;
   preferred?: number;
+  agentPick?: number;
+  exploration?: number;
   selectedOperation?: string;
   measurement?: string;
   revision: number;
@@ -47,7 +56,8 @@ function currentReview(e: Evidence): Evidence {
   if (!linked) return { ...e, draft: undefined, audit: undefined };
   if (
     audit &&
-    (audit.operations.length !== operations.length || audit.operations.some((op, i) => op.id !== operations[i].id))
+    (audit.operations.length !== operations.length ||
+      audit.operations.some((op, i) => op.id !== operations[i].id))
   )
     return { ...e, audit: undefined };
   return e;
@@ -132,9 +142,17 @@ function moleculeLabel(item: NonNullable<Evidence['focus']>) {
 }
 
 function priority(e: Evidence) {
-  const preferred = e.preferred !== undefined ? '指定原始第 ' + e.preferred + ' 条，' : '';
+  const preferred =
+    e.agentPick !== undefined
+      ? '智能体选定原始第 ' + e.agentPick + ' 条，'
+      : e.preferred !== undefined
+        ? '指定原始第 ' + e.preferred + ' 条，'
+        : e.exploration !== undefined
+          ? '自动探索原始第 ' + e.exploration + ' 条，'
+          : '';
   return (
-    preferred + (e.goal.scope === 'structure' ? settings(e.goal) : '优先' + preference(e) + '，' + limits(e.goal))
+    preferred +
+    (e.goal.scope === 'structure' ? settings(e.goal) : '优先' + preference(e) + '，' + limits(e.goal))
   );
 }
 const preference = (e: Evidence) =>
@@ -174,14 +192,16 @@ function decision(e: Evidence) {
   const top = ranking.ranked[0];
   if (!top) return basis;
   if (top.id === r.id) {
-    return basis + (preferred && result.routes[preferred - 1]?.id === r.id ? '你的指定与默认排序首选一致。' : '');
+    return (
+      basis + (preferred && result.routes[preferred - 1]?.id === r.id ? '你的指定与默认排序首选一致。' : '')
+    );
   }
   const position = ranking.ranked.findIndex((item) => item.id === r.id) + 1;
   return (
     basis +
     '按默认排序，' +
     name(e, top) +
-    '排在首位，当前指定路线排第 ' +
+    (e.exploration ? '排在首位，自动探索的路线排第 ' : '排在首位，当前指定路线排第 ') +
     position +
     ' 位。' +
     difference(e, top, r)
@@ -217,7 +237,9 @@ function obstruction(e: Evidence) {
 
 function difference(e: Evidence, a: SynthesisRoute, b: SynthesisRoute) {
   const delta = (value: number, unit: string) =>
-    value === 0 ? '相同' : (value > 0 ? '增加 ' : '减少 ') + Number(Math.abs(value).toPrecision(12)) + ' ' + unit;
+    value === 0
+      ? '相同'
+      : (value > 0 ? '增加 ' : '减少 ') + Number(Math.abs(value).toPrecision(12)) + ' ' + unit;
   return (
     '从' +
     name(e, a) +
@@ -247,7 +269,9 @@ function count(token: string) {
 function compare(e: Evidence, q: string) {
   if (!e.result?.routes.length) return routePending(e);
   const list = e.result.routes;
-  const ordinals = [...q.matchAll(/第([+负.\d零一二两三四五六七八九十百千-]+)/g)].map(([, token]) => count(token));
+  const ordinals = [...q.matchAll(/第([+负.\d零一二两三四五六七八九十百千-]+)/g)].map(([, token]) =>
+    count(token),
+  );
   if (ordinals.some((n) => !list[n - 1])) return '请使用原始候选编号 1 到 ' + list.length + '。';
   if (ordinals.length > 2) return '请指定要比较的两条原始候选编号。';
   const [first, second] = ordinals.map((n) => list[n - 1]);
@@ -260,7 +284,8 @@ function compare(e: Evidence, q: string) {
   const a = second ? first : (e.ranking?.chosen ?? (swap ? undefined : list[0]));
   if (!a) return routePending(e);
   const b = second ?? first ?? alternative(e) ?? (!e.ranking && !swap ? list[1] : undefined);
-  if (!b) return '目前没有另一条符合条件的路线。' + (e.ranking?.blocked.length ? '其余候选均受当前条件限制。' : '');
+  if (!b)
+    return '目前没有另一条符合条件的路线。' + (e.ranking?.blocked.length ? '其余候选均受当前条件限制。' : '');
   if (a.id === b.id) return '两个编号指向同一条路线。' + detail(e, a) + '。';
   return [detail(e, a), detail(e, b), difference(e, a, b) + '仅作比较，未切换路线。'].join('\n');
 }
@@ -278,7 +303,8 @@ function simulate(e: Evidence, q: string) {
   let stepLimit = e.goal.limit;
   if (limit) {
     stepLimit = count(limit[1]);
-    if (!Number.isInteger(stepLimit) || stepLimit < 1 || stepLimit > 12) return '步数上限请使用 1 到 12 的整数。';
+    if (!Number.isInteger(stepLimit) || stepLimit < 1 || stepLimit > 12)
+      return '步数上限请使用 1 到 12 的整数。';
   }
   if (buy.test(q) || exclude.test(q)) {
     // Isolate the full name. A substring could point at a different precursor.
@@ -298,8 +324,11 @@ function simulate(e: Evidence, q: string) {
   }
   try {
     const trial = analyze(e.result, e.goal.preference, constraint, undefined, stepLimit);
-    const replacement = e.goal.constraint && e.goal.constraint.name !== constraint?.name ? '替换原前体限制，' : '';
-    const count = e.ranking ? '符合条件的路线由 ' + e.ranking.ranked.length + ' 条变为 ' : '符合条件的路线有 ';
+    const replacement =
+      e.goal.constraint && e.goal.constraint.name !== constraint?.name ? '替换原前体限制，' : '';
+    const count = e.ranking
+      ? '符合条件的路线由 ' + e.ranking.ranked.length + ' 条变为 '
+      : '符合条件的路线有 ';
     const pick = trial.chosen ? '按偏好排序，首选' + name(e, trial.chosen) + '。' : '本批次无解。';
     return (
       '仅试算，' +
@@ -325,7 +354,12 @@ function risks(e: Evidence, count: number) {
     e.ranking.risks
       .slice(0, count)
       .map(
-        (r) => r.name + ' · 减少 ' + r.lost + ' 条' + (r.lost === e.ranking!.ranked.length ? '，将无可选路线' : ''),
+        (r) =>
+          r.name +
+          ' · 减少 ' +
+          r.lost +
+          ' 条' +
+          (r.lost === e.ranking!.ranked.length ? '，将无可选路线' : ''),
       )
       .join('\n')
   );
@@ -336,7 +370,9 @@ function equipment(e: Evidence) {
   const items = e.draft.nodes.filter((n) => n.data.kind === 'operation');
   const selected =
     items.find((n) => n.id === e.selectedOperation) ??
-    items.find((n) => n.data.operationCode === e.selectedOperation || n.data.operationName === e.selectedOperation);
+    items.find(
+      (n) => n.data.operationCode === e.selectedOperation || n.data.operationName === e.selectedOperation,
+    );
   if (predicted(e)) {
     const selectedReview = selected
       ? '当前聚焦「' + selected.data.operationName + '」，对应模型反应 ' + selected.data.reactionId + '。'
@@ -356,7 +392,9 @@ function equipment(e: Evidence) {
 
 const auditSummary = (a: Audit) =>
   a.operations.length +
-  (a.operations.some((op) => op.data.operationCode === REVIEW_OPERATION_CODE) ? ' 项路线评审，' : ' 项操作，') +
+  (a.operations.some((op) => op.data.operationCode === REVIEW_OPERATION_CODE)
+    ? ' 项路线评审，'
+    : ' 项操作，') +
   a.errors +
   ' 个错误，' +
   a.warnings +
@@ -456,7 +494,8 @@ function evidenceLines(step: StepEvidence, markdown = false) {
     rows.push('主题相关论文 · 仅提供题录，不能作为操作证据');
     for (const p of step.papers)
       rows.push(escape(p.title) + ' · DOI ' + (markdown ? '\u0060' + p.doi + '\u0060' : p.doi));
-  } else rows.push(step.literature === 'offline' ? '本地论文题录暂不可用。' : '本地题录中未检索到主题相关论文。');
+  } else
+    rows.push(step.literature === 'offline' ? '本地论文题录暂不可用。' : '本地题录中未检索到主题相关论文。');
   const missing = gaps(step);
   rows.push(
     '数据缺口 · ' + (missing.length ? missing.join('，') + '。' : '仍需核对专利原文、结构匹配和实验条件。'),
@@ -504,7 +543,9 @@ function stepReply(
 ) {
   if (/第[\d一二三四五六七八九十]+条/.test(q)) return '实验依据仅对应本轮选定路线，请按反应步骤编号提问。';
   const requests = [
-    ...q.matchAll(/(?:第([+负.\d零一二两三四五六七八九十百千-]+)步|步骤([+负.\d零一二两三四五六七八九十百千-]+))/g),
+    ...q.matchAll(
+      /(?:第([+负.\d零一二两三四五六七八九十百千-]+)步|步骤([+负.\d零一二两三四五六七八九十百千-]+))/g,
+    ),
   ];
   if (requests.length > 1) return '请指定单个步骤，或询问各步实验依据。';
   const index = requests[0]?.[1] ?? requests[0]?.[2];
@@ -608,7 +649,14 @@ export function answerEvidence(e: Evidence, q: string): string | null {
     if (e.goal.scope === 'structure')
       return '本轮使用' + source(e) + '观察' + target + '的结构，分子式为 ' + e.goal.target.formula + '。';
     if (!pick || !e.result) return '本轮研究的目标是' + target + '。' + routePending(e);
-    const why = e.preferred ? '按你的指定' : '按' + preference(e) + '优先的规则';
+    const why = e.agentPick
+      ? '按分支策略复核后'
+      : e.preferred
+        ? '按你的指定'
+        : '按' +
+          preference(e) +
+          '优先的规则' +
+          (e.exploration ? '，在主指标相同的候选中优先探索不同结构' : '');
     return (
       '本轮用' +
       source(e) +
@@ -666,7 +714,11 @@ export function answerEvidence(e: Evidence, q: string): string | null {
   }
   if (/草稿|缺失参数|参数检查|校验结果|几个错误|核对结果|反应映射/.test(q))
     return e.audit ? [auditSummary(e.audit), ...e.audit.notes.slice(0, 5)].join('\n') : labPending(e);
-  if (/风险在哪里|风险最高|什么风险|哪些风险|最大风险|依赖|瓶颈|关键前体|最关键|断供风险|风险点|主要风险/.test(q))
+  if (
+    /风险在哪里|风险最高|什么风险|哪些风险|最大风险|依赖|瓶颈|关键前体|最关键|断供风险|风险点|主要风险/.test(
+      q,
+    )
+  )
     return risks(e, 5);
   if (
     /比较|对比|差别|区别|差异|换另|换一条|另一条|其他路线|备选路线|第.{1,10}条/.test(q) &&
@@ -841,7 +893,9 @@ export function report(e: Evidence): string {
     '---',
     '',
     '> ' +
-      (goal.scope === 'structure' ? structureBoundary : caveat(e) + '未验证实验可行性，未连接设备或下发实验任务。'),
+      (goal.scope === 'structure'
+        ? structureBoundary
+        : caveat(e) + '未验证实验可行性，未连接设备或下发实验任务。'),
     '',
   );
   return lines.join('\n');

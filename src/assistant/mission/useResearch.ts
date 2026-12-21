@@ -1,3 +1,4 @@
+import { openStudy, multiRequest, defaultStudy } from '../../parallel/entry';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EXAMPLES } from '../../data/examples';
 import { useWorkspace } from '../../store/useWorkspace';
@@ -412,16 +413,25 @@ export function useResearch(navigate: (view: View) => void, explore: OpenScenari
     explore(run.retained.batchId, rules, key);
   }
 
+  function parallel(value?: string) {
+    const text = value?.trim();
+    close();
+    setInput('');
+    openStudy({ text, start: !!text, target: target.smiles, source: routeChoice });
+  }
+
   async function ask(value: string) {
     const q = value.trim();
     if (!q || q.length > 2000) return;
     setWarning('');
+    if (multiRequest(q)) return parallel(q);
     if (!run) {
       const goal = planGoal(q, sample.smiles, true, routeChoice);
       if (!goal || 'error' in goal) {
         setWarning(goal?.error || '请描述一个研究目标，例如“研究阿司匹林，优先最少步数”。');
         return;
       }
+      if (defaultStudy(q, goal)) return parallel(q);
       start(goal);
       return;
     }
@@ -559,8 +569,7 @@ export function useResearch(navigate: (view: View) => void, explore: OpenScenari
     if (!online) {
       say(
         'tool',
-        serviceName(service?.provider) +
-          '暂不可用。可继续询问当前进度、路线差异、依赖风险与材料记录。',
+        serviceName(service?.provider) + '暂不可用。可继续询问当前进度、路线差异、依赖风险与材料记录。',
       );
       return;
     }
@@ -601,6 +610,7 @@ export function useResearch(navigate: (view: View) => void, explore: OpenScenari
   }
   return {
     fullReport,
+    parallel,
     target,
     backend,
     prediction,

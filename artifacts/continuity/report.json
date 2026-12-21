@@ -1,0 +1,254 @@
+{
+  "stats": [
+    {
+      "name": "overview",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        245,
+        292,
+        783,
+        363
+      ],
+      "footer": [
+        18,
+        702,
+        1329,
+        52
+      ]
+    },
+    {
+      "name": "device",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        240,
+        918,
+        423
+      ],
+      "footer": [
+        18,
+        710,
+        1329,
+        52
+      ]
+    },
+    {
+      "name": "suggestions",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        234,
+        577,
+        423
+      ],
+      "footer": [
+        18,
+        704,
+        912,
+        52
+      ]
+    },
+    {
+      "name": "linked",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        234,
+        577,
+        423
+      ],
+      "footer": [
+        18,
+        704,
+        912,
+        52
+      ]
+    },
+    {
+      "name": "impact",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        234,
+        577,
+        423
+      ],
+      "footer": [
+        18,
+        704,
+        912,
+        52
+      ]
+    },
+    {
+      "name": "selective",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        234,
+        577,
+        423
+      ],
+      "footer": [
+        18,
+        704,
+        912,
+        52
+      ]
+    },
+    {
+      "name": "committed",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        234,
+        577,
+        423
+      ],
+      "footer": [
+        18,
+        704,
+        912,
+        52
+      ]
+    },
+    {
+      "name": "lab",
+      "width": 1366,
+      "overflow": 0,
+      "level": "lab",
+      "zoom": "1.00"
+    },
+    {
+      "name": "closeup",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.00"
+    },
+    {
+      "name": "glass",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.00",
+      "part": "玻璃柱"
+    },
+    {
+      "name": "carry",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.20",
+      "part": "玻璃柱"
+    },
+    {
+      "name": "transfer",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        240,
+        918,
+        423
+      ],
+      "footer": [
+        18,
+        710,
+        1329,
+        52
+      ]
+    },
+    {
+      "name": "proof",
+      "width": 1366,
+      "overflow": 0,
+      "lab": [
+        74,
+        240,
+        918,
+        423
+      ],
+      "footer": [
+        18,
+        710,
+        1329,
+        52
+      ]
+    },
+    {
+      "name": "back",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.20",
+      "part": "玻璃柱"
+    },
+    {
+      "name": "space-proposal",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.20",
+      "part": "玻璃柱"
+    },
+    {
+      "name": "space-discuss",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.20",
+      "part": "玻璃柱"
+    },
+    {
+      "name": "end",
+      "width": 1366,
+      "overflow": 0,
+      "level": "equipment",
+      "zoom": "1.20",
+      "part": "玻璃柱"
+    }
+  ],
+  "trips": [
+    {
+      "phase": "ready",
+      "ms": 260,
+      "view": "#space"
+    },
+    {
+      "phase": "finished",
+      "ms": 781,
+      "view": "#space"
+    },
+    {
+      "phase": "ready",
+      "ms": 74,
+      "view": "#workflow"
+    },
+    {
+      "phase": "finished",
+      "ms": 530,
+      "view": "#workflow"
+    },
+    {
+      "phase": "ready",
+      "ms": 78,
+      "view": "#space"
+    },
+    {
+      "phase": "finished",
+      "ms": 583,
+      "view": "#space"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "post": []
+}

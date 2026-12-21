@@ -1,4 +1,4 @@
-import { createContext, lazy, memo, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { createContext, lazy, memo, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   Background, BackgroundVariant, BaseEdge, getSmoothStepPath, Handle, MarkerType, MiniMap, Position, ReactFlow,
   ReactFlowProvider, useNodesState, useReactFlow, useStore,
@@ -24,8 +24,11 @@ import './route-spatial.css';
 const Thumbnail = lazy(()=>import('../spatial/Thumbnail'));
 const SpatialNodes = createContext(false);
 const duration = (ms:number) => matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+// A manual camera is independent of the adoption decision. Remember its
+// centre in graph coordinates so a sidebar on return cannot shift the focus.
+const routeCamera = new WeakMap<SynthesisRoute, { x:number; y:number; zoom:number; aligned:boolean }>();
 const graphState = new WeakMap<SynthesisRoute, {
-  direction: LayoutDirection; density: GraphDensity; selected: string | null; showMap: boolean;
+  query: string; use3d:boolean; direction: LayoutDirection; density: GraphDensity; selected: string | null; showMap: boolean;
   focus: {mode:FocusMode;id:string|null}; collapsed:Set<string>; step:number;
 }>();
 
@@ -327,7 +330,7 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
   const [density, setDensity] = useState<GraphDensity>(remembered?.density ?? (route.nodes.length > 60 ? 'compact' : 'structure'));
   const [focus, setFocus] = useState<{ mode: FocusMode; id: string | null }>(remembered?.focus ?? { mode: 'all', id: null });
   const [collapsed, setCollapsed] = useState<Set<string>>(() => remembered?.collapsed ?? new Set());
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(remembered?.query ?? '');
   const [searchOpen, setSearchOpen] = useState(false);
   const [showMap, setShowMap] = useState(remembered?.showMap ?? route.nodes.length > 8);
   const [step, setStep] = useState(remembered?.step ?? -1);
@@ -346,12 +349,12 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
     return ()=>window.clearTimeout(timer);
   },[step,watch,route.reactions.length]);
   const reaction = route.reactions[step];
-  const [use3d, setUse3d] = useState(true);
+  const [use3d, setUse3d] = useState(remembered?.use3d ?? true);
   const allow3d = !stressMode && route.nodes.length <= 12;
   const inspection = selectedNode ?? route.nodes.find(node=>node.kind==='target');
   useEffect(()=>{
-    if (!stressMode) graphState.set(route,{direction,density,selected,showMap,focus,collapsed,step});
-  },[route,direction,density,selected,showMap,focus,collapsed,step,stressMode]);
+    if (!stressMode) graphState.set(route,{direction,density,selected,showMap,focus,collapsed,step,query,use3d});
+  },[route,direction,density,selected,showMap,focus,collapsed,step,stressMode,query,use3d]);
   const [expanded, setExpanded] = useState(false);
   const [layoutAttempt, setLayoutAttempt] = useState(0);
   const [nodes, setNodes, onNodesChange] = useNodesState<MoleculeFlowNode>([]);
@@ -363,6 +366,16 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
 
   const projected = useMemo(() => projectRouteGraph(route, { focusId: focus.id, focus: focus.mode, collapsed }), [route, focus, collapsed]);
   const aligned = focus.mode==='all' && !collapsed.size && direction==='LR' && density==='structure' ? alignment : undefined;
+  const rememberedCamera = useRef(stressMode ? undefined : routeCamera.get(route));
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    return () => {
+      if (!canvas || stressMode || !canvas.clientWidth || !canvas.clientHeight) return;
+      if (!manuallyFramed.current) { routeCamera.delete(route); return; }
+      const { x, y, zoom } = getViewport();
+      routeCamera.set(route, {x:x-canvas.clientWidth/2, y:y-canvas.clientHeight/2, zoom, aligned:!!aligned});
+    };
+  },[route,stressMode,getViewport,aligned]);
   const geometry = aligned?.reference ?? projected;
   const layoutInput = useMemo(() => ({
     nodes: geometry.nodes.map(({ id }) => ({ id })),
@@ -430,7 +443,13 @@ function RouteCanvas({ route, selectedNodeId, onNodeSelect, onMeasurement, stres
     let cancelled = false;
     const mounted = requestAnimationFrame(() => {
       paint = requestAnimationFrame(async () => {
-        if (!pendingLocate.current) await reframe();
+        const camera = rememberedCamera.current;
+        rememberedCamera.current = undefined;
+        const canvas=canvasRef.current;
+        if (camera && canvas && camera.aligned === !!aligned && !pendingLocate.current) {
+          manuallyFramed.current = true;
+          await setViewport({ x:camera.x+canvas.clientWidth/2,y:camera.y+canvas.clientHeight/2,zoom:camera.zoom });
+        } else if (!pendingLocate.current) await reframe();
         if (cancelled) return;
         paintedLayout.current = layout;
         const locate = pendingLocate.current;

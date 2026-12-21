@@ -66,3 +66,6 @@ export function materialField(field: PropertySchema, fields: PropertySchema[], p
     ) || /(^|[_-])material([_-]|$)|^(desiccant|quencher)$/i.test(field.key)
   );
 }
+
+export const parameterId = (nodeId: string, path: string) =>
+  'wf-param-' + encodeURIComponent(JSON.stringify([nodeId, path]));

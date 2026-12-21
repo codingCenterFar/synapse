@@ -1,0 +1,363 @@
+{
+  "scope": "本机 Chrome 联调。模型推理路线及离线检索实际运行。ACCS、两路评审及 Webhook 均使用本机模拟网关。offline 标记表示独立测试浏览器已完全关闭。",
+  "recorded": {
+    "passed": true,
+    "stage": "在工作台打开第二份待审草稿",
+    "result": {
+      "frames": 51,
+      "notices": 8,
+      "jobs": [
+        {
+          "experimentId": 7301,
+          "phase": "aligned",
+          "expected": 85,
+          "actual": 84,
+          "reviewers": 0
+        },
+        {
+          "experimentId": 7302,
+          "phase": "draft",
+          "expected": 85,
+          "actual": 62,
+          "direction": "Evidence",
+          "reviewers": 2,
+          "steps": 1
+        },
+        {
+          "experimentId": 7303,
+          "phase": "draft",
+          "expected": 85,
+          "actual": 68,
+          "direction": "Steps",
+          "reviewers": 2,
+          "steps": 1
+        }
+      ]
+    },
+    "modelCalls": [
+      {
+        "slot": "S1",
+        "at": "2026-12-19T09:58:05.265Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T09:58:05.571Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-19T09:58:08.268Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T09:58:08.573Z",
+        "offline": true,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S1",
+        "at": "2026-12-19T09:58:37.519Z",
+        "offline": false,
+        "choice": "Evidence"
+      },
+      {
+        "slot": "S2",
+        "at": "2026-12-19T09:58:37.833Z",
+        "offline": false,
+        "choice": "Steps"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-19T09:58:05.265Z",
+        "kind": "deviation",
+        "task": "0619D958",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T09:58:05.762Z",
+        "kind": "deviation",
+        "task": "203332D8",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T09:58:08.268Z",
+        "kind": "draft",
+        "task": "0619D958",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T09:58:11.278Z",
+        "kind": "draft",
+        "task": "203332D8",
+        "offline": true
+      },
+      {
+        "at": "2026-12-19T09:58:33.009Z",
+        "kind": "corrected",
+        "task": "0619D958",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T09:58:37.519Z",
+        "kind": "deviation",
+        "task": "9135FE24",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T09:58:38.519Z",
+        "kind": "decision",
+        "task": "9135FE24",
+        "offline": false
+      },
+      {
+        "at": "2026-12-19T09:58:43.032Z",
+        "kind": "draft",
+        "task": "9135FE24",
+        "offline": false
+      }
+    ],
+    "shots": [
+      {
+        "name": "01-real-branches",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "02-auth",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "03-station",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "04-binding",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready"
+      },
+      {
+        "name": "05-two-running",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 已接入 #7302 · RUNNING"
+      },
+      {
+        "name": "06-paused",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 已暂停查询与后台研究。"
+      },
+      {
+        "name": "07-running",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 恢复值守，正在重新验证。"
+      },
+      {
+        "name": "08-resumed-drafts",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "09-history",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 研究报告"
+      },
+      {
+        "name": "10-replay",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 1,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 已接入 #7301 · RUNNING"
+      },
+      {
+        "name": "11-notices",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "12-second",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "13-mobile",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7302 · 第 1 轮 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "14-corrected",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "15-independent",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 2,
+        "renderer": "ready",
+        "timeline": "#7301 · 第 1 轮 · 更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+      },
+      {
+        "name": "17-decision",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 复盘意见存在分歧或保留，请指定下一轮方向。"
+      },
+      {
+        "name": "18-next",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "21-close-up",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "19-lineage",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "20-light",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 3,
+        "renderer": "ready",
+        "timeline": "#7303 · 第 2 轮 · 反应结构未变 · 1 步评审草稿待核对"
+      },
+      {
+        "name": "16-draft",
+        "width": 1536,
+        "height": 978,
+        "overflow": 0,
+        "chips": 0
+      }
+    ],
+    "requests": [
+      "/__synapse/retro",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/retro",
+      "/__synapse/evidence",
+      "/__synapse/evidence",
+      "/__synapse/station/login",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/notices",
+      "/__synapse/station/jobs/id",
+      "/__synapse/station/jobs/id"
+    ],
+    "browserErrors": [],
+    "alarms": []
+  },
+  "highResolution": {
+    "frames": 51,
+    "notices": 8,
+    "jobs": [
+      {
+        "experimentId": 7301,
+        "phase": "aligned",
+        "expected": 85,
+        "actual": 84,
+        "reviewers": 0
+      },
+      {
+        "experimentId": 7302,
+        "phase": "draft",
+        "expected": 85,
+        "actual": 62,
+        "direction": "Evidence",
+        "reviewers": 2,
+        "steps": 1
+      },
+      {
+        "experimentId": 7303,
+        "phase": "draft",
+        "expected": 85,
+        "actual": 68,
+        "direction": "Steps",
+        "reviewers": 2,
+        "steps": 1
+      }
+    ]
+  }
+}

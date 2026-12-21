@@ -1,0 +1,204 @@
+{
+  "environment": "Chrome on macOS, local AiZynthFinder and offline evidence. Test labels on loopback gateways. Mixed session uses bundled Qwen for P3. No production gateway or Windows execution.",
+  "scenarios": [
+    {
+      "session": "film",
+      "stage": "ruled",
+      "chair": "P1",
+      "team": [
+        "P1",
+        "P2"
+      ],
+      "roster": [
+        "P1 主持组队 · 统筹规划、文献核查",
+        "P1 决定组建 2 人主研组 · 2 位待命",
+        "P1 → 专利核查员 · 主持与复盘 · 匹配文献核查",
+        "P2 → 供应评审员 · 匹配原料评估、路线推理",
+        "P3 加入复核 · 主研选择不同 · 匹配独立复核、文献核查",
+        "P3 复核 A · 来源一致 · 返回待命",
+        "P4 已列入独立复核队列",
+        "P4 加入复核 · 研究者指定独立复核",
+        "P4 复核 B · 存在缺口 · 返回待命"
+      ],
+      "votes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "independentReviews": [
+        {
+          "id": "P3",
+          "cause": "split",
+          "model": "GLM-4",
+          "branch": "A",
+          "revision": 1,
+          "verification": "match",
+          "text": "结构相似还需比对专利中列明的底物。"
+        },
+        {
+          "id": "P4",
+          "cause": "user",
+          "model": "Yi-Large",
+          "branch": "B",
+          "revision": 1,
+          "verification": "gap",
+          "text": "请再查原料批次和验收记录。"
+        }
+      ],
+      "status": "ruled",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ]
+    },
+    {
+      "session": "first",
+      "stage": "rebound",
+      "chair": "P1",
+      "team": [
+        "P1",
+        "P4"
+      ],
+      "roster": [
+        "P1 主持组队 · 统筹规划、文献核查",
+        "P1 决定组建 2 人主研组 · 2 位待命",
+        "P1 → 专利核查员 · 主持与复盘 · 匹配文献核查",
+        "P2 → 供应评审员 · 匹配原料评估、路线推理",
+        "P3 加入复核 · 主研选择不同 · 匹配独立复核、文献核查",
+        "P3 复核 A · 来源一致 · 返回待命",
+        "P4 已列入独立复核队列",
+        "P4 加入复核 · 研究者指定独立复核",
+        "P4 已撤回邀请并返回待命",
+        "P4 成为常驻复核成员",
+        "P4 加入复核 · 常驻成员按本轮记录复核",
+        "P4 复核 B · 存在缺口 · 继续留组",
+        "P4 接替 R2 · 保留原分工",
+        "P3 加入复核 · 主研选择不同 · 匹配独立复核、文献核查",
+        "P3 复核 A · 来源一致 · 返回待命"
+      ],
+      "votes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "independentReviews": [
+        {
+          "id": "P3",
+          "cause": "split",
+          "model": "GLM-4",
+          "branch": "A",
+          "revision": 1,
+          "verification": "match",
+          "text": "结构相似还需比对专利中列明的底物。"
+        }
+      ],
+      "status": "split",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ]
+    },
+    {
+      "session": "mixed",
+      "stage": "before",
+      "chair": "P1",
+      "team": [
+        "P1",
+        "P2"
+      ],
+      "roster": [
+        "P1 主持组队 · 统筹规划、文献核查",
+        "P1 决定组建 2 人主研组 · 2 位待命",
+        "P1 → 专利核查员 · 主持与复盘 · 匹配文献核查",
+        "P2 → 供应评审员 · 匹配原料评估、路线推理",
+        "P3 加入复核 · 主研选择不同 · 匹配独立复核、文献核查",
+        "P3 复核 A · 来源一致 · 返回待命"
+      ],
+      "votes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "independentReviews": [
+        {
+          "id": "P3",
+          "cause": "split",
+          "model": "Qwen3 1.7B",
+          "branch": "A",
+          "revision": 1,
+          "verification": "match",
+          "text": "需核实原料批次记录是否能说明实际库存情况，当前证据未连接库存数据。"
+        }
+      ],
+      "status": "split",
+      "viewportWidths": [
+        320,
+        390,
+        1440
+      ]
+    },
+    {
+      "session": "sequence",
+      "stage": "two",
+      "chair": "P1",
+      "team": [
+        "P1",
+        "P2"
+      ],
+      "roster": [
+        "P1 主持组队 · 统筹规划、文献核查",
+        "P1 决定组建 2 人主研组 · 2 位待命",
+        "P1 → 专利核查员 · 主持与复盘 · 匹配文献核查",
+        "P2 → 供应评审员 · 匹配原料评估、路线推理",
+        "暂停自动邀请"
+      ],
+      "votes": {
+        "R1": "A",
+        "R2": "B"
+      },
+      "independentReviews": [],
+      "status": "split",
+      "viewportWidths": [
+        1440
+      ]
+    },
+    {
+      "session": "sequence",
+      "stage": "three",
+      "chair": "P1",
+      "team": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "roster": [
+        "P1 主持组队 · 统筹规划、文献核查",
+        "P1 决定组建 3 人主研组 · 1 位待命",
+        "P1 → 专利核查员 · 主持与复盘 · 匹配文献核查",
+        "P2 → 供应评审员 · 匹配原料评估、路线推理",
+        "P4 → 工艺研究员 · 匹配实验评审",
+        "P3 加入复核 · 主研选择不同 · 匹配独立复核、文献核查",
+        "P3 复核 A · 来源一致 · 返回待命"
+      ],
+      "votes": {
+        "R1": "A",
+        "R2": "B",
+        "R3": "B"
+      },
+      "independentReviews": [
+        {
+          "id": "P3",
+          "cause": "split",
+          "model": "GLM-4",
+          "branch": "A",
+          "revision": 1,
+          "verification": "match",
+          "text": "结构相似还需比对专利中列明的底物。"
+        }
+      ],
+      "status": "split",
+      "viewportWidths": [
+        1440
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-19",
+  "browser": "macOS Chrome",
+  "twoMembers": {
+    "model": "Qwen3 1.7B",
+    "provider": "local",
+    "roles": [
+      {
+        "id": "R1",
+        "role": "文献分析专家",
+        "brief": "分析文献来源与专利结构，确保步骤有可靠出处",
+        "strategy": "文献溯源与专利比对",
+        "primary": "coverage",
+        "secondary": "exact",
+        "weight": 80
+      },
+      {
+        "id": "R2",
+        "role": "反应优化专家",
+        "brief": "设计高效反应步骤，减少反应步数与原料种类",
+        "strategy": "反应路径优化与原料筛选",
+        "primary": "steps",
+        "secondary": "simplicity",
+        "weight": 65
+      }
+    ],
+    "firstRecommendation": {
+      "id": "A",
+      "revision": 1,
+      "reason": "A · 文献溯源与专利比对 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 C，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+      "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "original": {
+      "id": "7a4fe946-e8d1-483c-8e38-0391c1f9fa58",
+      "at": "2026-12-19T05:30:23.805Z",
+      "cycle": 2,
+      "speaker": "R2",
+      "phase": "decide",
+      "text": "建议核查文献溯源与专利比对结果的结构匹配专利覆盖是否准确，需确认其与实际反应路径的对应关系。",
+      "branch": "A",
+      "revision": 1,
+      "fact": "A · 文献溯源与专利比对 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+    },
+    "request": {
+      "id": "440773d7-de96-4dad-9a46-32580ad09f16",
+      "at": "2026-12-19T05:30:27.843Z",
+      "cycle": 2,
+      "speaker": "user",
+      "phase": "user",
+      "text": "现有记录能否证明步骤更少会节省实际工时？",
+      "reviewOf": "7a4fe946-e8d1-483c-8e38-0391c1f9fa58",
+      "replyTo": "7a4fe946-e8d1-483c-8e38-0391c1f9fa58",
+      "target": "R1",
+      "branch": "A",
+      "revision": 1
+    },
+    "reply": {
+      "id": "ce635256-780f-468c-a8ad-6bd713243072",
+      "at": "2026-12-19T05:30:30.513Z",
+      "cycle": 2,
+      "speaker": "R1",
+      "phase": "verify",
+      "text": "仍需核查实际工时数据，无法据此判断步骤数与工时的关系。",
+      "reviewOf": "7a4fe946-e8d1-483c-8e38-0391c1f9fa58",
+      "replyTo": "440773d7-de96-4dad-9a46-32580ad09f16",
+      "target": "user",
+      "branch": "A",
+      "revision": 1,
+      "fact": "A · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20090221583A1。缺少实际工时，不能据此下结论。",
+      "verification": "gap"
+    },
+    "after": {
+      "id": "A",
+      "revision": 1,
+      "reason": "A · 文献溯源与专利比对 R1 · 1 步，评分 92.6，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 0 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 C，评分高 27.47 分，结构匹配覆盖高 100 个百分点，少检索到 2 篇题录。出处示例为 结构匹配专利 US20090221583A1。",
+      "caveat": "该版本的指定复核仍有证据缺口，请查看复核记录。结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "unchangedSelections": true,
+    "calls": {
+      "design": 1,
+      "inference": 3,
+      "evidence": 11,
+      "propose": 3,
+      "challenge": 3,
+      "verify": 4,
+      "review": 3,
+      "decide": 2
+    },
+    "heldOpinions": 2,
+    "frames": [
+      {
+        "name": "roster",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "debate",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "start",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "modal",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "hours",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "running",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "done",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "thread",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "evidence",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "decision",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "light",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "narrow",
+        "viewport": 390,
+        "overflow": 0
+      },
+      {
+        "name": "phone",
+        "viewport": 320,
+        "overflow": 0
+      },
+      {
+        "name": "phone-request",
+        "viewport": 320,
+        "overflow": 0
+      },
+      {
+        "name": "confirm",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "reload",
+        "viewport": 1440,
+        "overflow": 0
+      }
+    ],
+    "browserErrors": []
+  },
+  "fourMembers": {
+    "model": "Qwen3 1.7B",
+    "provider": "local",
+    "roles": [
+      {
+        "id": "R1",
+        "role": "原料库专家",
+        "brief": "核对原料库中阿司匹林的匹配度和种类",
+        "strategy": "原料库匹配优先",
+        "primary": "stock",
+        "secondary": "simplicity",
+        "weight": 80
+      },
+      {
+        "id": "R2",
+        "role": "专利结构分析师",
+        "brief": "分析专利中阿司匹林的结构匹配度和多样性",
+        "strategy": "专利结构匹配优先",
+        "primary": "exact",
+        "secondary": "diversity",
+        "weight": 75
+      },
+      {
+        "id": "R3",
+        "role": "论文覆盖专家",
+        "brief": "核对论文中阿司匹林的题录覆盖度和出处",
+        "strategy": "论文题录覆盖优先",
+        "primary": "papers",
+        "secondary": "coverage",
+        "weight": 70
+      },
+      {
+        "id": "R4",
+        "role": "反应步数优化师",
+        "brief": "优化反应步骤，提升反应步数和条件支持度",
+        "strategy": "反应步数优化优先",
+        "primary": "steps",
+        "secondary": "support",
+        "weight": 65
+      }
+    ],
+    "firstRecommendation": {
+      "id": "B",
+      "revision": 1,
+      "reason": "B · 专利结构匹配优先 R1 · 1 步，评分 59.26，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 A，多检索到 2 篇题录，评分低 33.34 分。出处示例为 结构匹配专利 US20040023933A1 · DOI 10.1039/b817310a。",
+      "caveat": "结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "original": {
+      "id": "6705e81b-127b-4384-9590-92a1a4df37d0",
+      "at": "2026-12-19T05:31:36.273Z",
+      "cycle": 1,
+      "speaker": "R3",
+      "phase": "decide",
+      "text": "本条意见未通过依据检查，请核对引用记录。",
+      "withheld": true,
+      "replyTo": "754d082b-b1c9-4897-ae20-dfe08fcd90e6",
+      "target": "R2",
+      "branch": "B",
+      "revision": 1,
+      "fact": "B · 专利结构匹配优先 R1 · 1 步，评分 59.26，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项"
+    },
+    "request": {
+      "id": "7aabd742-9a50-4131-b10c-467429ef1e34",
+      "at": "2026-12-19T05:31:38.954Z",
+      "cycle": 1,
+      "speaker": "user",
+      "phase": "user",
+      "text": "请复查论文题录，现有资料能否证明文献适用于本路线？",
+      "reviewOf": "6705e81b-127b-4384-9590-92a1a4df37d0",
+      "replyTo": "6705e81b-127b-4384-9590-92a1a4df37d0",
+      "target": "R4",
+      "branch": "B",
+      "revision": 1
+    },
+    "reply": {
+      "id": "d094e932-5985-4bfe-a845-000a255e0682",
+      "at": "2026-12-19T05:31:42.707Z",
+      "cycle": 1,
+      "speaker": "R4",
+      "phase": "verify",
+      "text": "仍需核查论文题录全文，确认其是否适用于本路线。",
+      "reviewOf": "6705e81b-127b-4384-9590-92a1a4df37d0",
+      "replyTo": "7aabd742-9a50-4131-b10c-467429ef1e34",
+      "target": "user",
+      "branch": "B",
+      "revision": 1,
+      "fact": "B · R1 · 重新检索与草稿的 1 步来源一致。结构匹配专利覆盖 1/1 步。可查 US20040023933A1。缺少文献全文核对结果，不能据此下结论。",
+      "verification": "gap"
+    },
+    "after": {
+      "id": "B",
+      "revision": 1,
+      "reason": "B · 专利结构匹配优先 R1 · 1 步，评分 59.26，参考库命中率100%，有出处 1/1 步，结构匹配专利覆盖 1 步，论文题录 2 篇，专利 8 件，校验错误 0 项、提醒 1 项。相对 A，多检索到 2 篇题录，评分低 33.34 分。出处示例为 结构匹配专利 US20040023933A1 · DOI 10.1039/b817310a。",
+      "caveat": "该版本的指定复核仍有证据缺口，请查看复核记录。结构记录仍需核对适用性。仅供评审，未验证实验可行性。"
+    },
+    "unchangedSelections": true,
+    "calls": {
+      "design": 1,
+      "inference": 4,
+      "evidence": 21,
+      "propose": 4,
+      "challenge": 4,
+      "verify": 5,
+      "review": 1,
+      "decide": 2
+    },
+    "heldOpinions": 1,
+    "frames": [
+      {
+        "name": "roster",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "complete",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "choose",
+        "viewport": 1440,
+        "overflow": 0
+      },
+      {
+        "name": "paused",
+        "viewport": 390,
+        "overflow": 0
+      },
+      {
+        "name": "phone",
+        "viewport": 390,
+        "overflow": 0
+      },
+      {
+        "name": "details",
+        "viewport": 390,
+        "overflow": 0
+      },
+      {
+        "name": "narrow",
+        "viewport": 320,
+        "overflow": 0
+      },
+      {
+        "name": "result",
+        "viewport": 1440,
+        "overflow": 0
+      }
+    ],
+    "browserErrors": []
+  }
+}

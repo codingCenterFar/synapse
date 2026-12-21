@@ -1,0 +1,399 @@
+{
+  "scope": "macOS Chrome, controlled gateway responses and example lab data. Local AiZynthFinder and offline evidence services were used. No production experiment or lab gateway.",
+  "submitted": 18,
+  "active": 15,
+  "frames": [
+    {
+      "kind": "study",
+      "label": "第 1 轮 · 2 次质疑",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 83,
+            "reasoning": 63,
+            "literature": 83,
+            "materials": 80,
+            "process": 60,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 80,
+            "reasoning": 83,
+            "literature": 40,
+            "materials": 83,
+            "process": 80,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 40,
+            "reasoning": 60,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 83
+          }
+        }
+      ]
+    },
+    {
+      "kind": "ruling",
+      "label": "人工裁决 · B",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 81,
+            "reasoning": 61,
+            "literature": 81,
+            "materials": 80,
+            "process": 60,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 80,
+            "reasoning": 85,
+            "literature": 40,
+            "materials": 85,
+            "process": 80,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 0,
+          "correct": 0,
+          "scores": {
+            "planning": 40,
+            "reasoning": 60,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 81
+          }
+        }
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "label": "3 道研究挑战 · 9 份答卷",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 3,
+          "correct": 1,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 60,
+            "review": 37
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 3,
+          "correct": 1,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 80,
+            "review": 63
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 3,
+          "correct": 0,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 78
+          }
+        }
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "label": "1 道研究挑战 · 3 份答卷",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 2,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 60,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 1,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 80,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 0,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 76
+          }
+        }
+      ]
+    },
+    {
+      "kind": "result",
+      "label": "A · 第 1 版 · 确认实测记录",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 2,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 60,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 1,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 80,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 0,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 76
+          }
+        }
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "label": "1 道研究挑战 · 3 份答卷",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 2,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 57,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 2,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 83,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 0,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 57,
+            "review": 76
+          }
+        }
+      ]
+    },
+    {
+      "kind": "correction",
+      "label": "A · 第 1 版 · 更正实测记录",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 2,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 60,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 1,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 80,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 4,
+          "correct": 0,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 60,
+            "review": 76
+          }
+        }
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "label": "1 道研究挑战 · 3 份答卷",
+      "links": 8,
+      "nodes": [
+        {
+          "slot": "P1",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 2,
+          "scores": {
+            "planning": 78,
+            "reasoning": 64,
+            "literature": 81,
+            "materials": 80,
+            "process": 57,
+            "review": 40
+          }
+        },
+        {
+          "slot": "P2",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 1,
+          "scores": {
+            "planning": 77,
+            "reasoning": 82,
+            "literature": 40,
+            "materials": 85,
+            "process": 77,
+            "review": 60
+          }
+        },
+        {
+          "slot": "P3",
+          "runs": 1,
+          "attempts": 5,
+          "correct": 1,
+          "scores": {
+            "planning": 37,
+            "reasoning": 57,
+            "literature": 80,
+            "materials": 40,
+            "process": 63,
+            "review": 76
+          }
+        }
+      ]
+    }
+  ]
+}

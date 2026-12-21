@@ -1,0 +1,222 @@
+.branch-space[data-pool-phase][data-compact='false'] .bs-target {
+  max-width: calc(var(--pool-left) - 29px);
+}
+.bp-orbit,
+.bp-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bp-orbit {
+  --bp: var(--bs-d);
+  --bp-active: var(--bs-c);
+}
+.bp-orbit[data-state='paused'],
+.bp-orbit[data-state='gap'] {
+  --bp-active: var(--bs-b);
+}
+.bp-orbit[data-state='conflict'] {
+  --bp-active: var(--bs-alert);
+}
+.bp-track polyline {
+  fill: none;
+  stroke: var(--bs-stroke);
+  stroke-width: 1.5;
+}
+.bp-track g {
+  color: var(--bp-active);
+  opacity: 0.4;
+}
+.bp-track path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  stroke-dasharray: 1 2;
+}
+.bp-track circle {
+  fill: var(--bs-panel);
+  stroke: currentColor;
+  stroke-width: 2px;
+}
+.bp-orbit[data-state='checking'] .bp-track g {
+  opacity: 1;
+}
+.branch-space .bp-orbit :where(button) {
+  position: absolute;
+  pointer-events: auto;
+  height: 29px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--bp) 42%, var(--bs-stroke));
+  background: color-mix(in srgb, var(--bs-panel) 90%, transparent);
+  color: var(--bp);
+  transform: translate(-50%, -50%);
+  gap: 5px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.bp-orbit button:enabled:is(:hover, :focus-visible) {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--bp) 22%, transparent),
+    0 4px 16px var(--bs-shadow);
+  border-color: var(--bp);
+}
+.bp-orbit .bp-hub {
+  width: max-content;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  font-weight: 650;
+  justify-content: center;
+  white-space: nowrap;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--bp) 14%, var(--bs-panel)), var(--bs-panel));
+}
+.bp-orbit:is([data-state='checking'], [data-state='paused']) .bp-hub {
+  --bp: var(--bp-active);
+}
+.bp-orbit .bp-node {
+  font:
+    600 10.5px/1.15 ui-monospace,
+    monospace;
+  gap: 4px;
+  padding-left: 3px;
+}
+.bp-node i {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 1px solid color-mix(in srgb, var(--bp) 55%, transparent);
+  border-radius: 50%;
+}
+.bp-node b {
+  font-weight: 700;
+}
+.bp-node span {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--bs-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.bp-node[data-state='checking'],
+.bp-node[data-state='paused'] {
+  --bp: var(--bp-active);
+  border-color: var(--bp);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bp) 28%, transparent);
+}
+.bp-node[data-state='pinned'],
+.bp-node[data-state='chair'] {
+  --bp: var(--bs-a);
+}
+.bp-node[data-state='excluded'] {
+  --bp: var(--bs-muted);
+  border-style: dashed;
+  opacity: 0.7;
+}
+.bp-node[data-state='excluded'] b {
+  text-decoration: line-through;
+}
+.bp-orbit .bp-node[data-mini='true'] {
+  padding: 0;
+  justify-content: center;
+  font-size: 10px;
+}
+.bp-node svg {
+  position: absolute;
+  top: -3px;
+  right: -1px;
+  background: var(--bs-panel);
+  padding: 1px;
+  width: 11px;
+  height: 11px;
+  color: var(--bs-c);
+  border-radius: 50%;
+}
+.bp-node[data-state='pinned'] svg {
+  color: var(--bs-a);
+}
+.bp-node[data-result='gap'] svg {
+  color: var(--bs-b);
+}
+.bp-node[data-result='conflict'] svg {
+  color: var(--bs-alert);
+}
+.branch-space .bp-orbit .bp-node:not([data-mini='true']) {
+  background: radial-gradient(
+    circle at 11px center,
+    transparent 7.7px,
+    color-mix(in srgb, var(--bs-panel) 93%, transparent) 8.6px
+  );
+}
+.branch-space[data-pool-slim='true'] .bs-target span {
+  display: none;
+}
+.branch-space[data-renderer='flat'] .bp-node i {
+  background: radial-gradient(circle, var(--bp) 2px, transparent 4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bp-orbit[data-state='checking'] .bp-track path {
+    animation: bp-scan 2.1s linear infinite;
+  }
+  .bp-orbit:not([data-state='paused'], [data-state='checking']) .bp-track g {
+    animation: bp-return 2.3s ease both;
+  }
+  .bp-orbit .bp-node[data-state='checking'] i {
+    animation: bp-receive 1.2s ease infinite alternate;
+  }
+}
+@keyframes bp-scan {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes bp-return {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.32;
+  }
+}
+@keyframes bp-receive {
+  0% {
+    box-shadow: 0 0 0px currentColor;
+  }
+  100% {
+    box-shadow: 0 0 8px currentColor;
+  }
+}
+.bc-model b {
+  color: var(--bc-tone);
+  font-size: 10px;
+}
+.branch-space[data-pool-reviewer][data-vote-flow] .bc-floor .bc-now {
+  --bc-tone: var(--bs-c);
+}
+.bp-node[data-state='waiting'] {
+  --bp: var(--bs-b);
+}
+.bp-node[data-state='waiting'] svg {
+  color: var(--bs-b);
+}
+.bp-node[data-state='failed'] {
+  --bp: var(--bs-alert);
+}
+.bp-node[data-state='failed'] svg {
+  color: var(--bs-alert);
+}
+.bp-orbit[data-state='failed'] {
+  --bp-active: var(--bs-alert);
+}
+.branch-space[data-vote-flow='split'] .bs-card[data-pool-review] {
+  outline: 1px solid var(--bs-ink);
+  outline-offset: 2px;
+}

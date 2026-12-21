@@ -388,59 +388,6 @@ html[data-theme='dark'] .rs-grid {
 .rs-pin:is(:hover, [aria-pressed='true']) b {
   color: #c8f4ff;
 }
-.rs-anchor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  pointer-events: none;
-  font-size: 12px;
-  letter-spacing: 0.015em;
-  line-height: 1;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--rs-ink);
-  background: var(--rs-white);
-  padding: 7px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--rs-thin);
-  margin-left: clamp(36px, 5vw, 87px);
-  margin-top: -28px;
-}
-.rs-anchor[data-side='left'] {
-  margin-left: calc(-1 * clamp(36px, 5vw, 87px) - 74px);
-}
-.rs-anchor:before,
-.rs-anchor:after {
-  content: '';
-  position: absolute;
-  top: 75%;
-  background: var(--rs-primary);
-  opacity: 0.8;
-}
-.rs-anchor:before {
-  width: clamp(36px, 5vw, 87px);
-  height: 1px;
-  right: 100%;
-  transform-origin: right;
-  transform: rotate(-5deg);
-}
-.rs-anchor:after {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  right: calc(100% + clamp(36px, 5vw, 87px) - 4px);
-  margin-top: 3px;
-  box-shadow: 0 0 0 3px #ffffffa0;
-}
-.rs-anchor[data-side='left']:before {
-  left: 100%;
-  transform-origin: left;
-  transform: rotate(5deg);
-}
-.rs-anchor[data-side='left']:after {
-  left: calc(100% + clamp(36px, 5vw, 87px) - 4px);
-}
 .rs-callout {
   position: absolute;
   right: clamp(22px, 3.4vw, 70px);
@@ -916,9 +863,6 @@ html[data-theme] .ui-modal.rs-modal {
   .rs-callout strong {
     font-size: 12px;
   }
-  .rs-anchor {
-    font-size: 10px;
-  }
 }
 @container space (max-width:560px) {
   .rs-levels {
@@ -990,9 +934,6 @@ html[data-theme] .ui-modal.rs-modal {
   }
   .rs-callout button {
     font-size: 10px;
-  }
-  .rs-anchor {
-    display: none;
   }
   .rs-bottom {
     bottom: 9px;
@@ -1124,19 +1065,6 @@ html[data-theme] .ui-modal.rs-modal {
     -webkit-line-clamp: 1;
   }
 }
-.rs-viewport button.rs-anchor {
-  pointer-events: auto;
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  background: var(--rs-white);
-  padding: 7px 11px;
-  border: 1px solid var(--rs-thin);
-  font-size: 12px;
-  color: var(--rs-ink);
-  cursor: zoom-in;
-}
 .rs-viewport button.rs-anchor[hidden] {
   display: none;
 }
@@ -1202,9 +1130,6 @@ html[data-theme] .ui-modal.rs-modal {
   bottom: 210px;
 }
 @container space (max-width:760px) {
-  .rs-viewport button.rs-anchor {
-    display: none;
-  }
   .rs-stamp {
     width: 33px;
     height: 31px;
@@ -1645,5 +1570,420 @@ html[data-theme] .ui-modal.rs-modal {
   }
   .rs-titles h1 {
     transition: opacity 0.28s;
+  }
+}
+
+/* Equipment detail keeps the specimen in the centre. The labels hang from
+   projected part positions; a proposal never changes the physical model. */
+.rs-viewport button.rs-anchor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 7px 10px;
+  max-width: 140px;
+  margin-left: var(--rs-link, 45px);
+  translate: 0 -50%;
+  border: 1px solid var(--rs-thin);
+  box-shadow: var(--rs-shade);
+  border-radius: 10px;
+  color: var(--rs-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--rs-white);
+  cursor: zoom-in;
+}
+.rs-viewport button.rs-anchor[data-side='left'] {
+  margin-left: calc(-1 * var(--rs-link, 45px));
+  translate: -100% -50%;
+}
+.rs-viewport .rs-anchor:before,
+.rs-viewport .rs-anchor:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  background: var(--rs-primary);
+  opacity: 0.8;
+}
+.rs-viewport .rs-anchor:before {
+  width: var(--rs-link, 45px);
+  height: 1px;
+  right: 100%;
+}
+.rs-viewport .rs-anchor:after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  right: calc(100% + var(--rs-link, 45px) - 4px);
+  translate: 0 -50%;
+  box-shadow: 0 0 0 3px #ffffffa0;
+}
+.rs-viewport .rs-anchor[data-side='left']:before {
+  left: 100%;
+  right: auto;
+}
+.rs-viewport .rs-anchor[data-side='left']:after {
+  left: calc(100% + var(--rs-link, 45px) - 4px);
+  right: auto;
+}
+.rs-viewport button.rs-anchor:is([data-changed='true'], [aria-pressed='true']) {
+  color: var(--rs-cool);
+  border-color: var(--rs-cool);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--rs-glow) 12%, transparent),
+    var(--rs-shade);
+}
+.rs-viewport .rs-anchor small {
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 520;
+  color: var(--rs-fade);
+  font-variant-numeric: tabular-nums;
+}
+.rs-viewport .rs-anchor small:empty {
+  display: none;
+}
+.rs-viewport .rs-anchor[data-changed='true'] small {
+  color: var(--rs-cool);
+}
+.rs-viewport button.rs-anchor[aria-pressed='true'] {
+  cursor: default;
+}
+.rs-device-readout {
+  position: absolute;
+  right: clamp(20px, 3.4vw, 70px);
+  top: max(187px, 47%);
+  transform: translateY(-46%);
+  z-index: 5;
+  width: clamp(210px, 20cqw, 278px);
+  padding: 15px 16px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--rs-thin);
+  background:
+    linear-gradient(122deg, color-mix(in srgb, var(--rs-primary) 6%, transparent), transparent 70%),
+    color-mix(in srgb, var(--rs-white) 92%, transparent);
+  box-shadow: var(--rs-shade);
+  backdrop-filter: blur(14px);
+}
+.rs-device-readout > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--rs-fade);
+  gap: 6px;
+}
+.rs-device-readout > div:first-child :is(small, span) {
+  font-size: 11px;
+  font-weight: 570;
+}
+.rs-device-readout span[data-pending='true'] {
+  color: var(--rs-cool);
+}
+.rs-device-readout > strong {
+  display: block;
+  font-size: 17px;
+  margin: 4px 0 10px;
+}
+.rs-live-fields {
+  display: grid;
+  gap: 1px;
+}
+.research-space .rs-live-fields button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 13px;
+  text-align: left;
+  gap: 7px;
+  min-height: 37px;
+  margin-inline: -6px;
+  border-top: 1px solid var(--rs-thin);
+  padding: 5px 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.rs-live-fields button span,
+.rs-live-fields button b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-live-fields button b {
+  font-weight: 590;
+  max-width: 106px;
+  text-align: right;
+}
+.rs-live-fields button del {
+  margin-right: 6px;
+  font-size: 11px;
+  color: var(--rs-fade);
+  font-weight: 450;
+}
+.rs-live-fields button svg {
+  width: 13px;
+  height: 13px;
+  color: var(--rs-fade);
+}
+.rs-live-fields button[data-changed='true'] b {
+  color: var(--rs-cool);
+}
+.rs-live-fields button:hover {
+  color: var(--rs-primary);
+  background: var(--rs-pale);
+}
+.research-space .rs-live-more {
+  display: flex;
+  gap: 5px;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--rs-primary);
+  padding-block: 3px;
+}
+.rs-subactions button.rs-device-assist {
+  color: var(--rs-primary);
+  border-color: color-mix(in srgb, var(--rs-primary) 46%, transparent);
+  background: linear-gradient(120deg, var(--rs-pale), var(--rs-white));
+  box-shadow: var(--rs-shade);
+}
+.rs-modal .rs-unsaved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 11px;
+  font-size: 12px;
+}
+.rs-modal .rs-unsaved button {
+  flex: none;
+}
+@container space (max-width:1050px) {
+  .rs-device-readout {
+    right: 14px;
+    width: 195px;
+    padding: 11px 13px;
+  }
+  .rs-device-readout > strong {
+    font-size: 15px;
+    margin: 3px 0 6px;
+  }
+  .rs-subactions button.rs-device-assist {
+    height: 33px;
+  }
+  .rs-viewport button.rs-anchor {
+    max-width: 118px;
+    padding: 6px 8px;
+  }
+  .rs-viewport .rs-anchor small {
+    max-width: 100px;
+  }
+  .rs-live-fields button b {
+    max-width: 84px;
+  }
+}
+@media (max-height: 720px) {
+  .rs-device-readout {
+    top: 49%;
+    padding-block: 10px;
+  }
+  .rs-live-fields button:nth-child(n + 3) {
+    display: none;
+  }
+  .rs-device-readout > strong {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .research-space .rs-live-fields button {
+    min-height: 32px;
+  }
+}
+@container space (max-width:760px) {
+  .rs-device-readout {
+    display: none;
+  }
+  .rs-viewport button.rs-anchor {
+    padding: 5px 7px;
+    font-size: 11px;
+    min-height: 36px;
+  }
+  .rs-viewport .rs-anchor small {
+    max-width: 93px;
+    font-size: 11px;
+  }
+  .research-space[data-part][data-device] .rs-device-readout {
+    display: block;
+    transform: none;
+    width: min(270px, 89%);
+    right: 50%;
+    translate: 50% 0;
+    top: auto;
+    bottom: 220px;
+    padding: 5px 12px;
+    border-radius: 12px;
+  }
+  .rs-device-readout > div:first-child,
+  .rs-device-readout > strong,
+  .rs-live-fields button:nth-child(n + 2),
+  .research-space .rs-device-readout:has(.rs-live-fields button) .rs-live-more {
+    display: none;
+  }
+  .research-space .rs-live-fields button {
+    border-top: none;
+    min-height: 36px;
+  }
+  .rs-viewport button.rs-anchor small {
+    display: none;
+  }
+  .research-space[data-device] .rs-subactions {
+    max-width: 46cqw;
+  }
+}
+@container space (max-width:620px) {
+  .research-space[data-device] .rs-subactions {
+    max-width: 53cqw;
+  }
+  .research-space[data-device] .rs-field {
+    top: 199px;
+  }
+  .research-space[data-device] .rs-subactions button {
+    padding-inline: 7px;
+  }
+  .rs-viewport button.rs-anchor {
+    min-height: 38px;
+    max-width: 95px;
+  }
+  .rs-viewport button.rs-anchor[data-side='left'] {
+    margin-left: calc(-0.65 * var(--rs-link, 45px));
+  }
+  .rs-viewport button.rs-anchor[data-side='right'] {
+    margin-left: calc(0.65 * var(--rs-link, 45px));
+  }
+  .rs-viewport .rs-anchor:before {
+    width: calc(0.65 * var(--rs-link, 45px));
+  }
+  .rs-viewport .rs-anchor:after {
+    right: calc(100% + 0.65 * var(--rs-link, 45px) - 4px);
+  }
+  .rs-viewport .rs-anchor[data-side='left']:after {
+    left: calc(100% + 0.65 * var(--rs-link, 45px) - 4px);
+  }
+}
+@media (max-height: 760px) {
+  @container space (max-width:760px) {
+    .research-space[data-part][data-device] .rs-device-readout {
+      bottom: 176px;
+    }
+  }
+}
+
+/* In detail mode the form travels beside the instrument, leaving the
+   projection visible while keyboard navigation moves from part to part. */
+html[data-theme] .ui-modal-overlay:has(+ .rs-parameter-sheet) {
+  backdrop-filter: none;
+  background: linear-gradient(90deg, #05254311, #05254304 48%, #05254330);
+}
+html[data-theme] .ui-modal.rs-parameter-sheet {
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-color: color-mix(in srgb, var(--accent-text) 24%, var(--line));
+  box-shadow:
+    0 14px 58px #06224026,
+    0 2px 6px #06224010;
+  width: min(430px, 95vw);
+  padding: 0 21px 0;
+  scroll-padding: 82px 0 95px;
+  scrollbar-width: thin;
+}
+.rs-parameter-sheet .ui-modal-heading {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-solid);
+}
+.rs-parameter-sheet .ui-modal-heading h2 {
+  font-size: 17px;
+  font-weight: 630;
+}
+.rs-parameter-sheet h3 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.rs-parameter-sheet p {
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.rs-parameter-sheet .rs-fields {
+  margin: 16px 0;
+}
+.rs-parameter-sheet .rs-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--panel-solid);
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.rs-parameter-sheet .rs-dialog-actions button {
+  min-height: 40px;
+  flex: 1;
+}
+.rs-parameter-sheet .wf-parameter-finder {
+  position: relative;
+  top: auto;
+}
+@media (min-width: 900px) {
+  html[data-theme] .ui-modal.rs-parameter-sheet {
+    left: auto;
+    right: clamp(14px, 2vw, 32px);
+    width: clamp(344px, 30vw, 430px);
+    transform: translateY(-50%);
+  }
+}
+@media (max-width: 560px) {
+  html[data-theme] .ui-modal.rs-parameter-sheet {
+    top: auto;
+    bottom: 12px;
+    transform: translateX(-50%);
+    max-height: 74dvh;
+    padding-inline: 16px;
+  }
+  html[data-theme] .rs-parameter-sheet .rs-fields :is(input, textarea) {
+    font-size: 16px;
+  }
+  .rs-parameter-sheet .rs-dialog-actions {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1280px) {
+    .rs-device-readout {
+      animation: rs-device-open 0.24s both ease-out;
+    }
+  }
+  @media (min-width: 900px) {
+    html[data-theme] .ui-modal.rs-parameter-sheet {
+      animation: rs-device-open 0.24s cubic-bezier(0.22, 0.68, 0.26, 1);
+    }
+  }
+}
+@keyframes rs-device-open {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }

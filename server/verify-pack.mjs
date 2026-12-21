@@ -14,6 +14,13 @@ export const coreFiles = [
   'update.cmd',
   'WINDOWS.txt',
   'server/SOURCES.md',
+  'server/STATION.md',
+  'server/DISCOVERY.md',
+  'server/FRONTIER.md',
+  'server/SEMINAR.md',
+  'server/STATION-API.md',
+  'server/ACCS-MONITOR.md',
+  'server/station-release/station.ps1',
   'server/ENTERPRISE.md',
   'server/RESEARCH-SPACE.md',
   'server/catalog/README.md',
@@ -22,6 +29,23 @@ export const coreFiles = [
   'dist/index.html',
   ...[
     'intranet',
+    'station',
+    'station-submit',
+    'station-program',
+    'station-frontier',
+    'station-seminar',
+    'seminar-model',
+    'seminar-read',
+    'station-discovery',
+    'station-campaign',
+    'station-autonomy',
+    'station-dispatch',
+    'station-service',
+    'station-db',
+    'station-kernel',
+    'station-models',
+    'station-notify',
+    'station-release/station-start',
     'access',
     'retro',
     'evidence',
@@ -37,6 +61,7 @@ export const coreFiles = [
     'verify-pack',
   ].map((f) => 'server/' + f + '.mjs'),
   'server/catalog/papers.json',
+  'server/catalog/targets.json',
   'server/UPDATE-DATA.md',
   ...['assets', 'predict', 'evidence', 'evidence_index'].map((f) => 'server/retro/' + f + '.py'),
   'server/models/Qwen3-1.7B-Q8_0.gguf',
@@ -226,6 +251,11 @@ export async function verifyPack(directory) {
 
 export function requireRuntime(names) {
   const files = new Set(names);
+  for (const worker of ['pdf.worker', 'analyst.worker']) {
+    if (!names.some((name) => name.startsWith('dist/assets/' + worker) && name.endsWith('.js'))) {
+      throw Error('离线包缺少本地工作线程 ' + worker);
+    }
+  }
   for (const name of [
     ...coreFiles,
     ...vcRuntime.flatMap((dll) => ['bin/' + dll, 'server/.retro/Scripts/' + dll]),

@@ -3,7 +3,7 @@ import { EXAMPLES } from '../data/examples';
 import { DEMO_ROUTES } from '../data/routes';
 import { inferRoutes, isDemoMode } from '../services/inference';
 import type { InferenceOptions, InferenceResult, MoleculeInput } from '../types';
-import { HISTORY_PREFIX, loadHistory, readStoredBatch, saveBatch, saveLastOpened, type HistoryStorage, type InferenceBatch } from './inference-history';
+import { HISTORY_PREFIX, loadHistory, readStoredBatch, saveBatch, saveLastOpened, type HistoryStorage, type InferenceBatch, type ResearchBranch } from './inference-history';
 
 export interface WorkspaceState {
   step: 'editor' | 'loading' | 'results';
@@ -25,6 +25,7 @@ export interface WorkspaceState {
   openBatch: (id: string) => void;
   openExample: (exampleId:string) => void;
   retainMission: (result: InferenceResult, routeId: string, options: InferenceOptions, saveDraft?: (batch: InferenceBatch) => void) => string;
+  retainBranch: (origin: InferenceBatch, branch: ResearchBranch, saveRelated: (batch: InferenceBatch) => void) => InferenceBatch;
   clearError: () => void;
 }
 
@@ -39,7 +40,8 @@ export const missionBatchId = (resultId: string, source: InferenceResult['source
 export function createWorkspaceStore(storage?: HistoryStorage & Partial<Pick<Storage, 'removeItem'>>) {
   const { history, message } = loadHistory(storage);
   const initialBatch = history.reduce<InferenceBatch | null>((latest, batch) =>
-    batch.result && (!latest || (batch.lastOpenedAt ?? 0) > (latest.lastOpenedAt ?? 0)) ? batch : latest, null);
+    batch.result && !(batch.branch?.study && batch.lastOpenedAt === 0) &&
+    (!latest || (batch.lastOpenedAt ?? 0) > (latest.lastOpenedAt ?? 0)) ? batch : latest, null);
   const unsavedIds = new Set<string>();
   let activeRequest: { batch: InferenceBatch; controller: AbortController } | null = null;
   let lastOpenedAt = initialBatch?.lastOpenedAt ?? 0;
@@ -136,7 +138,63 @@ export function createWorkspaceStore(storage?: HistoryStorage & Partial<Pick<Sto
         const { activeBatchId, history, step } = get();
         const batch = history.find((record) => record.id === activeBatchId);
         if (step === 'loading' || !batch?.result?.routes.some((route) => route.id === id) || batch.adoptedRouteId === id) return;
-        updateBatch({ ...batch, adoptedRouteId: id, adoptedAt: timestamp() }, { selectedRouteId: id });
+        // The current choice remains the sole working selection, while
+        // earlier decisions are immutable points on the research timeline.
+        const latest = storage && !unsavedIds.has(batch.id) ? readStoredBatch(storage, batch.id) : null;
+        const previous = latest && latest.result?.id === batch.result.id &&
+          latest.result.createdAt === batch.result.createdAt ? latest : batch;
+        const adoptions = [...(previous.adoptions ?? [])];
+        if (previous.adoptedRouteId === id) {
+          // A second tab already made this exact decision. Adopt its history
+          // in memory, without issuing a duplicate decision or storage write.
+          set(current => ({
+            selectedRouteId: id,
+            history: current.history.map(item => item.id === batch.id
+              ? { ...item, adoptedRouteId: id, adoptedAt: previous.adoptedAt, adoptions } : item),
+          }));
+          return;
+        }
+        if (previous.adoptedRouteId && previous.adoptedAt) {
+          adoptions.push({ routeId: previous.adoptedRouteId, at: previous.adoptedAt });
+        }
+        const priorTime = previous.adoptedAt ? Date.parse(previous.adoptedAt) : 0;
+        const adoptedAt = new Date(Math.max(Date.now(), priorTime + 1)).toISOString();
+        updateBatch({ ...batch, adoptedRouteId: id, adoptedAt, adoptions }, { selectedRouteId: id });
+      },
+      retainBranch: (origin, branch, saveRelated) => {
+        if (activeRequest || get().step === 'loading') throw Error('请等待本次推理结束后再创建研究分支。');
+        if (!storage?.removeItem) throw Error('本地存储暂不可用，无法安全地创建研究分支。');
+        if (!origin.result || origin.status !== 'succeeded' ||
+            (branch.routeId && !origin.result.routes.some(route => route.id === branch.routeId)))
+          throw Error('没有可复用的推理结果，请先运行推理。');
+        const id = crypto.randomUUID();
+        const key = HISTORY_PREFIX + id;
+        // New batch, same immutable model provenance. In particular do not
+        // issue a synthetic model result ID or rerun inference.
+        const result = structuredClone(origin.result);
+        const batch: InferenceBatch = {
+          id, result, input: result.input, options: { ...origin.options }, source: result.source,
+          startedAt: branch.createdAt, finishedAt: branch.createdAt, status: 'succeeded',
+          adoptedRouteId: branch.routeId ?? null, adoptedAt: branch.routeId ? branch.createdAt : null,
+          lastOpenedAt: markOpened(), branch, error: null,
+        };
+        if (storage.getItem(key) !== null || get().history.some(existing => existing.id === id))
+          throw Error('新批次编号冲突，请重新创建。');
+        try { saveBatch(storage, batch); }
+        catch { throw Error('本地存储空间不足或不可用，未创建研究分支。'); }
+        try {
+          if (!readStoredBatch(storage, id)?.branch) throw Error('分支记录无法恢复，未创建研究分支。');
+          saveRelated(batch);
+        } catch (error) {
+          if (storage.getItem(key) !== JSON.stringify(batch)) throw Error('其他页面已更新新批次，请重新核对推理历史。');
+          storage.removeItem(key);
+          throw error;
+        }
+        set(state => ({
+          activeBatchId: id, result, selectedRouteId: batch.adoptedRouteId, step: 'results', error: null,
+          history: [batch, ...state.history],
+        }));
+        return batch;
       },
       // Only an explicit handoff from the built-in atlas may add an example.
       // It must never call a connected model, replace the editor, or adopt a route.

@@ -1,0 +1,270 @@
+{
+  "scope": "Loopback ACCS and three mock LLM deployments. Actual local inference, evidence search and review-draft pipeline. Values are synthetic. Not production.",
+  "chain": {
+    "record": {
+      "reading": {
+        "recordId": "OBS-7301",
+        "updateId": "v1",
+        "metric": "yield",
+        "unit": "%",
+        "value": 59,
+        "observedAt": 1797670594259,
+        "updatedAt": 1797670594269
+      },
+      "team": [
+        [
+          "P3",
+          "Spectra-Review",
+          "偏差复核",
+          "Evidence"
+        ],
+        [
+          "P2",
+          "Helix-Material",
+          "实验评审",
+          "Steps"
+        ],
+        [
+          "P1",
+          "Aurora-Plan",
+          "来源核查",
+          "Evidence"
+        ]
+      ],
+      "direction": "Evidence",
+      "selected": 1,
+      "events": [
+        {
+          "at": 1797670590569,
+          "phase": "watching",
+          "message": "已关联 ACCS #7301 · V2 · RUNNING"
+        },
+        {
+          "at": 1797670593538,
+          "phase": "watching",
+          "message": "已暂停读取和当前复盘。"
+        },
+        {
+          "at": 1797670594602,
+          "phase": "watching",
+          "message": "已恢复跟踪，正在核对最新状态。"
+        },
+        {
+          "at": 1797670594619,
+          "phase": "watching",
+          "message": "状态更新 · COMPLETED · 批次 402"
+        },
+        {
+          "at": 1797670594619,
+          "phase": "deviation",
+          "message": "收到实测 · 收率 59 %。相对预测 -26 个百分点，超出容差。未达到目标"
+        },
+        {
+          "at": 1797670594621,
+          "phase": "deviation",
+          "message": "实测已并入团队进化，已按目标重算相关题目。"
+        },
+        {
+          "at": 1797670594623,
+          "phase": "reviewing",
+          "message": "实测偏差触发独立复盘与重新分工"
+        },
+        {
+          "at": 1797670596813,
+          "phase": "planning",
+          "message": "复盘方向 · 优先核查来源"
+        },
+        {
+          "at": 1797670599092,
+          "phase": "draft",
+          "message": "已取得新候选并核对草稿，等待人工评审。"
+        },
+        {
+          "at": 1797670603740,
+          "phase": "planning",
+          "message": "研究者指定 · 优先缩短路线"
+        },
+        {
+          "at": 1797670604931,
+          "phase": "draft",
+          "message": "已取得新候选并核对草稿，等待人工评审。"
+        },
+        {
+          "at": 1797670609226,
+          "phase": "draft",
+          "message": "已人工保留为独立实验草稿。"
+        },
+        {
+          "at": 1797670619231,
+          "phase": "aligned",
+          "message": "更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+        },
+        {
+          "at": 1797670619234,
+          "phase": "aligned",
+          "message": "实测已并入团队进化，已按目标重算相关题目。"
+        }
+      ],
+      "revised": {
+        "recordId": "OBS-7301",
+        "updateId": "v2",
+        "metric": "yield",
+        "unit": "%",
+        "value": 84,
+        "observedAt": 1797670594259,
+        "updatedAt": 1797670612581
+      }
+    },
+    "screens": [
+      320,
+      390,
+      1440
+    ],
+    "stageRequests": {
+      "probe": 3,
+      "benchmark": 54,
+      "team": 1,
+      "design": 1,
+      "independent": 2,
+      "propose": 2,
+      "challenge": 2,
+      "verify": 2,
+      "review": 1,
+      "ballot": 3,
+      "author": 1,
+      "dynamic": 18,
+      "retrospect": 3
+    },
+    "inferenceJobs": 4
+  },
+  "film": {
+    "record": {
+      "reading": {
+        "recordId": "OBS-7301",
+        "updateId": "v1",
+        "metric": "yield",
+        "unit": "%",
+        "value": 59,
+        "observedAt": 1797670701481,
+        "updatedAt": 1797670701491
+      },
+      "team": [
+        [
+          "P3",
+          "Spectra-Review",
+          "偏差复核",
+          "Evidence"
+        ],
+        [
+          "P2",
+          "Helix-Material",
+          "实验评审",
+          "Steps"
+        ],
+        [
+          "P1",
+          "Aurora-Plan",
+          "来源核查",
+          "Evidence"
+        ]
+      ],
+      "direction": "Evidence",
+      "selected": 1,
+      "events": [
+        {
+          "at": 1797670695314,
+          "phase": "watching",
+          "message": "已关联 ACCS #7301 · V2 · RUNNING"
+        },
+        {
+          "at": 1797670700238,
+          "phase": "watching",
+          "message": "已暂停读取和当前复盘。"
+        },
+        {
+          "at": 1797670701819,
+          "phase": "watching",
+          "message": "已恢复跟踪，正在核对最新状态。"
+        },
+        {
+          "at": 1797670701835,
+          "phase": "watching",
+          "message": "状态更新 · COMPLETED · 批次 402"
+        },
+        {
+          "at": 1797670701835,
+          "phase": "deviation",
+          "message": "收到实测 · 收率 59 %。相对预测 -26 个百分点，超出容差。未达到目标"
+        },
+        {
+          "at": 1797670701838,
+          "phase": "deviation",
+          "message": "实测已并入团队进化，已按目标重算相关题目。"
+        },
+        {
+          "at": 1797670701839,
+          "phase": "reviewing",
+          "message": "实测偏差触发独立复盘与重新分工"
+        },
+        {
+          "at": 1797670707930,
+          "phase": "planning",
+          "message": "复盘方向 · 优先核查来源"
+        },
+        {
+          "at": 1797670710866,
+          "phase": "draft",
+          "message": "已取得新候选并核对草稿，等待人工评审。"
+        },
+        {
+          "at": 1797670717820,
+          "phase": "planning",
+          "message": "研究者指定 · 优先缩短路线"
+        },
+        {
+          "at": 1797670719031,
+          "phase": "draft",
+          "message": "已取得新候选并核对草稿，等待人工评审。"
+        },
+        {
+          "at": 1797670724401,
+          "phase": "aligned",
+          "message": "更正 · 上版方案失效。收率 84 %。相对预测 -1 个百分点，在容差内。达到目标"
+        },
+        {
+          "at": 1797670724403,
+          "phase": "aligned",
+          "message": "实测已并入团队进化，已按目标重算相关题目。"
+        }
+      ],
+      "revised": {
+        "recordId": "OBS-7301",
+        "updateId": "v2",
+        "metric": "yield",
+        "unit": "%",
+        "value": 84,
+        "observedAt": 1797670701481,
+        "updatedAt": 1797670719966
+      }
+    },
+    "screens": [
+      1440
+    ],
+    "stageRequests": {
+      "probe": 3,
+      "benchmark": 54,
+      "team": 1,
+      "design": 1,
+      "independent": 2,
+      "propose": 2,
+      "challenge": 2,
+      "verify": 2,
+      "review": 1,
+      "ballot": 3,
+      "author": 1,
+      "dynamic": 15,
+      "retrospect": 3
+    },
+    "inferenceJobs": 4
+  }
+}

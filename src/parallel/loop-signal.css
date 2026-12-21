@@ -1,0 +1,21 @@
+.cl-global {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: fixed;
+  z-index: 85;
+  left: 16px;
+  bottom: 15px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #09173029;
+  color: var(--ink);
+  font-size: 12px;
+  max-width: 65vw;
+}
+.cl-global[data-attention='true'] {
+  box-shadow: 0 0 0 1px #e89f51;
+  color: var(--ink);
+}

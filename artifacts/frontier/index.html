@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自主发现 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1480/950;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:13px/1.45 system-ui;padding:8px 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+article{border:1px solid #8ab7ff33;background:#97c6fc08;padding:18px;border-radius:16px;margin:20px 0}article h2{margin:0 0 10px;font-size:16px}article ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));margin:0;padding:0;list-style:none;gap:12px}article li{display:grid;padding-left:12px;border-left:2px solid #5acebd;color:#c5d3e9}article p{max-width:none;margin:14px 0 0}.summary{color:#c3d5ea;box-shadow:inset 0 0 0 1px #5be6ca44;background:#1c3b4f55;padding:10px 16px;border-radius:12px;font-variant-numeric:tabular-nums}.summary strong{display:block;font-size:21px;color:#6ee6db}.summary span{display:block;font-size:12px}article a{display:inline-block;margin:6px 10px 0 0}article p{max-width:95ch}nav button{min-height:37px}.grid{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}.grid a{display:grid;gap:6px;margin:0;color:#cad6f2}.grid img{width:100%;border-radius:11px;border:1px solid #37618980}.grid a:hover img{border-color:#5ae9db}header a{background:#173f4d;color:#8dffee;border-color:#4dc4c47a}</style>
+</head>
+<body><main>
+<header><div><small>SYNAPSE STUDIO　/　自主发现</small><h1>一棵从资料中生长的分子知识树</h1>
+<p>Chrome 本机实录 · 资料与读数为测试样本，分子设计、结构校验和本机逆合成模型实际运行。</p></div>
+<a href="explore.html">旋转、深入与回放　↗</a></header>
+<section><video controls playsinline preload="metadata" poster="model.png" src="growth.webm" aria-label="从资料导入到第三代结构"></video>
+<nav aria-label="跳到操作"><button data-video="growth" data-at="0"><time>00:00</time>从科研空间进入</button><button data-video="growth" data-at="3"><time>00:03</time>PDF 与 CSV 混合导入</button><button data-video="growth" data-at="6"><time>00:06</time>发现方向与来源</button><button data-video="growth" data-at="8"><time>00:08</time>打开假设与分子</button><button data-video="growth" data-at="11"><time>00:11</time>衍生第二代结构</button><button data-video="growth" data-at="15"><time>00:15</time>本机路线复核</button><button data-video="growth" data-at="19"><time>00:19</time>暂停、追加资料和重开</button><button data-video="growth" data-at="25"><time>00:25</time>研究助理与历史版本</button><button data-video="growth" data-at="30"><time>00:30</time>手机与浅色主题</button><button data-video="growth" data-at="35"><time>00:35</time>自主推演至第三代</button><button data-video="growth" data-at="53"><time>00:53</time>追踪候选生长</button><button data-video="growth" data-at="62"><time>01:02</time>复核结果与立项预览</button></nav></section>
+<article><h2>同一份本机资料库的四次变化</h2><ol>
+<li><time>7 条资料 · 9 个设计</time>从模拟文献、专利和实验中识别两个方向</li>
+<li><time>2 个方向 · 13 个设计</time>对一个母体继续衍生并比较候选</li>
+<li><time>9 条资料 · 16 个设计</time>追加两条记录，出现第三个方向</li>
+<li><time>3 个方向 · 40 个设计</time>自主复核 6 个候选，新增 24 个计算结构</li>
+</ol><p>交互页重现前三个阶段。第四阶段的完整推演可在录屏中查看。预测路线和结构评分不能代替实际实验，结构去重范围为本次资料集。</p>
+<a href="import.png">资料预览</a><a href="tree.png">三维全景</a><a href="model.png">母体与候选</a><a href="new.png">增量导入</a><a href="auto.png">第三代</a><a href="mobile.png">窄屏</a></article>
+<article><h2>另一组独立测试　<small>站点立项与模拟回传</small></h2><p>导入八条示例记录，选择聚酯薄膜方向。从五个设计中复算并预筛，启动两个并行项目。实验网关和模型评审回复均为模拟数据。收到 91% 测试读数后停止追加，按上限占用 ¥250，无真实支出。</p>
+<div class="grid"><a href="consent.png"><img alt="01　授权与建议指标" src="consent.png">01　授权与建议指标</a><a href="tracking.png"><img alt="02　两份待审草稿" src="tracking.png">02　两份待审草稿</a><a href="achieved.png"><img alt="03　达到停止目标" src="achieved.png">03　达到停止目标</a><a href="reading.png"><img alt="04　回传与来源核对" src="reading.png">04　回传与来源核对</a></div></article><footer><p>没有提交真实企业实验或控制设备。</p><div><a href="explore.html">交互体验</a><a href="verification.json">验收记录</a></div></footer></main><script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+let part='growth';
+function show(){
+ const current=chapters.filter(b=>b.dataset.video===part&&Number(b.dataset.at)<=video.currentTime).at(-1);
+ chapters.forEach(b=>b.setAttribute('aria-current',String(b===current)));
+}
+function play(button){
+ const next=button.dataset.video;
+ if(next!==part){part=next;video.src=part+'.webm';video.removeAttribute('poster')}
+ video.currentTime=Number(button.dataset.at);
+ if(matchMedia('(max-width:900px)').matches)video.scrollIntoView({block:'start'});
+ video.play().catch(()=>{});show();
+}
+chapters.forEach(b=>b.onclick=()=>play(b));
+
+video.addEventListener('timeupdate',show);show();
+</script></body></html>

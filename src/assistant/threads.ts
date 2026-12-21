@@ -14,6 +14,8 @@ export type Turn = {
   chunk?: string;
   problem?: string;
   receipt?: string;
+  /** Form discussions live only in this window. Do not persist or forward them. */
+  privateReview?: boolean;
 };
 export interface Thread {
   id: string;
@@ -38,7 +40,7 @@ export function storeThreads(threads: Thread[]) {
   try {
     const data = threads.slice(0, limit).map((thread) =>
       thread.turns
-        .filter((t) => t.answer || t.problem)
+        .filter((t) => !t.privateReview && (t.answer || t.problem))
         .slice(-40)
         .map((t) => ({
           question: t.question,
@@ -91,7 +93,7 @@ export function remember(threads: Thread[], turns: Turn[]) {
 }
 export function memoryOf(turns: Turn[]) {
   return turns
-    .filter((t) => t.answer)
+    .filter((t) => !t.privateReview && t.answer)
     .slice(-5)
     .map((t) =>
       [t.source, '用户 ' + t.question, '助理 ' + textOf(t.answer!).slice(0, 600), t.receipt ?? ''].join('\n'),

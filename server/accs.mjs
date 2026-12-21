@@ -31,7 +31,13 @@ function settings(env) {
   const token = env.SYNAPSE_ACCS_TOKEN?.trim() || '';
   const scheme = env.SYNAPSE_ACCS_AUTH_SCHEME?.trim() || 'Bearer';
   const timeout = Number(env.SYNAPSE_ACCS_TIMEOUT_MS?.trim() || '15000');
-  if (!['Bearer', 'Token'].includes(scheme) || !Number.isSafeInteger(timeout) || timeout < 1 || timeout > 60000) return;
+  if (
+    !['Bearer', 'Token'].includes(scheme) ||
+    !Number.isSafeInteger(timeout) ||
+    timeout < 1 ||
+    timeout > 60000
+  )
+    return;
   if (!token && env.SYNAPSE_ACCS_ALLOW_ANONYMOUS !== '1') return;
   if (token && !/^[\x21-\x7e]{1,8192}$/.test(token)) return;
   return { origin: url.origin, authorization: token ? scheme + ' ' + token : undefined, token, timeout };
@@ -41,8 +47,17 @@ export function accsConfigured(env = process.env) {
   return Boolean(settings(env));
 }
 
+export function monitorConfigured(env = process.env) {
+  return accsConfigured(env) && !!monitorPolicy(env, '1').route;
+}
 class Invalid extends Error {}
 class TooLarge extends Error {}
+class UpstreamError extends Error {
+  constructor(status) {
+    super('ACCS unavailable');
+    this.status = status;
+  }
+}
 
 async function readJson(stream, limit) {
   const chunks = [];
@@ -59,7 +74,11 @@ async function readJson(stream, limit) {
 function targetFor(path, raw) {
   if (path === root + '/experiments') {
     const query = new URLSearchParams(raw);
-    if ([...query.keys()].some((key) => !['current', 'pageSize'].includes(key) || query.getAll(key).length !== 1))
+    if (
+      [...query.keys()].some(
+        (key) => !['current', 'pageSize'].includes(key) || query.getAll(key).length !== 1,
+      )
+    )
       throw new Invalid();
     const current = query.get('current') ?? '1',
       pageSize = query.get('pageSize') ?? '10';
@@ -74,11 +93,14 @@ function targetFor(path, raw) {
   if (raw) throw new Invalid();
   const fixed = endpoints.get(path);
   if (fixed) return [...fixed, path.slice(root.length + 1)];
-  const match = /^\/__synapse\/accs\/experiments\/([1-9]\d{0,15})(?:\/(steps|files|status))?$/.exec(path);
+  const match = /^\/__synapse\/accs\/experiments\/([1-9]\d{0,15})(?:\/(steps|files|status|monitor))?$/.exec(
+    path,
+  );
   if (!match || !Number.isSafeInteger(Number(match[1]))) return;
   const [, id, resource = 'detail'] = match;
   const routes = {
     detail: 'experiment/' + id + '/',
+    monitor: 'experiment/' + id + '/',
     steps: 'experiment/step_traverse/?experiment_id=' + id,
     files: 'experiment_file/?experiment_id=' + id,
     status: 'latest_step_status/?experiment_id=' + id,
@@ -145,7 +167,8 @@ function projected(data, resource, config, requestedId) {
     return value;
   }
   const field = (value, limit = 256) => {
-    if (typeof value !== 'string' || !value.trim() || value.length > limit || !scalar(value)) throw new Invalid();
+    if (typeof value !== 'string' || !value.trim() || value.length > limit || !scalar(value))
+      throw new Invalid();
     return value;
   };
   function pick(item, keys) {
@@ -201,7 +224,8 @@ function projected(data, resource, config, requestedId) {
           'child_type',
         ]);
         if (meta.schema != null) safe.schema = properties(meta.schema, depth + 1);
-        if (meta.options != null) safe.options = rows(meta.options, 500).map((o) => pick(o, ['label', 'value']));
+        if (meta.options != null)
+          safe.options = rows(meta.options, 500).map((o) => pick(o, ['label', 'value']));
         if (meta.display_condition != null)
           safe.display_condition = pick(meta.display_condition, ['property', 'value']);
         for (const key of ['default', 'value'])
@@ -217,7 +241,8 @@ function projected(data, resource, config, requestedId) {
       id: id(item.id),
       ...pick(item, ['type', 'label', 'parentNode', 'moduleNodeId', 'isParent', 'expandParent']),
     };
-    for (const key of ['position', 'computedPosition']) if (item[key] != null) out[key] = pick(item[key], ['x', 'y']);
+    for (const key of ['position', 'computedPosition'])
+      if (item[key] != null) out[key] = pick(item[key], ['x', 'y']);
     if (item.dimensions != null) out.dimensions = pick(item.dimensions, ['width', 'height']);
     const d = item.data;
     out.data = pick(d, [
@@ -301,6 +326,409 @@ function projected(data, resource, config, requestedId) {
   const items = rows(data.data);
   if (data.total < items.length) throw new Invalid();
   return { success: true, total: data.total, data: items.map(mapper) };
+}
+
+// The supplied ACCS catalogue documents status fields, not a measurement
+// endpoint. This opt-in adapter never infers observations from workflow inputs,
+// material quantities, scheduling, attachments or the number of steps.
+const resultFields = {
+  rows: 'data',
+  experimentId: 'experiment_id',
+  code: 'experiment_code',
+  version: 'current_version',
+  batchId: 'batch_id',
+  recordId: 'id',
+  updateId: 'update_id',
+  metric: 'metric',
+  unit: 'unit',
+  value: 'value',
+  observedAt: 'observed_at',
+  updatedAt: 'updated_at',
+  forecastValue: 'forecast_value',
+  forecastAt: 'forecast_at',
+  tolerance: 'tolerance',
+  source: 'forecast_source',
+};
+const forecastFields = {
+  rows: 'forecasts',
+  metric: 'metric',
+  unit: 'unit',
+  value: 'value',
+  forecastAt: 'forecast_at',
+  tolerance: 'tolerance',
+  source: 'source',
+};
+const metricUnits = { yield: '%', purity: '%', duration: 'min', cost: 'CNY' };
+const pendingStates = new Set([
+  'DRAFT',
+  'AVAILABLE',
+  'PENDING',
+  'CREATED',
+  'QUEUED',
+  'SCHEDULING',
+  'SCHEDULED',
+  'READY',
+  'RUNNING',
+  'EXECUTING',
+  'PAUSED',
+  'WAITING',
+  'IN_PROGRESS',
+]);
+const rejectedStates = new Set([
+  'UNKNOWN',
+  'FAILED',
+  'ERROR',
+  'ABORTED',
+  'CANCELLED',
+  'CANCELED',
+  'STOPPED',
+  'DELETED',
+  'REJECTED',
+  'INVALID',
+  'SKIPPED',
+  'TIMEOUT',
+]);
+const finalStates = new Set([
+  'COMPLETED',
+  'COMPLETE',
+  'DONE',
+  'FINISHED',
+  'SUCCESS',
+  'SUCCEEDED',
+  'CONFIRMED',
+  'VERIFIED',
+]);
+function statusLabel(value, terminals) {
+  if (typeof value !== 'string') return 'UNKNOWN';
+  const code = value.trim().toUpperCase();
+  return [pendingStates, rejectedStates, finalStates, terminals].some((s) => s.has(code)) ? code : 'UNKNOWN';
+}
+function fieldPaths(raw, defaults) {
+  if (!raw) return defaults;
+  if (raw.length > 4096) throw new Invalid();
+  const parsed = JSON.parse(raw);
+  if (!record(parsed)) throw new Invalid();
+  for (const [key, path] of Object.entries(parsed)) {
+    if (
+      !Object.hasOwn(defaults, key) ||
+      typeof path !== 'string' ||
+      path.length > 160 ||
+      !/^[a-zA-Z_][a-zA-Z_0-9]*(?:\.[a-zA-Z_][a-zA-Z_0-9]*){0,5}$/.test(path) ||
+      path.split('.').some((segment) => sensitiveKey.test(segment))
+    )
+      throw new Invalid();
+  }
+  const fields = { ...defaults, ...parsed };
+  if (new Set(Object.values(fields)).size !== Object.keys(fields).length) throw new Invalid();
+  return fields;
+}
+function readField(item, path) {
+  for (const k of path.split('.')) {
+    if (!record(item) || !Object.hasOwn(item, k)) return;
+    item = item[k];
+  }
+  return item;
+}
+function resultPath(template, id) {
+  if (!template) return;
+  // One integer substitution, as a path segment or as the whole query value.
+  // Accept no URL, escape sequences, extra queries or traversal segments.
+  const [path, query, ...extra] = template.split('?');
+  if (
+    extra.length ||
+    template.length > 512 ||
+    template.split('{id}').length !== 2 ||
+    !/^\/base-api\/(?:[A-Za-z0-9_-]+|\{id\})(?:\/(?:[A-Za-z0-9_-]+|\{id\}))*\/?$/.test(path) ||
+    /\/(?:run|execute|start|dispatch|save|delete|create|update|cancel|approve|stop|submit)(?:\/|$)/i.test(
+      path,
+    ) ||
+    (query !== undefined &&
+      (!/^[A-Za-z_][A-Za-z0-9_]{0,50}=\{id\}$/.test(query) || sensitiveKey.test(query.split('=')[0])))
+  )
+    throw new Invalid();
+  return template.replace('{id}', id);
+}
+const zone = /^[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)$/;
+function monitorPolicy(env, id) {
+  const offset = env.SYNAPSE_ACCS_UTC_OFFSET?.trim() || '+08:00';
+  const terminals = new Set(
+    (env.SYNAPSE_ACCS_COMPLETED_STATUSES?.trim() || 'COMPLETED')
+      .split(',')
+      .map((v) => v.trim().toUpperCase()),
+  );
+  try {
+    if (
+      !zone.test(offset) ||
+      terminals.size > 16 ||
+      [...terminals].some(
+        (k) => !/^[A-Z][A-Z0-9_]{0,39}$/.test(k) || pendingStates.has(k) || rejectedStates.has(k),
+      )
+    )
+      throw new Invalid();
+    const route = resultPath(env.SYNAPSE_ACCS_RESULT_PATH?.trim(), id);
+    const fields = fieldPaths(env.SYNAPSE_ACCS_RESULT_FIELDS?.trim(), resultFields);
+    const plan = env.SYNAPSE_ACCS_FORECAST_FIELDS?.trim();
+    return { offset, terminals, route, fields, plans: plan ? fieldPaths(plan, forecastFields) : undefined };
+  } catch {
+    return { invalid: true, offset: zone.test(offset) ? offset : '', terminals: new Set() };
+  }
+}
+// Accept only epoch milliseconds or explicit calendar timestamps. Never let
+// the developer machine's local timezone change an ACCS observation time.
+function timestamp(raw, offset) {
+  if (Number.isSafeInteger(raw)) return raw >= 1e11 && raw <= Date.now() ? raw : null;
+  if (typeof raw !== 'string') return null;
+  const m = /^(\d{4}-\d\d-\d\d)[ T]((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?)(Z|[+-]\d\d:\d\d)?$/.exec(
+    raw,
+  );
+  if (!m) return null;
+  const [, day, time, tz = offset] = m;
+  const date = Date.parse(day + 'T00:00:00Z');
+  if (
+    (tz !== 'Z' && !zone.test(tz)) ||
+    !Number.isFinite(date) ||
+    new Date(date).toISOString().slice(0, 10) !== day
+  )
+    return null;
+  const at = Date.parse(day + 'T' + time + tz);
+  return at > 0 && at <= Date.now() ? at : null;
+}
+function positiveId(value) {
+  if (typeof value === 'string' && !/^[1-9]\d{0,15}$/.test(value)) return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  return Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+}
+function identifier(value, config, limit = 96, display = false) {
+  const text = Number.isSafeInteger(value) && value > 0 ? String(value) : value;
+  if (
+    typeof text !== 'string' ||
+    text.length > limit ||
+    !text ||
+    text !== text.trim() ||
+    sensitiveText.test(text) ||
+    /(?:^|[^a-z])(?:sk-[\w-]{10,}|bearer |token |password|api[_-]?key)/i.test(text) ||
+    (config.token && text.includes(config.token))
+  )
+    return null;
+  const allowed = display ? /^[\p{L}\p{N}][\p{L}\p{N} ._()（）·#-]*$/u : /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/;
+  return allowed.test(text) ? text : null;
+}
+function numeric(value, unit) {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= (unit === '%' ? 100 : Number.MAX_SAFE_INTEGER)
+  );
+}
+function evidenceRows(value, path, limit) {
+  if (
+    !record(value) ||
+    (value.success !== undefined && value.success !== true) ||
+    value.error ||
+    value.is_deleted
+  )
+    throw new Invalid();
+  const data = rows(readField(value, path), limit);
+  if (value.total !== undefined && value.total !== data.length) throw new Invalid();
+  return data;
+}
+function matchesExperiment(row, snapshot, get, required) {
+  const pairs = [
+    ['experimentId', snapshot.experimentId, positiveId],
+    ['version', snapshot.version, positiveId],
+    ['code', snapshot.code, (v) => v],
+    [
+      'batchId',
+      snapshot.batchId,
+      (v) => (typeof v === 'string' || Number.isSafeInteger(v) ? String(v) : null),
+    ],
+  ];
+  return pairs.every(([k, expected, parse]) => {
+    const v = get(row, k);
+    return (!required && v === undefined) || parse(v) === expected;
+  });
+}
+function stepStatuses(data, snapshot, config, policy) {
+  if (
+    !record(data) ||
+    (data.success !== undefined && data.success !== true) ||
+    data.error ||
+    !Number.isSafeInteger(data.total) ||
+    data.total < 0
+  )
+    throw new Invalid();
+  const items = rows(data.data, 500);
+  if (items.length > data.total) throw new Invalid();
+  const steps = [];
+  let contradictory = false;
+  for (const item of items) {
+    if (!matchesExperiment(item, snapshot, (r, k) => r[resultFields[k]], false)) throw new Invalid();
+    const status = statusLabel(item.status ?? item.step_status, policy.terminals);
+    if (
+      snapshot.terminal &&
+      (pendingStates.has(status) || (rejectedStates.has(status) && !['SKIPPED', 'UNKNOWN'].includes(status)))
+    )
+      contradictory = true;
+    const id = identifier(item.step_id ?? item.node_id ?? item.id, config, 128);
+    const name = identifier(item.step_name ?? item.name ?? item.node?.name, config, 80, true);
+    const code = identifier(item.step_code ?? item.code ?? item.node?.code, config, 80);
+    if (id && name && code && status !== 'UNKNOWN') steps.push({ id, name, code, status });
+  }
+  if (new Set(steps.map((s) => s.id)).size !== steps.length) throw new Invalid();
+  snapshot.steps = steps;
+  snapshot.stepTotal = data.total;
+  return contradictory;
+}
+function readForecast(item, fields, config, offset, attached = false) {
+  const get = (k) => readField(item, fields[k]);
+  const metric = get('metric'),
+    unit = get('unit'),
+    value = get(attached ? 'forecastValue' : 'value'),
+    tolerance = get('tolerance');
+  const forecastAt = timestamp(get('forecastAt'), offset),
+    source = identifier(get('source'), config, 80, true);
+  if (
+    typeof metric !== 'string' ||
+    !Object.hasOwn(metricUnits, metric) ||
+    metricUnits[metric] !== unit ||
+    !numeric(value, unit) ||
+    !numeric(tolerance, unit) ||
+    !forecastAt ||
+    !source ||
+    item.is_deleted
+  )
+    return;
+  return { metric, unit, value, tolerance, forecastAt, source };
+}
+function acceptedForecasts(candidates, snapshot) {
+  const forecasts = [];
+  for (const metric of Object.keys(metricUnits)) {
+    const list = candidates.filter((x) => x?.metric === metric);
+    const first = list[0];
+    if (!first || list.some((v) => JSON.stringify(v) !== JSON.stringify(first))) continue;
+    if (snapshot.completedAt !== null && first.forecastAt >= snapshot.completedAt) continue;
+    if (snapshot.results.some((v) => v.metric === metric && first.forecastAt >= v.observedAt)) continue;
+    forecasts.push(first);
+  }
+  return forecasts;
+}
+function confirmedReadings(data, snapshot, policy, config, candidates, executedAt) {
+  const { fields, offset } = policy;
+  const items = evidenceRows(data, fields.rows, 256);
+  const ids = new Map(),
+    updates = new Set(),
+    times = new Set(),
+    results = [],
+    forecasts = [];
+  for (const item of items) {
+    const get = (row, key) => readField(row, fields[key]);
+    const field = (k) => get(item, k);
+    const recordId = identifier(field('recordId'), config),
+      updateId = identifier(field('updateId'), config);
+    const metric = field('metric'),
+      unit = field('unit'),
+      value = field('value');
+    const observedAt = timestamp(field('observedAt'), offset),
+      updatedAt = timestamp(field('updatedAt'), offset);
+    if (
+      !matchesExperiment(item, snapshot, get, true) ||
+      item.is_deleted ||
+      item.is_prediction ||
+      item.predicted === true ||
+      (item.status !== undefined && !policy.terminals.has(statusLabel(item.status, policy.terminals))) ||
+      !recordId ||
+      !updateId ||
+      typeof metric !== 'string' ||
+      !Object.hasOwn(metricUnits, metric) ||
+      metricUnits[metric] !== unit ||
+      !numeric(value, unit) ||
+      !observedAt ||
+      !updatedAt ||
+      updatedAt < observedAt ||
+      (executedAt && observedAt < executedAt) ||
+      (ids.has(recordId) && ids.get(recordId) !== metric) ||
+      updates.has(recordId + '|' + updateId) ||
+      times.has(recordId + '|' + updatedAt)
+    )
+      throw new Invalid();
+    ids.set(recordId, metric);
+    updates.add(recordId + '|' + updateId);
+    times.add(recordId + '|' + updatedAt);
+    results.push({ recordId, updateId, metric, unit, value, observedAt, updatedAt });
+    forecasts.push(readForecast(item, fields, config, offset, true));
+  }
+  candidates.push(...forecasts);
+  return results.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+async function monitor(id, detail, request, config, env) {
+  if (
+    !record(detail) ||
+    (detail.success !== undefined && detail.success !== true) ||
+    detail.error ||
+    positiveId(detail.id) !== Number(id) ||
+    detail.is_deleted
+  )
+    throw new Invalid();
+  const policy = monitorPolicy(env, id),
+    { offset, terminals } = policy;
+  const status = statusLabel(detail.status, terminals);
+  const snapshot = {
+    experimentId: Number(id),
+    code: identifier(detail.code, config),
+    version: positiveId(detail.current_version),
+    batchId: identifier(detail.batch_id, config),
+    status,
+    terminal: terminals.has(status),
+    completedAt: timestamp(detail.completed_at, offset),
+    updatedAt: timestamp(detail.updated_at, offset),
+    stepTotal: null,
+    steps: [],
+    forecasts: [],
+    results: [],
+    resultState: 'unavailable',
+  };
+  const candidates = [];
+  if (policy.plans) {
+    try {
+      const plans = rows(readField(detail, policy.plans.rows), 64);
+      for (const plan of plans) {
+        if (matchesExperiment(plan, snapshot, (r, k) => r[resultFields[k]], false))
+          candidates.push(readForecast(plan, policy.plans, config, offset));
+      }
+    } catch {
+      /* Absent or invalid forecasts must not stand in for predictions. */
+    }
+  }
+  let stepFailure;
+  try {
+    const states = await request('/base-api/experiment/latest_step_status/?experiment_id=' + id);
+    if (stepStatuses(states, snapshot, config, policy)) stepFailure = 'mismatch';
+  } catch (error) {
+    stepFailure = error instanceof Invalid ? 'mismatch' : 'unavailable';
+  }
+  if (policy.invalid) snapshot.resultState = 'invalid-config';
+  else if (!policy.route) snapshot.resultState = 'unconfigured';
+  else if (stepFailure) snapshot.resultState = stepFailure;
+  else if (!snapshot.terminal)
+    snapshot.resultState = pendingStates.has(status) && !detail.completed_at ? 'pending' : 'mismatch';
+  else if (!snapshot.code || !snapshot.version || !snapshot.batchId || !snapshot.completedAt)
+    snapshot.resultState = 'mismatch';
+  else {
+    const executedAt = timestamp(detail.executed_at, offset);
+    if (detail.executed_at != null && (!executedAt || executedAt > snapshot.completedAt))
+      snapshot.resultState = 'mismatch';
+    else
+      try {
+        const response = await request(policy.route);
+        snapshot.results = confirmedReadings(response, snapshot, policy, config, candidates, executedAt);
+        snapshot.resultState = snapshot.results.length ? 'ready' : 'empty';
+      } catch (error) {
+        snapshot.resultState = error instanceof Invalid ? 'mismatch' : 'unavailable';
+      }
+  }
+  snapshot.forecasts = acceptedForecasts(candidates, snapshot);
+  return snapshot;
 }
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -419,8 +847,11 @@ export default function accs({ env = process.env, fetchImpl = globalThis.fetch }
       const stop = () => controller.abort();
       const timer = setTimeout(stop, config.timeout);
       res.once('close', stop);
-      try {
-        const remote = await fetchImpl(config.origin + route, {
+      async function request(path) {
+        controller.signal.throwIfAborted();
+        const url = new URL(config.origin + path);
+        if (url.origin !== config.origin || !url.pathname.startsWith('/base-api/')) throw new Invalid();
+        const remote = await fetchImpl(url.href, {
           method,
           headers,
           body,
@@ -431,24 +862,38 @@ export default function accs({ env = process.env, fetchImpl = globalThis.fetch }
         });
         if (!remote.ok || remote.redirected) {
           await remote.body?.cancel();
-          if (remote.status === 401 || remote.status === 403)
-            return fail(remote.status, 'ACCS 拒绝访问，请联系管理员核对授权。');
-          if (remote.status === 429) return fail(429, 'ACCS 服务繁忙，请稍后重试。');
-          return fail(502, 'ACCS 未能处理该请求。');
+          throw new UpstreamError(remote.status);
         }
         if (
           !remote.body ||
           !jsonType.test(remote.headers.get('content-type') ?? '') ||
           Number(remote.headers.get('content-length')) > maxOutput
-        )
-          throw new Invalid();
-        const data = projected(await readJson(remote.body, maxOutput), resource, config, id);
+        ) {
+          await remote.body?.cancel();
+          throw new UpstreamError(502);
+        }
+        const data = await readJson(remote.body, maxOutput);
         controller.signal.throwIfAborted();
+        return data;
+      }
+      try {
+        const value = await request(route);
+        const data =
+          resource === 'monitor'
+            ? await monitor(id, value, request, config, env)
+            : projected(value, resource, config, id);
         return reply(200, data);
-      } catch {
+      } catch (error) {
         const timeout = controller.signal.aborted;
         controller.abort();
-        return timeout ? fail(504, 'ACCS 请求超时，请稍后重试。') : fail(502, 'ACCS 暂不可用或响应格式不符。');
+        if (error instanceof UpstreamError) {
+          if (error.status === 401 || error.status === 403)
+            return fail(error.status, 'ACCS 拒绝访问，请联系管理员核对授权。');
+          if (error.status === 429) return fail(429, 'ACCS 服务繁忙，请稍后重试。');
+        }
+        return timeout
+          ? fail(504, 'ACCS 请求超时，请稍后重试。')
+          : fail(502, 'ACCS 暂不可用或响应格式不符。');
       } finally {
         clearTimeout(timer);
         res.off('close', stop);

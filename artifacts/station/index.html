@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务器值守 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1536/978;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:inherit;padding:clamp(6px,0.8vw,11px) 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+article{border:1px solid #8ab7ff33;background:#97c6fc08;padding:18px;border-radius:16px;margin:20px 0}article h2{margin:0 0 10px;font-size:16px}article ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));margin:0;padding:0;list-style:none;gap:12px}article li{display:grid;padding-left:12px;border-left:2px solid #5acebd;color:#c5d3e9}article p{max-width:none;margin:14px 0 0}</style>
+</head>
+<body><main>
+<header><div><small>SYNAPSE STUDIO　/　服务器值守</small><h1>关掉浏览器后，研究进行到了哪一步？</h1>
+<p>Chrome 实机录屏 · 真实本机逆合成与离线检索 · ACCS、双模型评审和通知网关使用本地测试服务</p></div><a href="enroll.webm">观看关页前的实验接入 ↗</a></header>
+<section><video controls playsinline preload="metadata" src="return.webm" poster="17-decision.png" aria-label="服务器重启后值守工作台操作录屏"></video>
+<nav aria-label="跳到录屏章节"><button data-at="0"><time>00:00</time>重开浏览器，查看草稿</button>
+<button data-at="3"><time>00:03</time>历史快照与回放</button>
+<button data-at="8"><time>00:08</time>核对站内通知</button>
+<button data-at="12"><time>00:12</time>窄屏与更正前后</button>
+<button data-at="20"><time>00:20</time>修订旧读数，撤回草稿</button>
+<button data-at="23"><time>00:23</time>关联第二轮实验</button>
+<button data-at="26"><time>00:26</time>模型分歧，人工裁决</button>
+<button data-at="33"><time>00:33</time>展开实验轨迹</button>
+<button data-at="36"><time>00:36</time>浅色视图与编排交接</button></nav></section>
+<article><h2>浏览器关闭期间收到的网关事件　<small>UTC +8</small></h2><ol><li><time>17:58:05 · 0619D958</time>收到偏差通知</li><li><time>17:58:05 · 203332D8</time>收到偏差通知</li><li><time>17:58:08 · 0619D958</time>评审草稿已生成</li><li><time>17:58:11 · 203332D8</time>评审草稿已生成</li></ol><p>前后两段录屏来自同一临时浏览器配置。中间关闭了整个浏览器，工作台服务重启两次。记录来自本机测试网关，未向企业发送消息。更正后，实验 7301 的实测回到容差内，实验 7302 的方案保持独立。下一轮 7303 由研究者裁决。</p></article>
+<footer><p>投产前仍需核实 ACCS 实测字段、网关配置与 Windows 无人登录运行情况。</p>
+<div><a href="17-decision.png">三维裁决</a><a href="21-close-up.png">跨轮回看</a><a href="13-mobile.png">手机布局</a><a href="16-draft.png">独立草稿</a><a href="verification.json">验收数据</a></div></footer></main><script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+function show(){
+ const index=chapters.filter(b=>Number(b.dataset.at)<=video.currentTime).length-1;
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(index===i)));
+}
+chapters.forEach(button=>button.addEventListener('click',()=>{
+ video.currentTime=Number(button.dataset.at);
+ if(matchMedia('(max-width:900px)').matches)video.scrollIntoView({block:'start'});
+ video.play().catch(()=>{});
+ show();
+}));
+video.addEventListener('timeupdate',show);
+show();
+</script>
+</body></html>

@@ -1,10 +1,13 @@
 import { create } from 'zustand';
+import { swapEditingContext } from '../assistant/continuity';
+import { checkpoint } from '../research-lens/history-revisions';
 import { attachEvidence } from '../evidence/record';
 import type { EvidenceBundle } from '../evidence/types';
 import { assertWorkflowCapacity, emptyWorkflow, importWorkflow, serializeWorkflow } from './adapter';
 import { createBoundaryNode, createOperationNode, createPlatformNode } from './catalog';
 import { assertExperimentBytes, createExperimentSerializer, DRAFTS_KEY, emptyExperiment, readDraftLibrary, restoreExperiment, writeDraftLibrary, type ExperimentMetadata, type ExperimentRecord } from './experiment';
 import type { ManualStockEntry } from './materials';
+import type { ReviewedEdit } from './experiment';
 import { routeLinksMatch } from './route-link';
 import { connectionError } from './validation';
 import type { SavedWorkflowTemplate, WorkflowDocument, WorkflowNodeData, WorkflowRouteLink } from './types';
@@ -47,6 +50,7 @@ interface WorkflowState extends ExperimentRecord {
   undo: () => void;
   redo: () => void;
   saveDraft: () => string | null;
+  submitReviewed: (expected: ExperimentRecord, edit: ReviewedEdit) => string | null;
   saveEvidence: (expected: WorkflowDocument, evidence: EvidenceBundle) => string | null;
   saveTemplate: (name: string) => string | null;
   deleteTemplate: (id: string) => void;
@@ -93,7 +97,8 @@ export function createWorkflowStore(storage?: StorageLike) {
       knownLibrary = storage.getItem(DRAFTS_KEY);
       const library = readDraftLibrary(storage, knownLibrary);
       drafts = library.drafts;
-      const active = drafts.find(({ document }) => document.id === library.activeId) ?? drafts[0];
+      // A background archive may have added drafts before the user opened any.
+      const active = library.activeId ? drafts.find(({ document }) => document.id === library.activeId) ?? drafts[0] : undefined;
       if (active) { initial = active; initialSaved = active.document.updatedAt; }
       storageMessage = library.message;
     } catch { storageMessage = '本地草稿无法恢复。你仍可载入已有模板或导入 JSON。'; }
@@ -107,6 +112,7 @@ export function createWorkflowStore(storage?: StorageLike) {
     const serialize = createExperimentSerializer();
     let observedDrafts = drafts;
     let lastPersisted = initialSaved ? initial : undefined;
+    let lastCheckpoint = 0;
     let normalizedLastPersisted: string | undefined;
     const rememberPersisted = (record: ExperimentRecord) => {
       lastPersisted = record;
@@ -141,9 +147,9 @@ export function createWorkflowStore(storage?: StorageLike) {
       assertWorkflowCapacity(record.document.nodes, record.document.edges);
       assertExperimentBytes(serialize(record).bytes);
     };
-    const editRecord = (record: ExperimentRecord, history?: Pick<WorkflowState, 'past' | 'future'>): string | null => {
+    const editRecord = (record: ExperimentRecord, history?: Pick<WorkflowState, 'past' | 'future'>, atomic = false): string | null => {
       try { checkCapacity(record); }
-      catch (error) { return report(errorMessage(error)); }
+      catch (error) { return atomic ? errorMessage(error) : report(errorMessage(error)); }
       let library = get().drafts;
       let error: string | null;
       try {
@@ -156,12 +162,41 @@ export function createWorkflowStore(storage?: StorageLike) {
         else {
           const next = upsert(library, record);
           error = write(next, record.document.id);
-          if (!error) { library = next; rememberPersisted(record); }
+          if (!error) {
+            library = next;
+            rememberPersisted(record);
+            // Never write an experiment for each keystroke into the timeline.
+            // Preserve the state before a group of edits or a confirmed action.
+            if (saved && saved.document !== record.document && (atomic || Date.now() - lastCheckpoint > 30000)) {
+              checkpoint(storage, saved);
+              lastCheckpoint = Date.now();
+            }
+            if (atomic || saved?.document === record.document) checkpoint(storage, record);
+          }
         }
       }
       catch { error = '本地草稿库暂不可读，请导出 JSON 保留实验。'; }
+      // The assistant owns a separate, retryable preview. Do not replace a
+      // manually edited record, its undo history or its status on failure.
+      if (atomic && error) return error === newerDraftMessage
+        ? '另一页面已更新此实验。请重新打开最新草稿后再核对。'
+        : '本地存储不可用，请检查浏览器空间和权限后重试。';
       set({ ...record, ...history, drafts: library, lastSavedAt: error ? null : record.document.updatedAt, hasUnsavedChanges: !!error, storageMessage: error ?? '' });
       return error;
+    };
+    // Basic information is outside graph undo. Keep its title when
+    // undoing graph changes, up to the preceding explicit graph rename.
+    const metadataHistory = (name: string) => {
+      const { document, past, future } = get();
+      if (name === document.name) return;
+      function retitle(stack: WorkflowDocument[]) {
+        let active = true;
+        return stack.map(item => {
+          active = active && item.name === document.name;
+          return active ? { ...item, name } : item;
+        });
+      }
+      return { past: retitle([...past].reverse()).reverse(), future: retitle(future) };
     };
     const commit = (document: WorkflowDocument): string | null => {
       const record = activeRecord();
@@ -171,6 +206,7 @@ export function createWorkflowStore(storage?: StorageLike) {
     };
     const activate = (record: ExperimentRecord, library: ExperimentRecord[], message = '') => {
       rememberPersisted(record);
+      lastCheckpoint = 0;
       set({
         ...record, drafts: library, lastSavedAt: record.document.updatedAt, hasUnsavedChanges: false, storageMessage: message, previewLayout: undefined,
         past: [], future: [], selectedNodeId: null, selectedEdgeId: null,
@@ -250,7 +286,9 @@ export function createWorkflowStore(storage?: StorageLike) {
           }
           if (routeLinksMatch(draft.document.route, route)) return get().openDraft(id);
           const document = { ...workflowWithoutMappings(draft.document), route: structuredClone(route), updatedAt: new Date().toISOString() };
-          return saveNew({ ...draft, document }, library);
+          const error = saveNew({ ...draft, document }, library);
+          if (!error) checkpoint(storage, draft);
+          return error;
         } catch (error) { return report(errorMessage(error)); }
       },
       applyTemplate: (template) => {
@@ -270,7 +308,7 @@ export function createWorkflowStore(storage?: StorageLike) {
         const record = activeRecord();
         const timestamp = new Date().toISOString();
         const name = patch.name ?? record.document.name;
-        return editRecord({ ...record, document: { ...record.document, name, updatedAt: timestamp }, metadata: { ...record.metadata, ...patch, name, updatedAt: timestamp } });
+        return editRecord({ ...record, document: { ...record.document, name, updatedAt: timestamp }, metadata: { ...record.metadata, ...patch, name, updatedAt: timestamp } }, metadataHistory(name));
       },
       setManualStock: (id, entry) => {
         const record = activeRecord();
@@ -400,9 +438,46 @@ export function createWorkflowStore(storage?: StorageLike) {
         if (get().document === next) set({ selectedNodeId: null, selectedEdgeId: null });
       },
       saveDraft: () => editRecord(activeRecord()),
+      submitReviewed: (expected, edit) => {
+        const record = activeRecord();
+        if (record.document !== expected.document || record.metadata !== expected.metadata || record.stocks !== expected.stocks)
+          return '当前草稿已变化，请重新核对。';
+        const updatedAt = new Date().toISOString();
+        const document = { ...record.document, updatedAt };
+        if (edit.kind === 'parameters') {
+          const node = document.nodes.find(n => n.id === edit.nodeId && n.data.kind === 'operation');
+          if (!node || get().selectedNodeId !== node.id) return '已切换操作，请重新核对。';
+          if (edit.link?.reactionId && !document.route?.reactions.some(r => r.id === edit.link?.reactionId))
+            return '原关联反应不存在，请重新核对。';
+          const data = { ...node.data, parameters: edit.parameters };
+          if (edit.link) data.reactionId = edit.link.reactionId;
+          document.nodes = document.nodes.map(n => n === node ? { ...node, data } : n);
+          return editRecord({ ...record, document }, { past: [...get().past, record.document].slice(-60), future: [] }, true);
+        }
+        if (edit.kind === 'basic') {
+          const metadata = { ...record.metadata, ...edit.patch, updatedAt };
+          return editRecord({ ...record, metadata, document: { ...document, name: metadata.name } }, metadataHistory(metadata.name), true);
+        }
+        if (edit.kind === 'stocks') {
+          const stocks = { ...record.stocks };
+          for (const [id, item] of Object.entries(edit.stocks)) {
+            if (record.stocks[id] !== item) stocks[id] = { ...item, updatedAt };
+          }
+          return editRecord({ ...record, stocks, document }, undefined, true);
+        }
+        return editRecord(record, undefined, true);
+      },
       saveEvidence: (expected, evidence) => {
         if (get().document !== expected) return '评审草稿已更改，请核对来源后重试。';
-        try { return commit(attachEvidence(expected, evidence)); }
+        try {
+          const previous = activeRecord();
+          const error = commit(attachEvidence(expected, evidence));
+          if (!error) {
+            checkpoint(storage, previous);
+            checkpoint(storage, activeRecord());
+          }
+          return error;
+        }
         catch (error) { return errorMessage(error); }
       },
       saveTemplate: (name) => {
@@ -426,3 +501,6 @@ function browserStorage(): StorageLike | undefined {
   try { return typeof window !== 'undefined' ? window.localStorage : undefined; } catch { return undefined; }
 }
 export const useWorkflow = createWorkflowStore(browserStorage());
+useWorkflow.subscribe((next,previous)=>{
+  if(next.document.id!==previous.document.id) swapEditingContext(previous.document,next.document);
+});

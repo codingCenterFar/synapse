@@ -1,3 +1,4 @@
+import { useStudyBadge } from '../../parallel/entry';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -33,7 +34,7 @@ import {
   X,
   Undo2,
 } from 'lucide-react';
-import {serviceName} from '../client';
+import { serviceName } from '../client';
 import { bundledLocation, modelLabel, replyLabel, routeLabel, type ResearchSource } from '../providers';
 import { intranetRouteEnabled } from '../../services/network';
 import { hasReference } from './analysis';
@@ -84,6 +85,7 @@ function stepNote(step: Step, source: ResearchSource) {
 }
 
 function Controls({ s }: { s: Research }) {
+  const parallel = useStudyBadge();
   const { run } = s;
   const [newTask, setNewTask] = useState(false);
   return (
@@ -125,6 +127,16 @@ function Controls({ s }: { s: Research }) {
         </span>
       )}
       <div className="ms-run-tools">
+        <button
+          type="button"
+          className="ms-fork-launch"
+          title={parallel.total ? '回到多分支研究' : '让模型按目标规划分支'}
+          aria-label="多分支研究"
+          onClick={() => s.parallel(s.run ? undefined : s.input)}
+        >
+          <GitBranch />
+          <span>{parallel.total ? '分支 ' + parallel.done + '/' + parallel.total : '多分支研究'}</span>
+        </button>
         {!run && <Library />}
         {run && (
           <>
@@ -514,6 +526,21 @@ function Welcome({ s }: { s: Research }) {
       <h1>说出你的研究目标</h1>
       <p>从画布或 SMILES 出发，逐步检索本地文献、预测条件，生成可追溯的实验评审方案。</p>
       <div className="ms-examples">
+        <button
+          className="ms-fork-goal"
+          aria-label="开启多分支研究"
+          type="button"
+          onClick={() => s.parallel(s.input)}
+        >
+          <span>
+            <GitBranch />
+          </span>
+          <div>
+            <b>多分支研究</b>
+            <small>模型组建研究组，设计策略并交叉验证</small>
+          </div>
+          <ArrowUpRight />
+        </button>
         {prompts.map(({ name, icon: Icon, label }) => (
           <button key={name} title={label} onClick={() => s.ask(label)}>
             <span>
@@ -782,7 +809,7 @@ function Choices({ s }: { s: Research }) {
             </button>
           ) : (
             r.ranking?.chosen && (
-              <button onClick={()=>s.save()} className="ms-primary">
+              <button onClick={() => s.save()} className="ms-primary">
                 <Boxes />
                 保留到工作台
               </button>
@@ -822,9 +849,11 @@ function Console({ s }: { s: Research }) {
           <i />
           {s.online
             ? modelLabel(s.service)
-            : s.service?.expired?'连接已过期':s.service && !['local','unavailable'].includes(s.service.provider)
-              ? serviceName(s.service.provider)+' 暂不可用'
-              : '本地工具'}
+            : s.service?.expired
+              ? '连接已过期'
+              : s.service && !['local', 'unavailable'].includes(s.service.provider)
+                ? serviceName(s.service.provider) + ' 暂不可用'
+                : '本地工具'}
         </span>
       </div>
       <Feed s={s} />

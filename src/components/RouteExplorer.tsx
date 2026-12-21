@@ -1,7 +1,9 @@
+import { openLens } from '../research-lens/launch';
+import { RouteNotice } from '../research-lens/RouteNotice';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Activity, Atom, Check, CheckCircle2, ChevronLeft, ChevronRight, Download,
-  Eye, Info, Layers3, PencilLine, Search, X, Network, Radar,
+  Eye, Info, GitCompare, History, Layers3, PencilLine, Search, X, Network, Radar,
 } from 'lucide-react';
 import type { InferenceOptions, InferenceResult, SynthesisRoute } from '../types';
 import { previewOnPage, queryRoutes, type RouteFilter, type RouteSort } from '../routes/graph-utils';
@@ -39,7 +41,7 @@ interface BrowserState {
   previewId: string | null;
 }
 type CandidatePage = ReturnType<typeof queryRoutes>;
-const browseHistory = new WeakMap<InferenceResult, {browse: BrowserState; compare: string[]}>();
+const browseHistory = new WeakMap<InferenceResult, {browse: BrowserState; compare: string[]; adopted:string|null}>();
 
 export interface RouteExplorerProps {
   result: InferenceResult;
@@ -314,7 +316,7 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
   const [liveBrowse, setLiveBrowse] = useState(() => {
     const recent = browseHistory.get(result);
     const restoreId = sourceRoute ?? selectedRouteId;
-    if (recent && (!restoreId || recent.browse.previewId === restoreId)) return recent.browse;
+    if (recent && ((!sourceRoute && recent.adopted === selectedRouteId) || recent.browse.previewId === restoreId)) return recent.browse;
     const browse = initialBrowse(recent?.browse.sort ?? defaultSort);
     if (!restoreId) return browse;
     const sorted = queryRoutes(result.routes,{...browse,pageSize:result.routes.length});
@@ -323,7 +325,7 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
   });
   const [stressBrowse, setStressBrowse] = useState(() => initialBrowse('score'));
   const [compareIds, setCompareIds] = useState<string[]>(()=>browseHistory.get(result)?.compare ?? []);
-  useEffect(()=>{browseHistory.set(result,{browse:liveBrowse,compare:compareIds});},[result,liveBrowse,compareIds]);
+  useEffect(()=>{browseHistory.set(result,{browse:liveBrowse,compare:compareIds,adopted:selectedRouteId});},[result,liveBrowse,compareIds,selectedRouteId]);
   const [compareOpen, setCompareOpen] = useState(false);
   const compareTrigger = useRef<HTMLButtonElement>(null);
   const [stressEnabled, setStressEnabled] = useState(false);
@@ -404,10 +406,18 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
     </div>
   );
 
+  function openComparison() {
+    const [first,second]=comparison;
+    const base=second ? first : (adopted ?? first ?? preview);
+    const candidate=second ?? (base?.id!==preview?.id ? preview : first?.id!==base?.id ? first : undefined);
+    openLens({batchId,baseId:base?.id,candidateId:candidate?.id});
+  }
   return <div className="route-explorer">
     <div className="route-explorer-intro">
       <h2>{stressEnabled ? '路线图渲染测试' : `${result.input.name || '目标分子'} · 合成路线`}</h2>
       <div className="route-explorer-intro__actions">
+        {!stressEnabled && preview && <button className="route-secondary-button lens-entry" type="button" onClick={openComparison}><GitCompare size={16}/>三维路线对比</button>}
+        {!stressEnabled && <button className="route-secondary-button" type="button" onClick={()=>openLens({batchId,timeline:true,baseId:adopted?.id??preview?.id})}><History size={16}/>科研时间轴</button>}
         {!stressEnabled && onExplore && <button className="route-secondary-button launch-scenario" type="button" onClick={onExplore}><Radar size={16}/>推演本批次</button>}
         <button type="button" className="route-secondary-button" aria-pressed={stressEnabled}
           onClick={() => { setStressEnabled(!stressEnabled); setCompareOpen(false); }}>
@@ -430,11 +440,12 @@ export function RouteExplorer({ result, strategy = 'balanced', selectedRouteId, 
             (preview.model.solved?'':'未命中的起始结构仍待展开或核查来源。')}
         </>}</span>
     </div>}
-    {compareOpen && comparison[0] && comparison[1] && <RouteComparison routes={[comparison[0], comparison[1]]} source={result.source} model={result.model} routeProvider={result.routeProvider}
+    {compareOpen && comparison[0] && comparison[1] && <RouteComparison onSpatial={()=>{setCompareOpen(false);openComparison()}} routes={[comparison[0], comparison[1]]} source={result.source} model={result.model} routeProvider={result.routeProvider}
       onClose={() => {
         setCompareOpen(false);
         requestAnimationFrame(() => compareTrigger.current?.focus());
       }} />}
+    {!stressEnabled && preview && adopted && preview.id!==adopted.id && <RouteNotice batchId={batchId} base={adopted} candidate={preview}/>}
     <div className="route-explorer-workspace">
       <CandidateList browse={browse} candidates={candidates} total={activeResult.routes.length} previewId={preview?.id}
         adoptedId={stressEnabled ? undefined : adopted?.id} comparison={stressEnabled ? [] : comparison}

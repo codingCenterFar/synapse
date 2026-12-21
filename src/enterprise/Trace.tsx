@@ -46,7 +46,7 @@ export function Trace({
       {rows.map(({ node, i, platform }, k) => (
         <div key={node.id}>
           {(!k || rows[k - 1].node.parentId !== node.parentId) && <h4>{platform}</h4>}
-          <button type="button" onClick={() => onSelect(node)} aria-pressed={node.id === selected}>
+          <button type="button" title={platform+" · "+node.data.operationName} onClick={() => onSelect(node)} aria-pressed={node.id === selected}>
             <code>{String(i + 1).padStart(2, '0')}</code>
             <span>{node.data.operationName}</span>
             {node.data.reactionId ? (

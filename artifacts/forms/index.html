@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Synapse · 表单改版对照</title>
+<style>
+* { box-sizing:border-box }
+body {margin:0;color:#eff4ff;background:radial-gradient(ellipse at top left,#19234a 0,transparent 60%),#090f1c;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+main {padding:clamp(12px,2.3vw,30px);max-width:clamp(1000px,calc(160dvh - 292px),1540px);margin:auto}
+header,nav,aside,footer {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer {justify-content:space-between}
+header {margin-bottom:14px}
+h1 {margin:0;font-size:clamp(19px,2.2vw,26px);letter-spacing:-.02em;font-weight:620}
+h1 small {font:550 14px ui-monospace,monospace;color:#7de5dc;margin-right:12px}
+nav {gap:3px}
+button {appearance:none;cursor:pointer;border-radius:9px;min-height:36px;background:none;border:1px solid transparent;padding:7px 11px;color:#bbcae5;font:inherit;font-size:13px}
+button:hover {color:white;background:#b2a8fc16}
+button[aria-pressed=true] {background:#9c89ff24;border-color:#ab9eff72;color:#eeeaff}
+button:focus-visible,.slide:focus-within {outline:2px solid #8ee7fd;outline-offset:3px}
+aside {justify-content:space-between;padding:5px 0 15px;gap:12px}
+p {margin:0;color:#c1cee2}
+aside div {display:flex;gap:4px}
+aside button {min-height:32px;padding:4px 10px;border-color:#35425e}
+.slide{position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:13px;border:1px solid #3f4f6a;box-shadow:0 15px 30px #04081760;--x:35%;background:#101d32}
+.slide img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#old {clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#divider {position:absolute;left:var(--x);inset-block:0;width:2px;background:#aefff7;box-shadow:0 0 12px #2df4db70;pointer-events:none}
+#divider::after {content:'‹  ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#0b243a;color:#affff2;border:2px solid #94ffed;border-radius:50%;width:38px;height:38px;text-align:center;font:600 23px/32px system-ui;white-space:pre;box-shadow:0 3px 20px #020e2d55}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;appearance:none;touch-action:pan-y}
+footer{margin-top:12px;color:#9ab2cf;font-size:12px}
+@media(max-width:740px){button{padding:6px 8px}aside div{margin:auto}aside p{font-size:13px}#divider::after{width:26px;height:26px;font-size:15px;line-height:23px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><small>SYNAPSE</small>表单改版对照</h1><nav aria-label="选择页面"></nav></header>
+<aside>
+<p id="description" aria-live="polite"></p>
+<div aria-label="查看模式"><button data-position="100">改版前</button><button data-position="50">对比</button><button data-position="0">改版后</button></div>
+</aside>
+<div class="slide">
+<img id="current" alt="改版后"><img id="old" alt="改版前"><div id="divider" aria-hidden="true"></div>
+<input type="range" min="0" max="100" value="35" aria-label="左侧改版前画面占比">
+</div>
+<footer><span>左侧为原版，右侧为新版。拖动分隔线或按方向键调整。</span><span>本机 Chrome 实测 · 1440 × 900</span></footer>
+</main>
+<script>
+const pages=[
+ ['basic','基本信息','按用途分组，区分未命名草稿与已填写的名称。右侧随当前实验更新。'],
+ ['params','操作参数','数值旁直接显示单位。台位序号与实验台一致，下方集中显示关联和备注。'],
+ ['materials','物料核对','物料按名称或编码查找，核对进度与待修正问题独立显示。'],
+ ['smiles','分子输入','结构识别、二维预览与推理设置同屏，输入错误就地提示。'],
+ ['target','科研目标','输入后即可核对结构、分子式与原子数，再决定是否开始推理。'],
+ ['models','模型设置','区分当前连接和待测试的配置，密钥状态和测试反馈靠近对应操作。']
+];
+const $=s=>document.querySelector(s), nav=$('nav'), slider=$('input');
+function show(index) {
+  const [key,title,description]=pages[index];
+  for(const [el,folder] of [[$('#current'),'after'],[$('#old'),'before']])el.src=folder+'/'+key+'.png';
+  $('#description').textContent=description;
+  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+}
+function position(value) {
+  const n=Number(value);slider.value=String(n);
+  $('.slide').style.setProperty('--x',n+'%');
+  slider.setAttribute('aria-valuetext','改版前 '+n+'%，改版后 '+(100-n)+'%');
+  $('#divider').hidden=n===0||n===100;
+  document.querySelectorAll('[data-position]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.position)===(n>0&&n<100?50:n))));
+}
+pages.forEach(([,title],i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>show(i);nav.append(b)});
+document.querySelectorAll('[data-position]').forEach(b=>b.onclick=()=>position(b.dataset.position));
+slider.oninput=()=>position(slider.value);
+show(0);position(35);
+</script>
+</body>
+</html>

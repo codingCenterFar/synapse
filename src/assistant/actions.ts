@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+import { openLens } from '../research-lens/launch';
 import type { View } from '../components/StudioHeader';
 import type { Action } from './logic';
 import type { Scope } from './bridge';
@@ -19,6 +21,34 @@ export async function dispatchAction(
 ): Promise<Done> {
   if (scope.key !== expected) throw new Error('所引用的对象或条件已变化，请重新提问。');
   const p = scope.page;
+  if (cmd.kind === 'lens' && scope.lens) {
+    const lens = scope.lens;
+    // Publish the new, local A/B selection before answering about its impact.
+    // No timer should lock the next question while the scene animates.
+    if (cmd.change.type === 'compare') {
+      const note = flushSync(() => lens.execute(cmd.change));
+      return { note, next: 'space', ask: '切换路线会影响哪些实验与文献？' };
+    }
+    return { note: lens.execute(cmd.change) };
+  }
+  if (cmd.kind === 'inspect' && !scope.lens && !scope.loading) {
+    const source = p?.view === 'workflow' ? p.document.route : undefined;
+    const batchId =
+      p?.view === 'routes' ? p.batch : p?.view === 'space' ? p.batchId : source?.provenance?.batchId;
+    const draftId = p?.view === 'workflow' || p?.view === 'space' ? p.document?.id : undefined;
+    const adopted =
+      p?.view === 'routes' ? p.selected : p?.view === 'space' ? p.adoptedRouteId : source?.routeId;
+    const shown = p?.view === 'routes' ? p.preview?.id : p?.view === 'space' ? p.routeId : undefined;
+    openLens({
+      batchId,
+      draftId,
+      baseId: adopted || shown,
+      candidateId: adopted && shown !== adopted ? shown : undefined,
+      timeline: cmd.timeline,
+      mode: cmd.mode,
+    });
+    return { note: cmd.label };
+  }
   if (cmd.kind === 'space' && p?.view === 'space') {
     if (!spaceCanApply(p, cmd.change)) throw Error('当前空间没有对应对象，请重新选择。');
     const problem = await p.apply(cmd.change);
@@ -48,14 +78,21 @@ export async function dispatchAction(
     if (state.step !== 'results' || !state.result) throw new Error('推理没有完成。');
     return {
       note:
-        '已返回 ' + state.result.routes.length + ' 条候选' + (state.result.source === 'api' ? '，预测尚未验证。' : ''),
+        '已返回 ' +
+        state.result.routes.length +
+        ' 条候选' +
+        (state.result.source === 'api' ? '，预测尚未验证。' : ''),
       next: 'routes',
       ask: cmd.then ?? '列出本次候选路线',
     };
   }
   if (p?.view === 'routes' && !p.stress) {
     const current = useWorkspace.getState();
-    if (current.activeBatchId !== p.batch || current.result !== p.result || current.selectedRouteId !== p.selected)
+    if (
+      current.activeBatchId !== p.batch ||
+      current.result !== p.result ||
+      current.selectedRouteId !== p.selected
+    )
       throw new Error('推理批次或采用记录已经变化。');
     const contains = (id: string) => p.ordered.some((c) => c.id === id);
     if (cmd.kind === 'preview' && contains(cmd.route)) {
@@ -69,7 +106,8 @@ export async function dispatchAction(
     if (cmd.kind === 'adopt' && contains(cmd.route)) {
       p.previewRoute(cmd.route);
       p.adopt(cmd.route);
-      if (useWorkspace.getState().selectedRouteId !== cmd.route) throw new Error('采用未完成，请核对当前批次。');
+      if (useWorkspace.getState().selectedRouteId !== cmd.route)
+        throw new Error('采用未完成，请核对当前批次。');
       return {
         note:
           '已采用「' +

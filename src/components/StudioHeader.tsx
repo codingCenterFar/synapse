@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { openLens } from '../research-lens/launch';
 import { useLibrary } from '../enterprise/launch';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Atom, ChevronRight, CircleHelp, GitBranch, Menu, Moon, Search, Sun, Workflow, Radar, Orbit, X } from 'lucide-react';
@@ -7,6 +8,8 @@ import { InferenceHistory } from './InferenceHistory';
 import { Modal } from './ui/Modal';
 import { Tip } from './ui/Tip';
 import { AssistantTrigger } from '../assistant/Trigger';
+
+import { warmWorkspace } from './workspaceTravel';
 
 const sections = [
   { id: 'space', label: '科研空间', description: '在分子、路线、实验设备与证据之间连续探索', icon: Orbit },
@@ -18,6 +21,7 @@ const sections = [
 export type View = typeof sections[number]['id'];
 
 export function currentView(): View {
+  if (location.hash.startsWith('#space/')) return 'space';
   return sections.find(section => section.id === location.hash.slice(1))?.id ?? 'editor';
 }
 
@@ -30,7 +34,7 @@ function Navigation({ view, navigate }: NavigationProps) {
   return <nav aria-label="主导航" className="studio-navigation">
     <span className="navigation-light" aria-hidden="true" style={{ transform: `translateX(${sections.findIndex(s=>s.id===view)*100}%)` }}/>
     {sections.map(({ id, label, icon: Icon }) =>
-      <button type="button" key={id} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined}>
+      <button type="button" key={id} onPointerEnter={()=>{if(id!==view)warmWorkspace(id)}} onFocus={()=>{if(id!==view)warmWorkspace(id)}} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined}>
         <Icon size={17} aria-hidden="true"/>{label}
       </button>
     )}
@@ -66,6 +70,8 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
   const commands = sections.filter(({ label, description }) =>
     (label + description).toLowerCase().includes(query.trim().toLowerCase()));
 
+  const discovery='自主发现 导入文献、专利、实验记录，挖掘方向与候选分子 科研知识树'.includes(query.trim());
+  const discover=()=>{setDialog(null);openLens({frontier:true})};
   const changeView = (next: View) => {
     setDialog(null);
     navigate(next);
@@ -158,7 +164,7 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
         <input ref={searchInput} aria-label="搜索工作区" placeholder="搜索页面或操作" value={query}
           onChange={event => setQuery(event.target.value)}
           onKeyDown={event => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing && commands[0]) changeView(commands[0].id);
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {if(commands[0])changeView(commands[0].id);else if(discovery)discover()}
           }}/>
         <kbd>Esc</kbd>
       </div>
@@ -168,7 +174,8 @@ export function StudioHeader({ view, navigate }: NavigationProps) {
             <Icon size={19}/><div><strong>{label}</strong><span>{description}</span></div><ChevronRight size={17}/>
           </button>
         )}
-        {!commands.length && <p role="status">没有匹配的工作区</p>}
+        {discovery&&<button onClick={discover}><Orbit size={19}/><div><strong>自主发现</strong><span>导入资料，挖掘研究方向与候选分子</span></div><ChevronRight size={17}/></button>}
+        {!discovery&&!commands.length && <p role="status">没有匹配的工作区</p>}
       </div>
     </Modal>
   </header>;

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指定复核 · Synapse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 5%,#132943,transparent 60%),#091020;color:#eff6ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1490px;margin:auto;padding:28px 4vw}
+header,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between}
+header{margin:0 0 18px}
+h1{font-size:clamp(18px,2vw,29px);font-weight:640;margin:3px 0}
+small{color:#6ee6db;letter-spacing:.14em}
+p{color:#afbed5;font-size:13px;max-width:65ch;margin:4px 0}
+a{color:#bfb5ff;text-decoration:none}
+header a{border:1px solid #8273ee8a;padding:9px 16px;border-radius:10px;font-size:13px;background:#7764ef30;white-space:nowrap}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,22%);gap:22px;align-items:stretch}
+video{border-radius:14px;background:#091020;width:100%;aspect-ratio:1.6;box-shadow:0 0 0 1px #9bcfff35,0 12px 48px #08102166}
+nav{display:flex;flex-direction:column;gap:7px;justify-content:center}
+button{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;cursor:pointer;background:transparent;color:#bbcce4;border:1px solid transparent;border-radius:10px;font:inherit;padding:clamp(6px,0.8vw,11px) 12px}
+button[aria-current=true]{border-color:#7b6cf9a6;background:linear-gradient(90deg,#6254d139,#3cded40b);color:white}
+time{color:#70e6db;font:13px/1.7 ui-monospace,monospace}
+button:hover,a:hover{background-color:#3d4d7c52;color:white}
+footer{align-items:baseline;margin-top:20px;gap:14px;flex-wrap:wrap}
+footer div{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}main{padding:20px 14px}header{flex-wrap:wrap;gap:10px}button{padding-block:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>SYNAPSE STUDIO · 浏览器实测</small><h1>步骤更少，就一定更省时吗？</h1><p>阿司匹林 · 本机 Qwen3 1.7B + AiZynthFinder · 离线文献索引 · 1440 × 900</p></div>
+<a href="http://127.0.0.1:5175/#space/branches">打开研究工作室 ↗</a></header>
+<section><video controls playsinline preload="metadata" poster="done.png" src="interaction.webm" aria-label="指定复核浏览器实测">请使用支持 WebM 的浏览器播放。</video>
+<nav aria-label="跳到录屏章节">
+<button data-at="0"><time>00:00</time>提交目标与组建研究组</button>
+<button data-at="11"><time>00:11</time>查看角色分工与独立推理</button>
+<button data-at="25"><time>00:25</time>听取提案，追踪质疑</button>
+<button data-at="38"><time>00:38</time>合并与衍生路线</button>
+<button data-at="56"><time>00:56</time>点选三维空间中的复核入口</button>
+<button data-at="59"><time>00:59</time>向另一位成员提出异议</button>
+<button data-at="62"><time>01:02</time>暂时撤下建议，重新检索</button>
+<button data-at="66"><time>01:06</time>查看缺口和推荐变化</button>
+<button data-at="71"><time>01:11</time>打开原文与分支依据</button>
+<button data-at="78"><time>01:18</time>保留结果并刷新恢复</button>
+</nav></section>
+<footer><p>程序确认检索记录与草稿一致，但未取得实际工时。复核后仍建议先评审 A，不能据此断言该路线省时。</p>
+<div><a href="choose.png">四人分工</a><a href="done.png">复核回执</a><a href="details.png">手机查看</a><a href="controlled-conflict.png">模拟来源冲突</a><a href="verification.json">运行摘要</a></div></footer>
+</main>
+<script>
+const video=document.querySelector('video'),chapters=[...document.querySelectorAll('nav button')];
+function show(){
+ const index=chapters.filter(b=>Number(b.dataset.at)<=video.currentTime).length-1;
+ chapters.forEach((b,i)=>b.setAttribute('aria-current',String(index===i)));
+}
+chapters.forEach(button=>button.addEventListener('click',()=>{
+ video.currentTime=Number(button.dataset.at);
+ video.play().catch(()=>{});
+ show();
+}));
+video.addEventListener('timeupdate',show);
+show();
+</script>
+</body></html>

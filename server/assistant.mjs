@@ -5,10 +5,11 @@ import { fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const endpoint = '/__synapse/assistant';
 const filename = 'Qwen3-1.7B-Q8_0.gguf';
-const root = resolve(process.cwd(), 'server');
+const root = fileURLToPath(new URL('./', import.meta.url));
 const modelPath = resolve(root, 'models', filename);
 const tools = new Set([
   'molecule',
@@ -32,6 +33,100 @@ function ready() {
     return false;
   }
 }
+// Both browser and unattended review use this worker contract. Its process
+// inherits only runtime paths, never model keys or the deployment manifest.
+export function spawnLanguageWorker() {
+  return fork(resolve(root, 'language-worker.mjs'), [], {
+    execArgv: [],
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+    env: {
+      SystemRoot: process.env.SystemRoot,
+      USERPROFILE: process.env.USERPROFILE,
+      LOCALAPPDATA: process.env.LOCALAPPDATA,
+      TEMP: process.env.TEMP,
+      TMP: process.env.TMP,
+      HOME: process.env.HOME,
+      PATH: process.env.PATH,
+      TMPDIR: process.env.TMPDIR,
+    },
+  });
+}
+export { ready as localModelReady, valid as validAssistantRequest };
+
+function validForm(body) {
+  if (body.history !== '' || body.choices.length) return false;
+  try {
+    const labels = JSON.parse(body.context);
+    const keys = Object.keys(labels);
+    return (
+      keys.length > 0 &&
+      keys.length <= 60 &&
+      keys.every(
+        (key, i) =>
+          key === 'F' + (i + 1) &&
+          typeof labels[key] === 'string' &&
+          labels[key].trim() &&
+          labels[key].length <= 120,
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+function validDecision({ context, choices, history, purpose }) {
+  if (history !== '' || choices.length > 48) return false;
+  const ids = new Set();
+  for (const item of choices) {
+    if (
+      !item ||
+      Object.keys(item).length !== 2 ||
+      typeof item.id !== 'string' ||
+      !/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/.test(item.id) ||
+      ids.has(item.id) ||
+      typeof item.label !== 'string' ||
+      !item.label.trim() ||
+      item.label.length > 160
+    )
+      return false;
+    ids.add(item.id);
+  }
+  try {
+    const state = JSON.parse(context);
+    if (typeof state.summary !== 'string') return false;
+    if (purpose === 'council' && state.phase === 'design') {
+      return (
+        !choices.length &&
+        (Object.keys(state).length === 2 ||
+          (Object.keys(state).length === 3 && [2, 3, 4].includes(state.seatCount)))
+      );
+    }
+    if (Object.keys(state).length !== 2) return false;
+    if (purpose === 'council') {
+      if (state.phase === 'retrospect' || state.phase === 'opening')
+        return (
+          choices.length >= 1 &&
+          choices.length <= 4 &&
+          choices.every((c) => ['Evidence', 'Materials', 'Steps', 'Alternate'].includes(c.id))
+        );
+      if (state.phase === 'independent')
+        return choices.length > 0 && choices.every((c) => /^Path[1-5]$/.test(c.id));
+      if (state.phase === 'ballot')
+        return choices.length > 0 && choices.every((c) => /^Pick[A-H]$/.test(c.id));
+      return (
+        choices.length > 0 && ['propose', 'challenge', 'verify', 'respond', 'decide'].includes(state.phase)
+      );
+    }
+    if (state.phase === 'author')
+      return (
+        choices.length >= 2 && choices.length <= 30 && choices.every((c) => /^Mix[0-5][0-5]$/.test(c.id))
+      );
+    if (state.phase === 'team') return choices.length > 0 && choices.every((c) => /^Squad[2-4]$/.test(c.id));
+    if (state.phase === 'benchmark') return choices.length >= 2 && choices.every((c) => /^[A-D]$/.test(c.id));
+    return choices.length > 0 && ['plan', 'review', 'recommend'].includes(state.phase);
+  } catch {
+    return false;
+  }
+}
 function valid(body) {
   const text = (s, max) => typeof s === 'string' && s.length <= max;
   return (
@@ -39,19 +134,21 @@ function valid(body) {
     typeof body === 'object' &&
     !Array.isArray(body) &&
     Object.keys(body).every((k) => ['question', 'context', 'history', 'choices', 'purpose'].includes(k)) &&
-    (body.purpose === undefined || body.purpose === 'mission') &&
+    (body.purpose === undefined || ['mission', 'form', 'study', 'council'].includes(body.purpose)) &&
     text(body.question, 2000) &&
     body.question.trim() &&
     text(body.history, 3000) &&
     text(body.context, 3600) &&
     Array.isArray(body.choices) &&
-    body.choices.length <= 12 &&
-    body.choices.every((c) => c && tools.has(c.id) && text(c.label, 90))
+    (['study', 'council'].includes(body.purpose)
+      ? validDecision(body)
+      : body.choices.length <= 12 && body.choices.every((c) => c && tools.has(c.id) && text(c.label, 90))) &&
+    (body.purpose !== 'form' || validForm(body))
   );
 }
 
 function mount(server) {
-  const sessions = modelSessions(server, process.env);
+  const sessions = modelSessions(server, process.env, Date.now, ready);
   const inflight = new Set();
   function availability({ config, requested, item, expired }) {
     if (expired) return { available: false, provider: 'unavailable', model: '', local: false, expired: true };
@@ -63,7 +160,7 @@ function mount(server) {
       return { available: ready(), provider: 'local', model: 'Qwen3 1.7B', local: true };
     return { available: false, provider: 'unavailable', model: '', local: false };
   }
-  async function enterprise(config, body, res) {
+  async function enterprise(config, body, res, lifetime) {
     const label = config.provider === 'deepseek-cloud' ? 'DeepSeek 官方服务' : '内网模型';
     const controller = new AbortController();
     const { signal } = controller;
@@ -76,6 +173,7 @@ function mount(server) {
     const end = () => {
       clearTimeout(timer);
       inflight.delete(controller);
+      lifetime?.removeEventListener('abort', cancel);
       res.removeListener('close', cancel);
       if (!res.destroyed && !res.writableEnded) res.end();
     };
@@ -87,6 +185,7 @@ function mount(server) {
       },
       { once: true },
     );
+    lifetime?.addEventListener('abort', cancel, { once: true });
     res.once('close', cancel);
     emit('status', '正在连接' + label);
     try {
@@ -111,7 +210,8 @@ function mount(server) {
   }
   function finish(error) {
     if (!flight) return;
-    const { res } = flight;
+    const { res, lifetime, revoke } = flight;
+    lifetime?.removeEventListener('abort', revoke);
     flight = null;
     clearTimeout(timeout);
     if (!res.destroyed && !res.writableEnded) {
@@ -123,20 +223,7 @@ function mount(server) {
     idle.unref();
   }
   function spawn() {
-    const worker = fork(resolve(root, 'language-worker.mjs'), [], {
-      execArgv: [],
-      stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
-      env: {
-        SystemRoot: process.env.SystemRoot,
-        USERPROFILE: process.env.USERPROFILE,
-        LOCALAPPDATA: process.env.LOCALAPPDATA,
-        TEMP: process.env.TEMP,
-        TMP: process.env.TMP,
-        HOME: process.env.HOME,
-        PATH: process.env.PATH,
-        TMPDIR: process.env.TMPDIR,
-      },
-    });
+    const worker = spawnLanguageWorker();
     child = worker;
     worker.on('message', ({ id, type, text }) => {
       if (!flight || flight.id !== id) return;
@@ -169,7 +256,13 @@ function mount(server) {
     if (!allowRequest(req, server.trustedOrigin)) return reject(403);
     if (settings) return sessions.settings(req, res);
     const selection = sessions.read(req);
-    const { config } = selection;
+    const { config, item } = selection;
+    const slot = req.headers['x-synapse-seat'];
+    const pool = req.headers['x-synapse-pool'];
+    if (pool && !slot) return reject(409);
+    if (selection.mismatch || (slot && (!item || item.binding !== req.headers['x-synapse-binding'])))
+      return reject(409);
+    if (slot && req.headers['x-synapse-model'] !== config.model) return reject(409);
     const state = availability(selection);
     if (req.method === 'GET') return res.end(JSON.stringify(state));
     if (req.method !== 'POST') return reject(405);
@@ -190,21 +283,43 @@ function mount(server) {
       return reject(400);
     }
     if (!valid(body)) return reject(400);
+    if (slot && !['study', 'council'].includes(body.purpose)) return reject(403);
+    if (body.purpose === 'study' || body.purpose === 'council') {
+      const { phase, seatCount } = JSON.parse(body.context);
+      if (phase === 'opening' || (phase === 'retrospect' && !pool)) return reject(403);
+      if (!slot && (seatCount !== undefined || ['independent', 'ballot'].includes(phase))) return reject(409);
+      if (phase === 'team' || phase === 'benchmark' || phase === 'author') {
+        if (!pool || slot !== 'R1') return reject(403);
+      } else if (slot && body.purpose === 'study' && (slot !== 'R1' || phase !== 'review'))
+        return reject(403);
+      if (slot && phase === 'design' && (slot !== 'R1' || seatCount === undefined)) return reject(403);
+    }
+    if (['form', 'study', 'council'].includes(body.purpose) && config.provider === 'deepseek-cloud')
+      return reject(403);
     if (sessions.read(req).config !== config) return reject(409);
     if (config.provider === 'local' ? flight : inflight.size >= 4) return reject(429);
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Synapse-LLM', config.provider);
+    if (slot) res.setHeader('X-Synapse-Binding', item.binding);
+    const lifetime = item?.lifetime.signal;
     if (config.provider !== 'local')
       return enterprise(
         config,
         { ...body, choices: body.choices.map(({ id, label }) => ({ id, label })) },
         res,
+        lifetime,
       );
     clearTimeout(idle);
     res.write(JSON.stringify({ type: 'status', text: child ? '正在整理上下文' : '正在加载本机模型' }) + '\n');
     const id = randomUUID();
-    flight = { id, res };
+    const revoke = () => {
+      if (flight?.id !== id) return;
+      if (child?.connected) child.send({ id, type: 'cancel' });
+      finish('模型连接已失效。');
+    };
+    lifetime?.addEventListener('abort', revoke, { once: true });
+    flight = { id, res, lifetime, revoke };
     timeout = setTimeout(() => {
       if (flight?.id === id) {
         finish('回答超时，请缩短问题后重试。');
@@ -219,6 +334,9 @@ function mount(server) {
         id,
         type: 'ask',
         plan: body.purpose === 'mission',
+        form: body.purpose === 'form',
+        study: body.purpose === 'study',
+        council: body.purpose === 'council',
         question: body.question,
         context: body.context,
         history: body.history,

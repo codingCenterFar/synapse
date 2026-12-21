@@ -1,0 +1,4 @@
+[
+ {"kind":"paper","title":"模拟论文 · 透明树脂耐磨性评测","keywords":["透明树脂","涂层磨耗"],"smiles":["CCOC(=O)CC(=O)OCC"],"reference":"QA-CLEAR-1"},
+ {"kind":"experiment","reference":"QA-CLEAR-2","title":"模拟记录 · 透明树脂","keywords":["透明树脂","涂层磨耗"],"smiles":["CCOC(=O)CC(=O)OCC"],"purity":"88%"}
+]

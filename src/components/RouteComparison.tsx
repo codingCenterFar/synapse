@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, GitCompare } from 'lucide-react';
 import { compareStructures } from '../routes/difference';
 import { MoleculeView } from './MoleculeView';
 import { moleculeIdentity } from '../lib/chemistry';
@@ -65,7 +65,8 @@ function CountRow({ label, hint, values, unit }: {
   </tr>;
 }
 
-export function RouteComparison({ routes: [left, right], source, model, routeProvider, onClose }: {
+export function RouteComparison({ routes: [left, right], source, model, routeProvider, onClose, onSpatial }: {
+  onSpatial?:()=>void;
   routes: [SynthesisRoute, SynthesisRoute];
   source: InferenceResult['source'];
   model?: InferenceResult['model'];
@@ -82,6 +83,7 @@ export function RouteComparison({ routes: [left, right], source, model, routePro
   const difference = useMemo(()=>compareStructures(left,right),[left,right]);
   return <Modal open onClose={onClose} title="比较两条路线" className="route-compare-dialog"
     description="并排核对反应步数、原料、分支和评分来源。">
+    {onSpatial && <button className="lens-entry" type="button" onClick={onSpatial}><GitCompare size={16}/>进入三维叠合</button>}
     <section className="structure-delta" aria-label="分子角色差异">
       <h3>共有 {difference.shared} 种结构 · {difference.changes.length} 种角色改变</h3>
       <p>左侧独有 {difference.leftOnly} 种，右侧独有 {difference.rightOnly} 种。{difference.ambiguous>0 && `有 ${difference.ambiguous} 种结构重复出现，角色待确认。`}</p>

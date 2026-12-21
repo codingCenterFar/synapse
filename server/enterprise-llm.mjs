@@ -2,7 +2,17 @@ import dns from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
-import { chatPrompt, preferencePrompt, systemFor, toolPrompt } from './assistant-prompts.mjs';
+import {
+  formPrompt,
+  formMessage,
+  chatPrompt,
+  preferencePrompt,
+  studyTurn,
+  councilTurn,
+  councilReply,
+  systemFor,
+  toolPrompt,
+} from './assistant-prompts.mjs';
 
 class LanguageError extends Error {
   constructor(code) {
@@ -141,21 +151,26 @@ async function destination(config, signal) {
 
 function connect({ url, key, host, path, model, provider }, address, messages, stream, signal, maxTokens) {
   const secure = url.protocol === 'https:';
-  const body = JSON.stringify({
-    model,
-    messages,
-    stream,
-    max_tokens: maxTokens ?? (stream ? 1536 : 512),
-    ...(provider === 'deepseek-cloud' ? { thinking: { type: 'disabled' } } : {}),
-  });
+  // The only GET supported here is the sibling OpenAI-compatible model
+  // catalogue. Callers cannot choose another method or destination path.
+  const catalogue = messages === undefined;
+  const body = catalogue
+    ? undefined
+    : JSON.stringify({
+        model,
+        messages,
+        stream,
+        max_tokens: maxTokens ?? (stream ? 1536 : 512),
+        ...(provider === 'deepseek-cloud' ? { thinking: { type: 'disabled' } } : {}),
+      });
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
     const request = (secure ? https : http).request(
       {
         hostname: address,
         port: url.port || (secure ? 443 : 80),
-        path,
-        method: 'POST',
+        path: catalogue ? path.replace(/\/chat\/completions$/, '/models') : path,
+        method: catalogue ? 'GET' : 'POST',
         signal,
         // No redirects, proxy agents, forwarded cookies or unverified TLS.
         agent: false,
@@ -165,8 +180,7 @@ function connect({ url, key, host, path, model, provider }, address, messages, s
         headers: {
           Host: url.host,
           Accept: stream ? 'text/event-stream, application/json' : 'application/json',
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(body),
+          ...(body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}),
           ...(key ? { Authorization: 'Bearer ' + key } : {}),
         },
       },
@@ -213,6 +227,79 @@ function statusCode(status) {
   if (status >= 300 && status < 400) return 'restricted';
   if ([400, 404, 422].includes(status)) return 'model';
   return status >= 500 ? 'network' : 'format';
+}
+
+// Never serialize the catalogue itself. Gateways can include owner names,
+// operational details and even request metadata in these records.
+function chatModel(row, config, address) {
+  const id = typeof row === 'string' ? row : (row?.id ?? row?.model ?? row?.name);
+  if (
+    typeof id !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9_./:+-]{0,199}$/.test(id) ||
+    id.includes('://') ||
+    /^sk-[a-z0-9_-]{10,}$/i.test(id) ||
+    row?.capabilities?.chat === false
+  )
+    return;
+  const value = id.toLowerCase();
+  for (const secret of [config.key, config.host, address]) {
+    const part = secret?.toLowerCase();
+    if (part && (value === part || (part.length >= 5 && value.includes(part)))) return;
+  }
+  const other =
+    /(?:^|[._/:+-])(?:embeddings?|embed|rerank(?:er)?|whisper|tts|asr|dall-e|stable-diffusion|text-to-(?:image|speech))(?:[._/:+-]|$)/i;
+  if (other.test(id) || [row?.type, row?.task].some((x) => typeof x === 'string' && other.test(x))) return;
+  return id;
+}
+
+async function discoveryJson(response, signal) {
+  if (response.statusCode !== 200) {
+    response.destroy();
+    if ([400, 404, 405, 422, 501].includes(response.statusCode)) return;
+    throw new LanguageError(statusCode(response.statusCode));
+  }
+  if (!/^application\/json(?:;|$)/i.test(response.headers['content-type'] ?? '')) {
+    response.destroy();
+    return;
+  }
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of response) {
+    bytes += chunk.length;
+    if (bytes > 1024 * 1024) throw new LanguageError('format');
+    chunks.push(chunk);
+  }
+  signal.throwIfAborted();
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new LanguageError('format');
+  }
+}
+
+/** Resolve once, including for the optional default-model probe. Never send
+ * a user prompt, follow redirects, persist a key or create a model session. */
+export async function discoverLanguage(config, signal = AbortSignal.timeout(15000)) {
+  if (config?.provider !== 'compatible') throw new LanguageError('restricted');
+  const address = await destination(config, signal);
+  const catalogue = await discoveryJson(await connect(config, address, undefined, false, signal), signal);
+  const rows = Array.isArray(catalogue) ? catalogue : (catalogue?.data ?? catalogue?.models);
+  if (Array.isArray(rows) && rows.length) {
+    const models = new Set();
+    for (const row of rows) {
+      const id = chatModel(row, config, address);
+      if (id) models.add(id);
+      if (models.size === 128) break;
+    }
+    return [...models];
+  }
+  const messages = [{ role: 'user', content: 'Reply only OK.' }];
+  const reply = await discoveryJson(
+    await connect({ ...config, model: undefined }, address, messages, false, signal, 16),
+    signal,
+  );
+  const model = !reply?.error && chatModel(reply?.model, config, address);
+  return model ? [model] : [];
 }
 
 async function completion(config, address, messages, signal, output, maxTokens) {
@@ -305,10 +392,22 @@ function decision(text, field) {
   return text;
 }
 
+// Separate transport for the station's source-grounded discussion. No
+// browser purpose, tool invocation, public fallback or streamed partial JSON.
+export async function stationCompletion(config, messages, signal) {
+  if (config?.provider !== 'compatible') throw new LanguageError('restricted');
+  const address = await destination(config, signal);
+  const reply = await completion(config, address, messages, signal, undefined, 2048);
+  signal.throwIfAborted();
+  return reply;
+}
+
 export async function runEnterprise(config, body, signal, emit) {
+  if (['study', 'council'].includes(body.purpose) && config.provider === 'deepseek-cloud')
+    throw new LanguageError('restricted');
   const address = await destination(config, signal);
   const { question, history, context, choices } = body;
-  const ask = (system, user, stream) =>
+  const ask = (system, user, stream, maxTokens) =>
     completion(
       config,
       address,
@@ -318,7 +417,34 @@ export async function runEnterprise(config, body, signal, emit) {
       ],
       signal,
       stream,
+      maxTokens,
     );
+  if (body.purpose === 'council') {
+    const turn = councilTurn(context, question, choices);
+    emit('status', turn.status);
+    const raw = await ask(turn.system, turn.user, undefined, turn.tokens);
+    signal.throwIfAborted();
+    emit('council', councilReply(raw, turn.phase, turn.choices, false, turn.recent, turn.seatCount));
+    return;
+  }
+  if (body.purpose === 'study') {
+    const { status, system, user } = studyTurn(context, question, choices);
+    emit('status', status);
+    const reply = await ask(system, user);
+    // Require exactly one member. JSON.parse alone accepts duplicate keys
+    // and the generic query classifier also accepts unquoted plain labels.
+    const choice = /^\{\s*"choice"\s*:\s*"([a-zA-Z][a-zA-Z0-9_]{0,31})"\s*\}$/.exec(reply)?.[1];
+    if (!choice || !choices.some((item) => item.id === choice)) throw new LanguageError('format');
+    signal.throwIfAborted();
+    emit('decision', choice);
+    return;
+  }
+  if (body.purpose === 'form') {
+    emit('status', '正在从原文识别字段');
+    const reply = await ask(formPrompt, formMessage(context, question));
+    emit('delta', reply);
+    return;
+  }
   if (body.purpose === 'mission') {
     emit('status', '正在识别研究偏好');
     const result = await ask(
