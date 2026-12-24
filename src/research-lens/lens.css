@@ -264,13 +264,11 @@ html[data-theme='light'] :is(.lens-studio, .rl-dialog) {
 .lens-studio .rl-route[data-side='candidate'] {
   --choice: var(--rl-b);
 }
-.rl-route b,
-.rl-route svg {
+.rl-route b {
   pointer-events: none;
   position: absolute;
+  z-index: 1;
   color: var(--choice);
-}
-.rl-route b {
   left: 8px;
   display: grid;
   place-items: center;
@@ -282,8 +280,27 @@ html[data-theme='light'] :is(.lens-studio, .rl-dialog) {
   border-radius: 6px;
   background: color-mix(in srgb, var(--choice) 17%, transparent);
 }
-.rl-route svg {
-  right: 8px;
+.rl-route .ui-select-field {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+html[data-theme] .lens-studio .rl-route .ui-select-trigger {
+  min-height: 35px;
+  height: 35px;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 10px 0 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 560;
+}
+html[data-theme] .lens-studio .rl-route .ui-select-trigger > span:last-child {
+  color: var(--choice);
 }
 .rl-route:focus-within,
 .rl-route:hover {
@@ -454,6 +471,7 @@ html[data-theme='light'] :is(.lens-studio, .rl-dialog) {
 .rl-side > aside {
   position: absolute;
   inset: 0;
+  padding-bottom: 14px;
 }
 .lens-studio .rl-timeline {
   margin-top: 12px;

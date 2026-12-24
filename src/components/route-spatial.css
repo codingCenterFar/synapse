@@ -137,9 +137,31 @@ html[data-theme] .route-graph-canvas .route-molecule.is-selected {
   margin-top: 5px;
 }
 .role-change .molecule-view {
-  border-radius: 6px;
+  border-radius: 8px;
+  padding: 4px 6px;
   background: #f8fbff;
+  border: 1px solid var(--line);
   flex-shrink: 0;
+}
+html[data-theme='dark'] .role-change .molecule-view {
+  background: radial-gradient(circle at 50% 45%, rgba(128, 114, 255, 0.14), rgba(8, 13, 30, 0.65));
+  border-color: var(--line);
+}
+html[data-theme='dark'] .role-change .molecule-view [stroke='rgb(0,0,0)'] {
+  stroke: #e2eeff;
+}
+html[data-theme='dark'] .role-change .molecule-view [fill='rgb(0,0,0)'] {
+  fill: #e2eeff;
+}
+html[data-theme='dark'] .role-change .molecule-view [fill='rgb(255,13,13)'],
+html[data-theme='dark'] .role-change .molecule-view [stroke='rgb(255,13,13)'] {
+  fill: #ff97a8;
+  stroke: #ff97a8;
+}
+html[data-theme='dark'] .role-change .molecule-view [fill='rgb(48,80,248)'],
+html[data-theme='dark'] .role-change .molecule-view [stroke='rgb(48,80,248)'] {
+  fill: #8ca9ff;
+  stroke: #8ca9ff;
 }
 .role-change strong {
   font-size: 13px;
@@ -351,7 +373,8 @@ html[data-theme] .route-candidate-card {
     border-color 0.2s;
 }
 html[data-theme] .route-candidate-card:hover:not(.is-previewed) {
-  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  box-shadow: 0 4px 14px rgba(100, 82, 238, 0.12);
 }
 @media (min-width: 1080px) {
   .route-preview-workspace .route-preview-summary__name > h3 {

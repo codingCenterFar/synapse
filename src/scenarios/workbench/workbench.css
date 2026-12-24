@@ -261,20 +261,20 @@
   box-shadow: 0 4px 16px rgba(44, 230, 207, 0.24);
 }
 
-/* 3-column workbench deck aligned with ScenarioStudio .sim-deck */
+/* 3-column workbench deck sized to fit cleanly inside 1440×900 above the fold */
 .wb-grid {
   display: grid;
   grid-template-columns: clamp(206px, 18vw, 268px) minmax(0, 1fr) clamp(268px, 24vw, 372px);
   gap: 12px;
   align-items: stretch;
-  height: clamp(590px, calc(100dvh - 285px), 850px);
+  height: clamp(510px, calc(100dvh - 332px), 780px);
 }
 .wb-left-pane,
 .wb-right-pane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 15px 14px;
+  gap: 9px;
+  padding: 11px 12px;
   min-height: 0;
   overflow: hidden;
 }
@@ -473,12 +473,14 @@
   display: flex;
 }
 .wb-left-drawer-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   display: grid;
-  gap: 7px;
-  max-height: 150px;
-  padding-bottom: 4px;
+  align-content: start;
+  gap: 6px;
+  padding-bottom: 6px;
 }
 .wb-blk-form {
   display: grid;
@@ -2578,10 +2580,16 @@ html[data-theme] .ui-modal.wb-modal-wide {
   margin: 0 12px 12px 0 !important;
 }
 [data-theme='light'] .wb-minimap {
-  background: rgba(255, 255, 255, 0.88) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
     0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+.wb-minimap .react-flow__minimap-mask {
+  fill: rgba(10, 14, 28, 0.44) !important;
+}
+[data-theme='light'] .wb-minimap .react-flow__minimap-mask {
+  fill: rgba(148, 163, 184, 0.16) !important;
 }
 .wb-node-mol,
 .wb-node-rxn {

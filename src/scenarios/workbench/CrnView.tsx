@@ -111,7 +111,7 @@ function AutoFitViewport({ trigger }: { trigger: string }) {
     if (!nodesInitialized || lastFitted.current === trigger) return;
     lastFitted.current = trigger;
     const id = requestAnimationFrame(() => {
-      void fitView({ padding: 0.16, duration: 280 });
+      void fitView({ padding: 0.22, duration: 280 });
     });
     return () => cancelAnimationFrame(id);
   }, [nodesInitialized, trigger, fitView]);
@@ -627,15 +627,23 @@ function Crn2DCanvas({
             position="bottom-right"
             pannable
             zoomable
-            nodeBorderRadius={6}
+            nodeBorderRadius={5}
+            nodeStrokeWidth={2}
             nodeColor={(n) => {
+              if (n.type === 'crnReaction') return 'rgba(56, 228, 207, 0.34)';
+              const d = n.data as CrnMolNodeData;
+              if (d?.molecule?.isTarget) return 'rgba(139, 123, 244, 0.54)';
+              if (d?.molecule?.isHub) return 'rgba(255, 184, 98, 0.5)';
+              return 'rgba(98, 164, 255, 0.38)';
+            }}
+            nodeStrokeColor={(n) => {
               if (n.type === 'crnReaction') return '#38e4cf';
               const d = n.data as CrnMolNodeData;
-              if (d?.molecule?.isTarget) return '#8b7bf4';
+              if (d?.molecule?.isTarget) return '#a78bfa';
               if (d?.molecule?.isHub) return '#ffb862';
               return '#62a4ff';
             }}
-            maskColor="rgba(16, 22, 42, 0.35)"
+            maskColor="rgba(10, 14, 28, 0.44)"
           />
           <Crn2DZoomBar expanded={expanded} onToggleExpand={onToggleExpand} />
         </ReactFlow>

@@ -284,8 +284,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 2px 4px 5px 2px;
-  margin-inline: -3px;
+  padding: 4px 6px 10px 4px;
+  margin-inline: -4px;
 }
 .sim-substance {
   display: flex;
@@ -624,9 +624,9 @@
   min-width: 0;
 }
 .sim-hub-model {
-  height: 40%;
-  width: 75%;
-  margin-top: 1%;
+  height: 36%;
+  width: 72%;
+  margin-top: 0;
 }
 .sim-hub-model :is(img, .molecule-view),
 .sim-sat-model :is(img, .molecule-view) {
@@ -672,13 +672,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 5px;
+  margin-top: 2px;
   font-size: 11px;
   background: none;
   border: 0;
   color: var(--sim-violet);
-  padding: 2px 3px;
-  min-height: 24px;
+  padding: 1px 3px;
+  min-height: 20px;
 }
 .sim-hub .inspect-molecule:hover {
   text-decoration: underline;
@@ -710,9 +710,10 @@
   --tone: var(--sim-red);
 }
 .sim-satellite[aria-pressed='true'] {
-  outline: 2px solid var(--tone);
-  outline-offset: 3px;
-  box-shadow: 0 0 36px color-mix(in srgb, var(--tone) 19%, transparent);
+  border-color: var(--tone);
+  box-shadow:
+    inset 0 0 0 1.5px var(--tone),
+    0 0 28px color-mix(in srgb, var(--tone) 24%, transparent);
 }
 .sim-satellite:hover {
   border-color: var(--tone);
@@ -2549,7 +2550,8 @@ html[data-theme] .scenario .ui-select-trigger {
   gap: 5px;
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 1px 0;
+  padding: 5px 6px;
+  margin-inline: -6px;
 }
 
 /* Left Precursor Card with Live Vector Molecule Miniature */
@@ -2581,12 +2583,11 @@ html[data-theme] .scenario .ui-select-trigger {
 }
 .sim-g-sub:hover,
 .sim-g-sub.is-hover {
-  border-color: color-mix(in srgb, var(--accent) 68%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--line));
   background: color-mix(in srgb, var(--panel-solid) 96%, var(--accent-soft));
-  transform: translateX(2px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 6px 18px rgba(100, 82, 238, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 14px rgba(100, 82, 238, 0.18);
 }
 .sim-g-sub.is-shared {
   border-color: color-mix(in srgb, var(--sim-violet) 38%, var(--line));
@@ -2862,17 +2863,27 @@ html[data-theme] .scenario .ui-select-trigger {
 .sim-g-target:hover,
 .sim-g-target.is-hover {
   border-color: var(--tone);
-  transform: translateX(-2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 24px color-mix(in srgb, var(--tone) 18%, transparent);
+    0 6px 18px color-mix(in srgb, var(--tone) 18%, transparent);
 }
 .sim-g-target.is-active {
-  outline: 2px solid var(--tone);
-  outline-offset: 1px;
+  border-color: var(--tone);
+  background:
+    linear-gradient(138deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 68%),
+    var(--panel-solid);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 26px color-mix(in srgb, var(--tone) 22%, transparent);
+    inset 0 0 0 1.5px var(--tone),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 18px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+[data-theme='light'] .sim-g-target.is-active {
+  background:
+    linear-gradient(138deg, color-mix(in srgb, var(--tone) 9%, transparent), transparent 68%),
+    #ffffff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--tone),
+    0 4px 16px color-mix(in srgb, var(--tone) 16%, transparent);
 }
 .sim-g-target-top {
   display: flex;

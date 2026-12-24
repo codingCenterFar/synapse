@@ -7,7 +7,6 @@ import {
   BookmarkPlus,
   BookOpen,
   Check,
-  ChevronDown,
   ChevronRight,
   FlaskConical,
   GitFork,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAssistant } from '../assistant/bridge';
 import { useContinuity } from '../assistant/continuity';
+import { SelectField } from '../components/ui/SelectField';
 import type { View } from '../components/StudioHeader';
 import { DEMO_ROUTES } from '../data/routes';
 import { EXAMPLES } from '../data/examples';
@@ -113,22 +113,20 @@ function RoutePicker({
   onPick: (id: string) => void;
 }) {
   return (
-    <label className="rl-route" data-side={side} title={route.name}>
+    <div className="rl-route" data-side={side} title={route.name}>
       <b>{side === 'base' ? 'A' : 'B'}</b>
-      <select
-        aria-label={side === 'base' ? '参照路线 A' : '对照路线 B'}
+      <SelectField
+        ariaLabel={side === 'base' ? '参照路线 A' : '对照路线 B'}
         value={route.id}
         disabled={routes.length < 2}
-        onChange={(e) => onPick(e.target.value)}
-      >
-        {routes.map((r, i) => (
-          <option key={r.id} value={r.id} disabled={r.id === exclude}>
-            {pad(i)} · {r.name}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={14} />
-    </label>
+        onChange={onPick}
+        options={routes.map((r, i) => ({
+          value: r.id,
+          label: `${pad(i)} · ${r.name}`,
+          disabled: r.id === exclude,
+        }))}
+      />
+    </div>
   );
 }
 type Props = {
