@@ -1,0 +1,64 @@
+# Synapse Studio · 同机 Nginx 纯 HTTP 反向代理配置模板
+# 适用场景：云服务器仅有公网 IP、且只能通过 http://<公网IP>[:端口] 访问。
+#
+# 使用步骤：
+# 1. 将 <PUBLIC_IP> 替换为你的真实公网 IP（如监听非 80 端口，同步修改 listen 与 SYNAPSE_ORIGIN）
+# 2. 创建访问密码文件（强烈建议保留，防止公网扫描器滥用本机模型与逆合成 CPU）：
+#      sudo apt-get install -y apache2-utils
+#      sudo htpasswd -c /etc/nginx/.synapse_htpasswd admin
+# 3. 复制到 /etc/nginx/sites-available/synapse 并软链至 sites-enabled，执行 nginx -t && systemctl reload nginx
+
+server {
+    listen 80;
+    server_name <PUBLIC_IP>;
+
+    # 强制基础认证（如仅限固定办公网 IP，也可叠加下方 allow/deny）
+    auth_basic "Synapse Studio";
+    auth_basic_user_file /etc/nginx/.synapse_htpasswd;
+
+    # 可选：限制仅允许指定出口 IP 访问（强烈建议在公网 HTTP 场景开启）
+    # allow 1.2.3.4;
+    # deny all;
+
+    # 自主发现与持续研讨最大请求体为 6 MiB
+    client_max_body_size 8m;
+
+    # 隐藏 Nginx 版本号
+    server_tokens off;
+
+    # Gzip 压缩（把约 22 MiB 的化学编辑器 chunk 压至约 6.9 MiB）
+    gzip on;
+    gzip_min_length 1024;
+    gzip_comp_level 6;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types
+        text/plain
+        text/css
+        text/javascript
+        application/javascript
+        application/json
+        application/wasm
+        image/svg+xml;
+
+    location / {
+        proxy_pass http://127.0.0.1:5188;
+        proxy_http_version 1.1;
+
+        # 必须使用 $http_host（而非 $host），确保自定义端口下与 SYNAPSE_ORIGIN 严格一致
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+
+        # 原样保留 Origin 与 X-Synapse-* 自定义请求头；切勿在访问日志中记录请求体或认证头
+        proxy_pass_request_headers on;
+
+        # 关闭响应缓冲，确保研究助理流式问答（NDJSON）实时到达浏览器
+        proxy_buffering off;
+        proxy_request_buffering on;
+
+        # 覆盖逆合成（55s）与大模型调用（90s）最长耗时
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 180s;
+        proxy_read_timeout 180s;
+    }
+}

@@ -18,6 +18,10 @@
     "station:test": "npm run station:build && node --test server/station*.test.mjs server/station-release/station-start.test.mjs",
     "station:browser": "node tests/station/browser.mjs",
     "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json --noEmit",
+    "hygiene:check": "node scripts/workspace-hygiene.mjs check",
+    "hygiene:clean": "node scripts/workspace-hygiene.mjs clean",
+    "accs:probe": "node server/accs-probe.mjs",
     "test": "vitest run src",
     "test:e2e": "playwright test"
   },

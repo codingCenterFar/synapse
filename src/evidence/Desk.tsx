@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import EvidenceTheater from '../lab/EvidenceTheater';
+import { copyText } from '../lib/http-compat';
 import type { ConditionRole, EvidenceBundle, StepEvidence } from './types';
 import type { WorkflowDocument } from '../workflow/types';
 import { readEvidence } from './record';
@@ -257,7 +258,7 @@ function Sources({ id, label }: { id: string; label: '专利号' | 'DOI' }) {
         onClick={async () => {
           clearTimeout(timer.current);
           try {
-            await navigator.clipboard.writeText(id);
+            await copyText(id);
             setResult('copied');
             timer.current = window.setTimeout(() => setResult(undefined), 1700);
           } catch {

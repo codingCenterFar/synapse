@@ -6,6 +6,8 @@ dist/
 .DS_Store
 test-results/
 playwright-report/
+__pycache__/
+*.pyc
 server/models/
 
 server/.retro/
@@ -13,3 +15,4 @@ server/.retro/
 offline/
 /server/station-kernel.mjs
 /server/station-release/*.zip*
+/*.tar.gz

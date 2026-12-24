@@ -8,7 +8,7 @@ import { createBoundaryNode, createOperationNode, createPlatformNode } from './c
 import { assertExperimentBytes, createExperimentSerializer, DRAFTS_KEY, emptyExperiment, readDraftLibrary, restoreExperiment, writeDraftLibrary, type ExperimentMetadata, type ExperimentRecord } from './experiment';
 import type { ManualStockEntry } from './materials';
 import type { ReviewedEdit } from './experiment';
-import { routeLinksMatch } from './route-link';
+import { formatScenarioHandoffNotes, routeLinksMatch } from './route-link';
 import { connectionError } from './validation';
 import type { SavedWorkflowTemplate, WorkflowDocument, WorkflowNodeData, WorkflowRouteLink } from './types';
 
@@ -247,7 +247,26 @@ export function createWorkflowStore(storage?: StorageLike) {
       },
       createDraft: (route) => {
         if (get().hasUnsavedChanges) return report(unsavedMessage);
-        try { return saveNew(emptyExperiment({ ...emptyWorkflow(route?.target.name || undefined), route: structuredClone(route) }), latestDrafts()); }
+        try {
+          const clonedRoute = structuredClone(route);
+          const draftName = clonedRoute?.scenarioBranch
+            ? `${clonedRoute.target.name} · ${clonedRoute.scenarioBranch.branchName}`.slice(0, 80)
+            : clonedRoute?.target.name || undefined;
+          const handoff = clonedRoute?.scenarioBranch
+            ? formatScenarioHandoffNotes(clonedRoute.scenarioBranch)
+            : null;
+          const doc = {
+            ...emptyWorkflow(draftName),
+            ...(handoff ? { description: handoff.purpose, notices: handoff.notices } : {}),
+            route: clonedRoute,
+          };
+          const record = emptyExperiment(doc);
+          if (handoff) {
+            record.metadata.purpose = handoff.purpose;
+            record.metadata.notes = handoff.notes;
+          }
+          return saveNew(record, latestDrafts());
+        }
         catch (error) { return report(errorMessage(error)); }
       },
       openDraft: (id, discardUnsaved = false) => {

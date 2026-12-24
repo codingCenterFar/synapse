@@ -1,0 +1,26 @@
+# Synapse Studio · Linux systemd 服务模板
+# 使用步骤：
+# 1. 创建私有环境文件 /etc/synapse/synapse.env（权限 600，属主 synapse）
+# 2. 复制本文件至 /etc/systemd/system/synapse.service，修改 User / WorkingDirectory / ExecStart 中的 node 路径
+# 3. 执行：sudo systemctl daemon-reload && sudo systemctl enable --now synapse
+
+[Unit]
+Description=Synapse Studio Retrosynthesis & Research Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=synapse
+Group=synapse
+WorkingDirectory=/opt/synapse
+EnvironmentFile=/etc/synapse/synapse.env
+ExecStart=/usr/bin/node /opt/synapse/server/intranet.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

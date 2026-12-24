@@ -7,6 +7,7 @@ import { Atom, Box, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, 
 import { Molecule } from 'openchemlib';
 import { EXAMPLES } from '../data/examples';
 import { moleculeIdentity, productSmiles, reactionProducts, validateInput } from '../lib/chemistry';
+import { copyText } from '../lib/http-compat';
 import type { InferenceSource } from '../services/inference';
 import { externalRetro, intranetRouteEnabled } from '../services/network';
 import { bundledLocation, routeLabel, type ResearchSource } from '../assistant/providers';
@@ -423,7 +424,7 @@ export const MoleculeDesigner = memo(function MoleculeDesigner({ active, onInfer
 
   async function copyInput() {
     try {
-      await navigator.clipboard.writeText(smiles);
+      await copyText(smiles);
       setCopied(true);
     } catch {
       inputField.current?.select();

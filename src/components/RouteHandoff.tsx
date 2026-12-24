@@ -29,6 +29,16 @@ export function RouteProvenance({ route }: { route: WorkflowRouteLink }) {
         <dt>采用时间</dt><dd>{formatDate.format(new Date(provenance.adoptedAt))}</dd>
         <dt>推理设置</dt><dd>{strategyLabels[provenance.options.strategy]} · 最多 {provenance.options.maxRoutes} 条候选、{provenance.options.maxSteps} 步</dd>
       </> : <><dt>来源</dt><dd>旧版流程，未记录推理批次</dd></>}
+      {route.scenarioBranch && <>
+        <dt>推演分支</dt><dd>{route.scenarioBranch.branchName}（{route.scenarioBranch.totalSteps} 步 / LLS {route.scenarioBranch.lls}）</dd>
+        <dt>目标规模</dt><dd>{route.scenarioBranch.targetScale}</dd>
+        {route.scenarioBranch.manualSteps.length > 0 && <>
+          <dt>人工经验步</dt><dd>{route.scenarioBranch.manualSteps.map((m) => `${m.name}(${m.estimatedSteps}步)`).join('、')}</dd>
+        </>}
+        {route.scenarioBranch.acceptedCritiques.length > 0 && <>
+          <dt>已采纳挑刺</dt><dd>{route.scenarioBranch.acceptedCritiques.length} 条工艺优化建议（已写入备注）</dd>
+        </>}
+      </>}
     </dl>
   </details>;
 }

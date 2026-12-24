@@ -49,7 +49,11 @@ export function chooseTargets(library: Target[], ids: string[]) {
 }
 
 // Yield between batches of unique structures for long histories. No remote lookup.
-export async function prepareAtlas(targets: Target[], signal: AbortSignal) {
+export async function prepareAtlas(
+  targets: Target[],
+  signal: AbortSignal,
+  options: { allowMixedOrigins?: boolean } = {},
+) {
   const seen = new Map<string, string>();
   let last = performance.now();
   for (const target of targets)
@@ -64,5 +68,5 @@ export async function prepareAtlas(targets: Target[], signal: AbortSignal) {
         }
       }
   if (signal.aborted) return null;
-  return buildAtlas(targets, seen);
+  return buildAtlas(targets, seen, options);
 }

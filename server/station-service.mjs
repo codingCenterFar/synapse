@@ -83,13 +83,25 @@ export function createScheduler({
   const lifetime = new AbortController(),
     jobs = new Map(),
     polls = new Map(),
-    verified = new Set();
+    verified = new Set(),
+    listeners = new Set();
+  const epoch = crypto.randomUUID();
   const members = models.list();
   let timer,
     worker,
     sending,
     historyVersion = 0,
     revision = 0;
+  const currentVersion = () => epoch + '-' + historyVersion + '-' + revision;
+  const emitChange = (scope = 'station') => {
+    if (!listeners.size) return;
+    const payload = { version: currentVersion(), scope };
+    for (const fn of listeners) {
+      try {
+        fn(payload);
+      } catch {}
+    }
+  };
   const alive = () => !lifetime.signal.aborted;
   const lookup = (id) => {
     const j = jobs.get(id);
@@ -141,6 +153,7 @@ export function createScheduler({
     notify: notifier.configured,
     changed: () => {
       revision++;
+      emitChange('campaign');
     },
     requireThat,
     capacity: () => 48 - dispatch.reserved(),
@@ -163,6 +176,7 @@ export function createScheduler({
     signal: lifetime.signal,
     changed: () => {
       revision++;
+      emitChange('seminar');
     },
     notify: notifier.configured,
     requireThat,
@@ -236,6 +250,7 @@ export function createScheduler({
     jobs.set(j.w.id, j);
     revision++;
     if (kind) historyVersion = revision;
+    emitChange('job');
   }
   function show(j) {
     const w = j.w;
@@ -749,6 +764,7 @@ export function createScheduler({
     } finally {
       sending = false;
       revision++;
+      emitChange('notice');
     }
   }
   function tick() {
@@ -797,7 +813,6 @@ export function createScheduler({
       }
     }
   }
-  const epoch = crypto.randomUUID();
   return {
     store,
     campaign,
@@ -805,6 +820,11 @@ export function createScheduler({
     add,
     action,
     tick,
+    version: currentVersion,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
     start() {
       if (!timer) {
         timer = setInterval(tick, 500);
@@ -831,6 +851,7 @@ export function createScheduler({
         store.retry(id);
       }
       revision++;
+      emitChange('notice');
     },
     state(since, before) {
       const group = epoch + '-' + historyVersion + '-';
@@ -850,6 +871,7 @@ export function createScheduler({
     },
     close() {
       if (!alive()) return;
+      listeners.clear();
       clearInterval(timer);
       lifetime.abort();
       seminars.close();

@@ -9,6 +9,7 @@ import {
   type Target,
 } from './engine';
 import { sourceNames, type Session } from './sources';
+import { formatSensitivitySummary } from './sensitivity';
 
 const prefix = 'synapse.scenarios.v1:';
 export interface Snapshot extends Session {
@@ -68,7 +69,9 @@ export function validateSession(atlas: Atlas, session: Session) {
       (p) => !atlas.groups.find((g) => g.target.id === p.target)?.options.some((o) => o.route.id === p.route),
     ) ||
     new Set(rules.conditions.map((c) => c.key)).size !== rules.conditions.length ||
-    new Set(rules.pins.map((p) => p.target)).size !== rules.pins.length
+    new Set(rules.pins.map((p) => p.target)).size !== rules.pins.length ||
+    (rules.processFilters !== undefined &&
+      (typeof rules.processFilters !== 'object' || rules.processFilters === null))
   )
     throw new Error('条件与当前批次不匹配，请重新选择目标。');
   return rules;
@@ -103,10 +106,11 @@ export function createSnapshot(
     result.combinations +
     ' 种组合';
   const label = title.trim() || '推演 ' + date.toLocaleString('zh-CN', { hour12: false });
+  const origins = [...new Set(data.map((t) => sourceNames[t.origin]))].join(' + ');
   const lines = [
     '# ' + escape(label),
     '',
-    sourceNames[data[0].origin] + ' · ' + createdAt,
+    origins + ' · ' + createdAt,
     '',
     '本次只对已有候选进行条件筛选与组合比较。推演没有核验库存、实验可行性或设备条件，也没有采用路线。',
     '',
@@ -143,6 +147,7 @@ export function createSnapshot(
     '不能外购只限制起始原料。全程排除限制起始原料和中间体。共用计数是所有目标对共有起始结构数的总和，按结构去重。',
     '',
     escape(note.trim() || '未填写评审备注。'),
+    ...formatSensitivitySummary(atlas, rules, result, escape),
   );
   for (const group of result.groups) {
     const t = group.target;
@@ -199,6 +204,61 @@ export function saveSnapshot(entry: Snapshot) {
 }
 export function deleteSnapshot(id: string) {
   localStorage.removeItem(prefix + id);
+}
+
+export async function persistScenarioSnapshot(entry: Snapshot): Promise<'sqlite' | 'local'> {
+  saveSnapshot(entry);
+  try {
+    const res = await fetch('/__synapse/workbench/scenarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry),
+    });
+    if (res.ok) return 'sqlite';
+  } catch {
+    // Graceful localStorage fallback
+  }
+  return 'local';
+}
+
+export async function deletePersistedScenarioSnapshot(id: string): Promise<void> {
+  deleteSnapshot(id);
+  try {
+    await fetch(`/__synapse/workbench/scenarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  } catch {
+    // Graceful localStorage fallback
+  }
+}
+
+export async function fetchPersistedSnapshots(): Promise<{
+  storage: 'sqlite' | 'local';
+  items: Snapshot[];
+  warning: string;
+}> {
+  const local = listSnapshots();
+  try {
+    const res = await fetch('/__synapse/workbench/scenarios');
+    if (res.ok) {
+      const data = (await res.json()) as { storage?: string; snapshots?: Snapshot[] };
+      if (data.storage === 'sqlite' && Array.isArray(data.snapshots)) {
+        const merged = new Map<string, Snapshot>();
+        for (const item of local.items) merged.set(item.id, item);
+        for (const item of data.snapshots) {
+          if (item?.id && typeof item.title === 'string') {
+            merged.set(item.id, item);
+          }
+        }
+        return {
+          storage: 'sqlite',
+          items: [...merged.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+          warning: local.warning,
+        };
+      }
+    }
+  } catch {
+    // Fallback cleanly to local
+  }
+  return { storage: 'local', items: local.items, warning: local.warning };
 }
 export function listSnapshots() {
   const items: Snapshot[] = [];

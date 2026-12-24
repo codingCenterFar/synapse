@@ -1,5 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { blankRules, buildAtlas, condition, pin, relief, scanImpact, solve, type Target } from './engine';
+import {
+  activeProcessFilterCount,
+  blankRules,
+  buildAtlas,
+  condition,
+  pin,
+  relief,
+  routeProfileKey,
+  scanImpact,
+  setProcessFilter,
+  solve,
+  type PortfolioChemistryIntel,
+  type Target,
+} from './engine';
+import { buildInstantPortfolioIntel } from './portfolio-intel';
+import { rankCheckQuestions } from './sensitivity';
 import { examples, getTargets, chooseTargets } from './sources';
 import { createSnapshot, signature, validateSession } from './records';
 import { createWorkspaceStore } from '../store/useWorkspace';
@@ -132,5 +147,93 @@ describe('multi-target counterfactual analysis', () => {
     expect(saved.report).toContain('preset:aspirin');
     expect(saved.report).not.toContain('undefined');
     expect(validateSession(atlas, JSON.parse(JSON.stringify(saved)))).toEqual(exclude);
+  });
+
+  it('supports stocked positive preference, dual consolidate/independent objectives, and mixed-origin mixing', () => {
+    const stocked = condition(base, key, 'stock');
+    const solvedStocked = solve(atlas, stocked);
+    // Positive mode must never exclude any routes or targets
+    expect(solvedStocked.remaining).toBe(12);
+    expect(solvedStocked.covered).toBe(4);
+    expect(solvedStocked.combinations).toBe(81);
+    expect(solvedStocked.choices!.consolidate.sharedPairs).toBeGreaterThan(
+      solvedStocked.choices!.independent.sharedPairs,
+    );
+    expect(solvedStocked.choices!.consolidate.stockedHits).toBeGreaterThan(0);
+
+    // Cross-source mixing works explicitly when allowMixedOrigins is true, while default remains strict
+    const mixed = buildAtlas([examples[0], { ...examples[1], origin: 'api' }], undefined, {
+      allowMixedOrigins: true,
+    });
+    expect(mixed.groups).toHaveLength(2);
+  });
+
+  it('integrates real chemistry CMC bottlenecks, PaRoutes stock filters, relief, and sensitivity priority', () => {
+    const instant = buildInstantPortfolioIntel(atlas);
+    // Instant client-fallback scale rules must detect Ibuprofen CO toxic gas & Benzene >400°C dehydrogenation
+    const ibuCoKey = routeProfileKey('preset:ibuprofen', 'ibuprofen-direct');
+    expect(instant.routeProfiles[ibuCoKey]?.hardBottlenecks).toBeGreaterThan(0);
+
+    const noHard = setProcessFilter(base, 'excludeHardBottlenecks', true);
+    expect(activeProcessFilterCount(noHard.processFilters)).toBe(1);
+    const filtered = solve(atlas, noHard, instant);
+    expect(filtered.remaining).toBeLessThan(12);
+    const ibuGroup = filtered.groups.find((g) => g.target.id === 'preset:ibuprofen')!;
+    expect(ibuGroup.passing.some((c) => c.route.id === 'ibuprofen-direct')).toBe(false);
+    // Since all 3 built-in ibuprofen routes use CO carbonylation, relief must suggest relaxing excludeHardBottlenecks
+    const ibuRelief = relief(ibuGroup, noHard);
+    expect(ibuRelief?.actions.some((a) => a.includes('排除放大硬瓶颈'))).toBe(true);
+    expect(ibuRelief?.next).toEqual(base);
+
+    // On targets with bottleneck-free candidates (aspirin, benzene, paracetamol), CMC objective picks 0 hard bottlenecks
+    const cleanSubset = buildAtlas(examples.slice(0, 3));
+    const subsetIntel = buildInstantPortfolioIntel(cleanSubset);
+    const subsetSolved = solve(cleanSubset, noHard, subsetIntel);
+    expect(subsetSolved.covered).toBe(3);
+    expect(subsetSolved.choices!.cmc.hardBottlenecks).toBe(0);
+
+    // Removing the filter strips processFilters cleanly
+    expect(setProcessFilter(noHard, 'excludeHardBottlenecks', false)).toEqual(base);
+
+    // PaRoutes stock filter & sensitivity priority with simulated PaRoutes hits
+    const nonStockSub = atlas.substances.find((s) => s.name === '水杨酸')!;
+    const stockVerifiedKeys = new Set(
+      atlas.substances.filter((s) => s.key !== nonStockSub.key).map((s) => s.key),
+    );
+    const mockIntel: PortfolioChemistryIntel = {
+      ...instant,
+      ready: true,
+      engine: 'rdkit+uspto',
+      stockCatalogSize: 20342,
+      stockVerifiedKeys,
+      routeProfiles: Object.fromEntries(
+        Object.entries(instant.routeProfiles).map(([k, prof]) => {
+          const [tid, rid] = k.split('::');
+          const cand = atlas.groups
+            .find((g) => g.target.id === tid)
+            ?.options.find((o) => o.route.id === rid);
+          const unverified = cand
+            ? [...cand.starting].filter((sk) => !stockVerifiedKeys.has(sk))
+            : [];
+          return [
+            k,
+            {
+              ...prof,
+              stockHits: cand ? cand.starting.size - unverified.length : 0,
+              stockTotal: cand ? cand.starting.size : 0,
+              unverifiedStartingKeys: unverified,
+            },
+          ];
+        }),
+      ),
+    };
+
+    const stockOnly = setProcessFilter(base, 'requireReferenceStock', true);
+    const stockRes = solve(atlas, stockOnly, mockIntel);
+    expect(stockRes.remaining).toBeLessThan(12);
+
+    const qs = rankCheckQuestions(atlas, base, solve(atlas, base, mockIntel), { intel: mockIntel });
+    const salQ = qs.questions.find((q) => q.substance.key === nonStockSub.key && q.mode === 'buy');
+    expect(salQ?.stockVerified).toBe(false);
   });
 });

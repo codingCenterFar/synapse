@@ -111,7 +111,7 @@ html[data-theme] .ui-select-content {
   );
   min-width: min(var(--radix-select-trigger-width), var(--radix-select-content-available-width));
   max-width: var(--menu-width);
-  border-color: var(--form-edge);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--form-edge));
   padding: 6px;
   transform-origin: var(--radix-select-content-transform-origin);
 }

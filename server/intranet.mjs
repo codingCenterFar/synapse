@@ -4,9 +4,11 @@ import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { createGzip, gzipSync } from 'node:zlib';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allowRequest } from './access.mjs';
+import { parseTrustedOrigin } from './origin.mjs';
 import { markRouteProvider } from './route-provider.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -16,6 +18,9 @@ const index = markRouteProvider((await readFile(resolve(www, 'index.html'), 'utf
   '<html ',
   '<html data-synapse-network="offline" ',
 ));
+const indexGzip = gzipSync(Buffer.from(index, 'utf8'));
+const compressible = new Set(['.js', '.css', '.json', '.svg', '.txt', '.wasm']);
+const acceptsGzip = (req) => /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
 const hashes = [...index.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
   (m) => "'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'",
 );
@@ -38,12 +43,7 @@ const types = {
 };
 const port = Number(process.env.SYNAPSE_PORT || 5188);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SYNAPSE_PORT 无效');
-const trustedOrigin = process.env.SYNAPSE_ORIGIN || undefined;
-if (trustedOrigin) {
-  const url = new URL(trustedOrigin);
-  if (url.protocol !== 'https:' || url.origin !== trustedOrigin)
-    throw new Error('SYNAPSE_ORIGIN 必须是完整 HTTPS 来源，不含路径和末尾斜杠。');
-}
+const { trustedOrigin, host: trustedHost, insecureHttp } = parseTrustedOrigin(process.env);
 const middlewares = [];
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -82,8 +82,8 @@ const server = createServer(async (req, res) => {
     )
       return fail(404);
     if (
-      trustedOrigin
-        ? req.headers.host !== new URL(trustedOrigin).host
+      trustedHost
+        ? req.headers.host !== trustedHost
         : !/^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(req.headers.host || '')
     )
       return fail(403);
@@ -98,32 +98,60 @@ const server = createServer(async (req, res) => {
     if (path === '/' || path === '/index.html') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
-      res.end(index);
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (req.method === 'HEAD') {
+        res.end();
+      } else if (acceptsGzip(req)) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.end(indexGzip);
+      } else {
+        res.end(index);
+      }
       return;
     }
     const file = await realpath(resolve(www, '.' + path));
-    if (!file.startsWith(www + sep) || !(await stat(file)).isFile() || !Object.hasOwn(types, extname(file)))
+    const ext = extname(file);
+    const info = await stat(file);
+    if (!file.startsWith(www + sep) || !info.isFile() || !Object.hasOwn(types, ext))
       return fail(404);
-    res.setHeader('Content-Type', types[extname(file)]);
-    res.setHeader('Cache-Control', path.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache');
-    if (req.method === 'HEAD') res.end();
-    else
+    res.setHeader('Content-Type', types[ext]);
+    res.setHeader(
+      'Cache-Control',
+      path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    );
+    if (req.method === 'HEAD') {
+      res.end();
+    } else if (compressible.has(ext) && info.size >= 1024 && acceptsGzip(req)) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      const stream = createReadStream(file);
+      const gz = createGzip({ level: 6 });
+      stream.on('error', () => fail(404));
+      gz.on('error', () => fail(500));
+      stream.pipe(gz).pipe(res);
+    } else {
       createReadStream(file)
         .on('error', () => fail(404))
         .pipe(res);
+    }
   } catch {
     fail(404);
   }
 });
 const bridge = { trustedOrigin, httpServer: server, middlewares: { use: (fn) => middlewares.push(fn) } };
-for (const module of ['./assistant.mjs', './retro.mjs', './evidence.mjs', './route-provider.mjs', './accs.mjs']) {
+for (const module of ['./assistant.mjs', './retro.mjs', './evidence.mjs', './workbench.mjs', './route-provider.mjs', './accs.mjs']) {
   (await import(module)).default().configureServer(bridge);
 }
 await (await import('./station.mjs')).mountStation(bridge);
 server.requestTimeout = 120000;
-server.listen(port, '127.0.0.1', () =>
-  console.log('Synapse · 离线工作台 ' + (trustedOrigin ?? 'http://127.0.0.1:' + port)),
-);
+server.listen(port, '127.0.0.1', () => {
+  console.log('Synapse · 离线工作台 ' + (trustedOrigin ?? 'http://127.0.0.1:' + port));
+  if (insecureHttp) {
+    console.warn(
+      '[安全警告] 已启用 SYNAPSE_ALLOW_INSECURE_HTTP=1（明文 HTTP 来源）。请务必在同机反向代理配置身份验证与来源 IP 白名单。',
+    );
+  }
+});
 for (const event of ['SIGINT', 'SIGTERM'])
   process.on(event, () => {
     server.close();

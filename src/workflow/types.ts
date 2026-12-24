@@ -87,12 +87,24 @@ export interface WorkflowRouteProvenance {
   options: InferenceOptions;
   input: MoleculeInput;
 }
+export interface WorkflowScenarioBranch {
+  workspaceId: string;
+  branchId: string;
+  branchName: string;
+  targetScale: 'mg' | 'g' | 'kg' | 'ton';
+  totalSteps: number;
+  lls: number;
+  manualSteps: { reactionId: string; name: string; estimatedSteps: number; notes: string }[];
+  scaleAlerts: { title: string; detail: string; severity: 'error' | 'warn' | 'info' }[];
+  acceptedCritiques: { dimension: string; title: string; suggestion: string }[];
+}
 export interface WorkflowRouteLink {
   routeId: string;
   routeName: string;
   target: { name: string; smiles: string };
   reactions: { id: string; name: string }[];
   provenance?: WorkflowRouteProvenance;
+  scenarioBranch?: WorkflowScenarioBranch;
 }
 export interface WorkflowDocument {
   schemaVersion: 2;

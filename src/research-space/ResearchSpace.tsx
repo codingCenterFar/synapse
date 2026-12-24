@@ -1,33 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Molecule } from 'openchemlib';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Atom,
-  BookOpen,
-  Box,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Radio as StationIcon, Network as FrontierIcon,
-  Database,
-  FlaskConical,
-  Focus,
-  History, GitCompare, GitBranch,
-  Layers3,
-  Maximize2,
-  Minimize2,
-  Minus,
-  Move3d,
-  Orbit,
-  Plus,
-  RotateCcw,
-  Send,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react';
+import { FlaskConical } from 'lucide-react';
 import {
   spaceLevels,
   useAssistant,
@@ -37,9 +11,7 @@ import {
   type SpaceCommand,
   type ToolPage,
 } from '../assistant/bridge';
-import { RouteNotice } from '../research-lens/RouteNotice';
-import { openStudy } from '../parallel/entry';
-import { openLens, useLens } from '../research-lens/launch';
+import { useLens } from '../research-lens/launch';
 import { useContinuity } from '../assistant/continuity';
 import { partFor } from '../lab/device-parts';
 import { useMission } from '../assistant/mission/launch';
@@ -69,12 +41,20 @@ import { Connections } from './Connections';
 import { Viewport } from './Viewport';
 import { lastSpaceView, rememberSpace, validReturn, type ViewFrame } from './return-view';
 import { useDeviceFields } from './device-fields';
-import { AtomInspector } from './AtomInspector';
 import type { Aim, Direction, Destination } from './wheel';
 import { Panels, type Panel } from './Panels';
 import type { SpaceEntry } from './context';
 import type { World, CameraFrame } from './world';
 import type { Exhibit } from './layout';
+import { SpaceHeaderHud } from './components/SpaceHeaderHud';
+import { SpaceCalloutAside } from './components/SpaceCalloutAside';
+import { SpaceBottomDock } from './components/SpaceBottomDock';
+import {
+  nextActionLabel,
+  searchPlaceholderFor,
+  secondaryLabel,
+  secondaryPanelFor,
+} from './space-labels';
 import './space.css';
 
 interface Props {
@@ -84,24 +64,6 @@ interface Props {
   explore: (id: string) => void;
   design: (smiles: string) => void;
 }
-const levels = Object.keys(spaceLevels) as SpaceLevel[];
-const glyphs = {
-  overview: Orbit,
-  molecule: Atom,
-  routes: GitBranch,
-  lab: FlaskConical,
-  equipment: Box,
-  evidence: BookOpen,
-};
-const english = {
-  overview: 'RESEARCH ATLAS',
-  molecule: 'MOLECULAR STRUCTURE',
-  routes: 'SYNTHESIS PATHWAYS',
-  lab: 'EXPERIMENT MAP',
-  equipment: 'INSTRUMENT VIEW',
-  evidence: 'EVIDENCE',
-};
-const num = (n: number) => String(n).padStart(2, '0');
 const errorText = (error: unknown) => (error instanceof Error ? error.message : '请检查当前研究记录。');
 function formula(smiles?: string) {
   try {
@@ -1033,34 +995,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
     },
     navigate,
   };
-  const next =
-    level === 'overview'
-      ? s.project?.kind === 'target'
-        ? '探索分子'
-        : s.fromLibrary
-          ? '打开仪器图鉴'
-          : '进入实验'
-      : level === 'molecule'
-        ? branch
-          ? '从此分子继续'
-          : s.route
-            ? '展开路线'
-            : '推理路线'
-        : level === 'routes'
-          ? s.doc
-            ? '进入实验'
-            : s.reaction && s.result?.source === 'api'
-              ? '查看证据'
-              : '关联实验'
-          : level === 'lab'
-            ? s.op
-              ? review
-                ? '聚焦结构'
-                : '聚焦设备'
-              : '编辑实验'
-            : level === 'equipment'
-              ? '查看依据'
-              : '查阅来源';
+  const next = nextActionLabel(level, s, !!branch, review);
   const canSplit = isLab && !!s.op && !review;
   const strip =
     level === 'equipment'
@@ -1071,18 +1006,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           caption: n.data.operationCode,
         }))
       : scene.all;
-  const secondary =
-    level === 'overview'
-      ? '研究目录'
-      : level === 'molecule'
-        ? '更换目标'
-        : level === 'routes'
-          ? '路线与反应'
-          : level === 'lab'
-            ? '操作列表'
-            : level === 'equipment'
-              ? '操作参数'
-              : '证据详情';
+  const secondary = secondaryLabel(level);
   const selectedText =
     atom && cursor.atom !== undefined
       ? atomName(atom, cursor.atom)
@@ -1097,19 +1021,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
               : level === 'equipment'
                 ? (s.linked?.detail ?? s.op?.data.operationName)
                 : (step?.topic ?? '未关联有效依据');
-  const openSecondary = () =>
-    setPanel(
-      (
-        {
-          overview: 'projects',
-          molecule: 'target',
-          routes: 'routes',
-          lab: 'projects',
-          equipment: 'parameters',
-          evidence: 'evidence',
-        } as const
-      )[level],
-    );
+  const openSecondary = () => setPanel(secondaryPanelFor(level));
   function openField(path: string) {
     if (!device || !s.doc) return;
     useContinuity.getState().point(s.doc.id, device.id, path);
@@ -1147,18 +1059,7 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
   }, []);
-  const searchLabel =
-    level === 'overview'
-      ? '有哪些研究项目？'
-      : level === 'equipment'
-        ? '说明当前设备'
-        : level === 'routes'
-          ? '比较候选路线'
-          : level === 'evidence'
-            ? '哪些反应缺少依据？'
-            : level === 'lab'
-              ? '列出实验操作'
-              : '解读当前分子';
+  const searchLabel = searchPlaceholderFor(level);
   useEffect(() => {
     const el = root.current?.querySelector<HTMLElement>('.rs-strip [aria-pressed=true]');
     if (!el) return;
@@ -1182,180 +1083,41 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
       data-part={part || undefined}
     >
       <div className="rs-grid" />
-      <nav aria-label="空间层级" className="rs-levels">
-        <button
-          className="rs-icon"
-          title="返回上一层 · Esc"
-          aria-label="返回上一层"
-          onClick={back}
-          disabled={!stack.current.length && level === 'overview' && !focus}
-        >
-          <ArrowLeft />
-        </button>
-        {levels.map((l, i) => {
-          const Icon = glyphs[l];
-          return (
-            <button
-              key={l}
-              aria-current={level === l ? 'step' : undefined}
-              data-related={s.available.includes(l)}
-              onClick={() => levelTo(l)}
-              aria-label={spaceLevels[l]}
-              title={spaceLevels[l]}
-            >
-              <Icon />
-              <span>{spaceLevels[l]}</span>
-              <small>{num(i + 1)}</small>
-            </button>
-          );
-        })}
-      </nav>
-      <div className="rs-titles">
-        <div className="rs-eyebrow">
-          <i /> {english[level]} <span> / {num(levels.indexOf(level) + 1)}</span>
-        </div>
-        <h1 key={title} title={title} data-long={(title?.length ?? 0) > 13}>
-          {title || spaceLevels[level]}
-        </h1>
-        <p>
-          {guide}
-          {scene.all.length > scene.items.length && (
-            <span>
-              {' '}
-              ·{' '}
-              {scene.items.length === 1
-                ? scene.offset + 1
-                : scene.offset + 1 + '–' + (scene.offset + scene.items.length)}{' '}
-              / {scene.all.length}
-            </span>
-          )}
-        </p>
-        <div className="rs-subactions">
-          <button
-            aria-label={secondary}
-            onClick={() => {
-              setFieldPath(undefined);
-              openSecondary();
-            }}
-          >
-            <SlidersHorizontal />
-            {detail.staged && level === 'equipment' ? '操作参数 · 暂存' : secondary}
-          </button>
-          {level === 'overview' && (
-            <button onClick={() => setPanel('target')}>
-              <Plus />
-              新目标
-            </button>
-          )}
-          {(level==='overview'||level==='molecule')&&<button className="rs-inspect-history rs-multi" aria-label="多分支研究" onClick={()=>{setFull(false);openStudy({target:focusedInput})}}><GitBranch/>多分支研究</button>}
-          {level==='overview' && <button className="rs-inspect-history rs-multi" onClick={()=>{setFull(false);openLens({frontier:true})}}><FrontierIcon/>自主发现</button>}
-          {level==='overview' && <button className="rs-inspect-history" onClick={()=>{setFull(false);openLens({station:true})}}><StationIcon/>服务器值守</button>}
-          {level==='overview' && <button className="rs-inspect-history" onClick={()=>{setFull(false);openLens({timeline:true,batchId:s.batch?.batchId})}}><History/>科研时间轴</button>}
-          {(level==='routes' || level==='evidence') && !!s.result?.routes.length && <button className="rs-inspect-history" onClick={()=>{
-            setFull(false);
-            const active=s.route?.routeId;
-            const adopted=s.batch?.batch?.adoptedRouteId;
-            openLens({batchId:s.batch?.batchId,baseId:adopted || active,candidateId:adopted && active!==adopted?active:undefined,
-              mode:level==='evidence'?'evidence':'overlay', evidence:bundle});
-          }}><GitCompare/>三维对比</button>}
-          {level === 'molecule' && (
-            <button onClick={mission}>
-              <Orbit />
-              自主研究
-            </button>
-          )}
-          {level === 'routes' && (
-            <button onClick={() => setPanel('link')}>
-              <FlaskConical />
-              关联实验
-            </button>
-          )}
-          {level === 'lab' && !s.fromLibrary && (
-            <button onClick={actions.editDraft}>
-              <ArrowUpRight />
-              编辑草稿
-            </button>
-          )}
-          {s.fromLibrary && isLab && (
-            <button onClick={() => create('device')}>
-              <Plus />
-              新建实验
-            </button>
-          )}
-          {level === 'equipment' && !s.fromLibrary && (
-            <button onClick={actions.editDraft}>
-              <ArrowUpRight />
-              编辑操作
-            </button>
-          )}
-          {formPage && (
-            <button
-              className="rs-device-assist"
-              onClick={() => {
-                setFull(false);
-                useAssistant.getState().showForm();
-              }}
-              disabled={formOpen}
-              aria-label="智能填参"
-            >
-              <Sparkles />
-              {formOpen ? '正在核对' : '智能填参'}
-            </button>
-          )}
-        </div>
-        {level === 'routes' && s.routes.length > 1 && (
-          <div className="rs-candidates" aria-label="路线预览">
-            {s.routes.slice(0, 5).map((r, i) => (
-              <button
-                key={r.id}
-                aria-pressed={s.route?.id === r.id}
-                onClick={() => selectRoute(r)}
-                title={r.label}
-              >
-                路线 {num(i + 1)}
-              </button>
-            ))}
-          </div>
-        )}
-        {level==='routes' && s.route?.route && s.result && s.batch?.batch && s.batch.batch.adoptedRouteId && s.route.route.id!==s.batch.batch.adoptedRouteId && s.result.routes.filter(r=>r.id===s.batch!.batch!.adoptedRouteId).map(base=>
-          <RouteNotice key={base.id} compact batchId={s.batch!.batch!.id} base={base} candidate={s.route!.route!}/>
-        )}
-      </div>
-      <div className="rs-tools">
-        <button aria-label="项目与批次" title="项目与批次" onClick={() => setPanel('projects')}>
-          <Database />
-        </button>
-        <button aria-label="复位视角" title="复位视角 · Home" onClick={() => command({ type: 'reset' })}>
-          <RotateCcw />
-        </button>
-        <button aria-label="俯视" title="俯视" onClick={() => engine.current?.control('top')}>
-          <Move3d />
-        </button>
-        <button aria-label="拉远" title="拉远" onClick={() => engine.current?.control('farther')}>
-          <Minus />
-        </button>
-        <span className="rs-magnification" ref={zoomDisplay} title="当前视角倍率">
-          1.00×
-        </span>
-        <button aria-label="拉近" title="拉近" onClick={() => engine.current?.control('closer')}>
-          <Plus />
-        </button>
-        <button
-          aria-label="自动环绕"
-          title="自动环绕"
-          aria-pressed={spin}
-          onClick={() => engine.current?.control('spin')}
-        >
-          <Orbit />
-        </button>
-        <button
-          aria-label={full ? '退出沉浸' : '沉浸视图'}
-          title={full ? '退出沉浸' : '沉浸视图'}
-          onClick={() => setFull(!full)}
-        >
-          {full ? <Minimize2 /> : <Maximize2 />}
-        </button>
-      </div>
+      <SpaceHeaderHud
+        level={level}
+        s={s}
+        title={title}
+        guide={guide}
+        sceneAllCount={scene.all.length}
+        sceneItemCount={scene.items.length}
+        sceneOffset={scene.offset}
+        secondary={secondary}
+        staged={!!detail.staged}
+        canGoBack={!!(stack.current.length || level !== 'overview' || focus)}
+        focusedInput={focusedInput}
+        bundle={bundle}
+        isLab={isLab}
+        hasFormPage={!!formPage}
+        formOpen={formOpen}
+        spin={spin}
+        full={full}
+        zoomDisplay={zoomDisplay}
+        onBack={back}
+        onLevelTo={levelTo}
+        onOpenSecondary={() => {
+          setFieldPath(undefined);
+          openSecondary();
+        }}
+        onOpenPanel={setPanel}
+        onExitFull={() => setFull(false)}
+        onToggleFull={() => setFull(!full)}
+        onMission={mission}
+        onEditDraft={actions.editDraft}
+        onCreateDevice={() => create('device')}
+        onSelectRoute={selectRoute}
+        onReset={() => command({ type: 'reset' })}
+        onControl={(cmd) => engine.current?.control(cmd)}
+      />
       <div className="rs-field">
         <Viewport
           engine={engine}
@@ -1376,177 +1138,54 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           </div>
         )}
       </div>
-      <div className="rs-object-tools">
-        {level === 'molecule' && !!model && model.atoms.length <= 300 && (
-          <button
-            aria-pressed={envelope}
-            onClick={() => setEnvelope(!envelope)}
-            title="根据球棍构象绘制的几何轮廓，仅用于观察形状"
-          >
-            <Layers3 />
-            几何包络
-          </button>
-        )}
-        {canSplit && (
-          <button
-            aria-pressed={split}
-            onClick={() => {
-              if (part) command({ type: 'reset' });
-              setSplit(!split);
-            }}
-          >
-            <Layers3 />
-            {split ? '合并层级' : '拆分层级'}
-          </button>
-        )}
-        {!!chosen && (
-          <button
-            aria-pressed={focus}
-            onClick={() => {
-              if (part) back();
-              else if (focus) back();
-              else setFocus(true);
-            }}
-          >
-            <Focus />
-            {focus || part ? '还原全景' : '聚焦'}
-          </button>
-        )}
-        {level === 'overview' && (
-          <button onClick={() => catalogView('ACT-REP-TASK')}>
-            <Box />
-            仪器图鉴
-          </button>
-        )}
-        {level === 'molecule' && (
-          <button onClick={() => setPanel('design')}>
-            <ArrowUpRight />
-            送往画布
-          </button>
-        )}
-        {level === 'routes' && s.route?.route && (
-          <button onClick={actions.routes}>
-            <GitBranch />
-            路线探索
-          </button>
-        )}
-      </div>
-      {canEdit && (
-        <aside className="rs-device-readout" aria-label="设备参数联动">
-          <div>
-            <small>操作 {num(number)}</small>
-            <span data-pending={detail.changed > 0 || !!detail.staged}>
-              {detail.staged
-                ? '手动暂存'
-                : detail.changed
-                  ? detail.changed + ' 项待确认'
-                  : pending
-                    ? pending + ' 项待核对'
-                    : '本地草稿'}
-            </span>
-          </div>
-          <strong>{part || '操作参数'}</strong>
-          <div className="rs-live-fields">
-            {detail.rows.map((row) => (
-              <button
-                type="button"
-                key={row.id}
-                onClick={() => openField(row.id)}
-                aria-label={'编辑参数 ' + row.label}
-                data-field={row.id}
-                data-changed={row.changed}
-                title={row.label + ' · ' + row.value}
-              >
-                <span>{row.label.split(' / ').at(-1)}</span>
-                <b>
-                  {row.changed && <del>{row.shortBefore}</del>}
-                  {row.value}
-                </b>
-                <ChevronRight />
-              </button>
-            ))}
-          </div>
-          <button
-            className="rs-live-more"
-            onClick={() => {
-              setFieldPath(undefined);
-              openSecondary();
-            }}
-            aria-label="展开操作参数"
-          >
-            {detail.staged ? '继续编辑' : '全部参数'} · {detail.fields.length}
-            <ArrowUpRight />
-          </button>
-        </aside>
-      )}
-      {((level === 'equipment' && !canEdit) ||
-        level === 'evidence' ||
-        (level === 'molecule' && (atom || model?.ambiguous || conformerIssue))) && (
-        <aside className="rs-callout">
-          <span>
-            {level === 'evidence'
-              ? '来源核对'
-              : level === 'equipment'
-                ? review
-                  ? '反应与结构'
-                  : '操作 ' + num(number)
-                : '构象观察'}
-          </span>
-          <strong>
-            {level === 'evidence'
-              ? step
-                ? step.papers.length + ' 篇论文 / ' + step.patents.length + ' 件专利'
-                : '尚无可用来源'
-              : level === 'equipment'
-                ? part ||
-                  (s.fromLibrary
-                    ? '图鉴 · ' + fields + ' 项参数'
-                    : pending
-                      ? pending + ' 项待确认'
-                      : (s.linked?.reaction?.name ?? '未映射反应'))
-                : selectedText}
-          </strong>
-          <small>
-            {level === 'molecule'
-              ? conformerIssue ||
-                (model?.ambiguous ? '未指定的立体构型仅为一种示意' : '计算构象 · 悬停其他原子测距')
-              : level === 'equipment'
-                ? review
-                  ? '结构评审 · 未分配设备'
-                  : part
-                    ? '部件特写 · 点击还原全景返回'
-                    : '点选标注可查看部件特写'
-                : step
-                  ? '文献与专利需独立复核'
-                  : '关联反应后可追溯来源'}
-          </small>
-          {level === 'molecule' && atom && model && cursor.atom !== undefined && (
-            <AtomInspector
-              model={model}
-              index={cursor.atom}
-              onSelect={(atom) => {
-                setCursor({ ...cursor, atom });
-                setFocus(true);
-              }}
-            />
-          )}
-          {level === 'evidence' && step?.papers[0] && (
-            <small className="rs-lead-paper">{step.papers[0].title}</small>
-          )}
-          {level === 'evidence' && !step && s.result?.source === 'api' && s.reaction && (
-            <button disabled={busy} onClick={evidence}>
-              {busy ? '正在检索…' : '检索依据'}
-              <BookOpen />
-            </button>
-          )}
-          {level !== 'molecule' && (
-            <button onClick={openSecondary} aria-label={'展开' + secondary}>
-              {secondary}
-              <ArrowUpRight />
-            </button>
-          )}
-        </aside>
-      )}
+      <SpaceCalloutAside
+        level={level}
+        s={s}
+        model={model}
+        atom={atom}
+        atomIndex={cursor.atom}
+        conformerIssue={conformerIssue}
+        envelope={envelope}
+        canSplit={canSplit}
+        split={split}
+        part={part}
+        chosen={!!chosen}
+        focus={focus}
+        canEdit={canEdit}
+        review={review}
+        number={number}
+        pending={pending}
+        fieldsCount={fields}
+        detail={detail}
+        step={step}
+        busy={busy}
+        secondary={secondary}
+        selectedText={selectedText}
+        onToggleEnvelope={() => setEnvelope(!envelope)}
+        onToggleSplit={() => {
+          if (part) command({ type: 'reset' });
+          setSplit(!split);
+        }}
+        onToggleFocus={() => {
+          if (part) back();
+          else if (focus) back();
+          else setFocus(true);
+        }}
+        onCatalogView={() => catalogView('ACT-REP-TASK')}
+        onOpenDesign={() => setPanel('design')}
+        onOpenRoutes={actions.routes}
+        onOpenField={openField}
+        onOpenAllParams={() => {
+          setFieldPath(undefined);
+          openSecondary();
+        }}
+        onSelectAtom={(idx) => {
+          setCursor({ ...cursor, atom: idx });
+          setFocus(true);
+        }}
+        onFetchEvidence={evidence}
+        onOpenSecondary={openSecondary}
+      />
       {(level === 'routes' || level === 'equipment' || level === 'lab') && (
         <Connections context={s} level={level} selected={scene.selected} pick={(id) => pick(id, false)} />
       )}
@@ -1561,90 +1200,29 @@ export default function ResearchSpace({ entry, navigate, openRoute, explore, des
           notice || ''
         )}
       </div>
-      <div className="rs-bottom">
-        {strip.length > 1 && (
-          <div className="rs-strip-wrap">
-            <button className="rs-icon" aria-label="上一个对象" onClick={() => nextPage(-1)}>
-              <ChevronLeft />
-            </button>
-            <div className={pictures ? 'rs-strip with-photos' : 'rs-strip'}>
-              {strip.map((row) => (
-                <button
-                  key={row.id}
-                  onClick={() => pick(row.id, scene.selected === row.id && level !== 'equipment')}
-                  aria-pressed={scene.selected === row.id}
-                  title={row.caption}
-                >
-                  {pictures && (
-                    <div className="rs-stamp">
-                      {thumbs[s.operations[row.index - 1]?.data.operationCode] ? (
-                        <img src={thumbs[s.operations[row.index - 1]?.data.operationCode]} alt="" />
-                      ) : (
-                        <Box />
-                      )}
-                    </div>
-                  )}
-                  <b>{num(row.index)}</b>
-                  <span>{row.title}</span>
-                </button>
-              ))}
-            </div>
-            <button className="rs-icon" aria-label="下一个对象" onClick={() => nextPage(1)}>
-              <ChevronRight />
-            </button>
-          </div>
-        )}
-        <div className="rs-dock">
-          <div className="rs-identity">
-            <span>{level === 'overview' ? '当前选择' : spaceLevels[level]}</span>
-            <strong title={selectedText}>{selectedText}</strong>
-          </div>
-          <button
-            type="button"
-            className="rs-go"
-            onClick={(e) => {
-              if (e.detail > 1) return;
-              if (level === 'lab' && !s.op) actions.editDraft();
-              else forward();
-            }}
-            onKeyDown={(e) => {
-              if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
-            }}
-          >
-            {next}
-            <ArrowRight />
-          </button>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (full) setFull(false);
-              const agent = useAssistant.getState();
-              if (text.trim()) agent.ask(text.trim());
-              else agent.show(searchLabel);
-              setText('');
-            }}
-          >
-            <Sparkles />
-            <input
-              ref={askField}
-              aria-label="向空间助理提问"
-              maxLength={2000}
-              placeholder={searchLabel}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <button aria-label="发送给研究助理" type="submit">
-              <Send />
-            </button>
-          </form>
-        </div>
-        <div className="rs-foot">
-          <span>
-            <Compass /> 对准对象滚动缩放 · 到边界停一下，再同向滚动进入或返回 · Esc 返回
-          </span>
-          <button onClick={() => setPanel('help')}>空间操作指南</button>
-        </div>
-      </div>
+      <SpaceBottomDock
+        level={level}
+        s={s}
+        strip={strip}
+        selectedId={scene.selected}
+        selectedText={selectedText}
+        pictures={pictures}
+        thumbs={thumbs}
+        nextLabel={next}
+        searchLabel={searchLabel}
+        text={text}
+        full={full}
+        askField={askField}
+        onTextChange={setText}
+        onExitFull={() => setFull(false)}
+        onNextPage={nextPage}
+        onPick={pick}
+        onGo={() => {
+          if (level === 'lab' && !s.op) actions.editDraft();
+          else forward();
+        }}
+        onOpenHelp={() => setPanel('help')}
+      />
       <Panels
         fieldPath={fieldPath}
         currentSmiles={focusedInput}

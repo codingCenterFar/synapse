@@ -65,6 +65,35 @@ class TestPredictor(unittest.TestCase):
         self.assertNotEqual(first["id"], second["id"])
         self.assertEqual([r["id"] for r in first["routes"]], [r["id"] for r in second["routes"]])
 
+    def test_bridge_exact_blacklist_and_tanimoto_fallback(self):
+        # Exact 1-step bridge from aspirin to salicylic acid
+        exact = self.predictor.bridge({
+            "downstream": "CC(=O)Oc1ccccc1C(=O)O",
+            "upstreams": ["O=C(O)c1ccccc1O"],
+            "maxDepth": 2,
+            "exclude": [],
+        })
+        self.assertTrue(exact["ok"])
+        self.assertEqual(exact["mode"], "exact")
+        self.assertTrue(len(exact["paths"]) >= 1)
+        self.assertIn(canonical("O=C(O)c1ccccc1O"), exact["paths"][0]["matchedUpstreams"])
+
+        # Excluding acetic anhydride must never return it in bridge paths or fallback
+        ac2o = canonical("CC(=O)OC(=O)C")
+        fallback = self.predictor.bridge({
+            "downstream": "CC(=O)Oc1ccccc1C(=O)O",
+            "upstreams": ["c1ccc2ccccc2c1"],
+            "maxDepth": 1,
+            "exclude": [ac2o],
+        })
+        self.assertTrue(fallback["ok"])
+        self.assertEqual(fallback["mode"], "fallback")
+        self.assertTrue(1 <= len(fallback["fallbackPrecursors"]) <= 3)
+        for cand in fallback["fallbackPrecursors"]:
+            self.assertGreaterEqual(cand["tanimoto"], 0.0)
+            for step in cand["stepsFromDownstream"]:
+                self.assertNotIn(ac2o, step["inputs"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

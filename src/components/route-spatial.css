@@ -104,7 +104,7 @@ html[data-theme] .route-graph-canvas .route-molecule.is-selected {
     0 0 22px #9274ff38;
 }
 .route-preview-workspace .route-selection-footer {
-  min-height: 54px;
+  min-height: 40px;
 }
 .route-selection-footer > .route-handoff {
   max-width: 100%;
@@ -233,9 +233,9 @@ html[data-theme='dark'] .route-molecule--target:has(.route-3d-thumbnail) .route-
   color: #fff;
 }
 html[data-theme] .route-preview-workspace > .route-selection-footer {
-  margin: 0 0 9px;
-  padding: 8px 10px;
-  min-height: 54px;
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  min-height: 40px;
 }
 html[data-theme] .route-preview-workspace > .route-selection-footer .route-handoff-actions {
   max-width: 100%;

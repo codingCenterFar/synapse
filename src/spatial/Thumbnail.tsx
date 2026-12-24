@@ -50,6 +50,6 @@ export default memo(function Thumbnail({ smiles }: { smiles: string }) {
       draggable={false}
     />
   ) : (
-    <MoleculeView smiles={smiles} width={174} height={100} />
+    <MoleculeView smiles={smiles} width={174} height={100} suppressChiralText />
   );
 });

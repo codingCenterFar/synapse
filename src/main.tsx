@@ -1,3 +1,4 @@
+import './lib/http-compat';
 import React from 'react';
 import { offline } from './services/network';
 import ReactDOM from 'react-dom/client';

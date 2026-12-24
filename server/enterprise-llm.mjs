@@ -402,6 +402,18 @@ export async function stationCompletion(config, messages, signal) {
   return reply;
 }
 
+// Structured pure-chemistry critique completion for Route Workbench (F5.2).
+// Honors identical SSRF private/public IP checks and secret-redaction output gating.
+export async function workbenchCompletion(config, messages, signal, maxTokens = 1600) {
+  if (!['compatible', 'deepseek', 'deepseek-cloud'].includes(config?.provider)) {
+    throw new LanguageError('restricted');
+  }
+  const address = await destination(config, signal);
+  const reply = await completion(config, address, messages, signal, undefined, maxTokens);
+  signal.throwIfAborted();
+  return reply;
+}
+
 export async function runEnterprise(config, body, signal, emit) {
   if (['study', 'council'].includes(body.purpose) && config.provider === 'deepseek-cloud')
     throw new LanguageError('restricted');

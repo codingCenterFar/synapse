@@ -1,5 +1,5 @@
 import { allowRequest } from './access.mjs';
-import { spawn } from 'node:child_process';
+import { clampWorkers, createPythonPool, PoolError } from './python-pool.mjs';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -39,13 +39,32 @@ function validate(data) {
   );
 }
 
-// Fresh, disposable workers: cancellation interrupts native template expansion
-// and no submitted structures survive in a shared model cache.
+// Bounded warm worker pool: eliminates repeated ONNX/template cold starts while
+// keeping strict per-request isolation (cancel/timeout SIGKILLs that worker,
+// workers recycle periodically and release memory after idle timeout).
 function mount(server) {
-  const workers = new Set();
-  server.httpServer?.once('close', () => {
-    for (const child of workers) child.kill('SIGKILL');
+  const pool = createPythonPool({
+    command: python,
+    args: ['-B', '-X', 'utf8', '-u', resolve(dir, 'retro/predict.py')],
+    cwd: dir,
+    env: {
+      SystemRoot: process.env.SystemRoot,
+      TEMP: process.env.TEMP,
+      TMP: process.env.TMP,
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      LANG: 'en_US.UTF-8',
+      PYTHONUTF8: '1',
+      OMP_NUM_THREADS: '1',
+      OPENBLAS_NUM_THREADS: '1',
+    },
+    maxWorkers: clampWorkers(process.env.SYNAPSE_RETRO_WORKERS, 2, 1, 4),
+    maxRequestsPerWorker: 32,
+    idleMs: 240_000,
+    timeoutMs: 55_000,
+    maxOutputBytes: 4 * 1024 * 1024,
   });
+  server.httpServer?.once('close', () => pool.close());
   server.middlewares.use(async (req, res, next) => {
     if (req.url?.split('?')[0] !== endpoint) return next();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -81,60 +100,33 @@ function mount(server) {
       return fail(400, '无法读取目标结构。');
     }
     if (!validate(payload)) return fail(400, '目标或参数无效。请提交一个分子，最多 12 条路线、12 步。');
-    if (workers.size >= 2) return fail(429, '本机逆合成任务繁忙，请稍后重试。');
     if (res.destroyed) return;
-    const child = spawn(python, ['-B', '-X', 'utf8', '-u', resolve(dir, 'retro/predict.py')], {
-      cwd: dir,
-      env: {
-        SystemRoot: process.env.SystemRoot,
-        TEMP: process.env.TEMP,
-        TMP: process.env.TMP,
-        PATH: process.env.PATH,
-        HOME: process.env.HOME,
-        LANG: 'en_US.UTF-8',
-        PYTHONUTF8: '1',
-        OMP_NUM_THREADS: '1',
-        OPENBLAS_NUM_THREADS: '1',
-      },
-      stdio: ['pipe', 'pipe', 'ignore'],
-    });
-    workers.add(child);
-    const terminate = () => {
-      if (child.exitCode === null && !child.killed) child.kill('SIGKILL');
+
+    const ctrl = new AbortController();
+    const onClose = () => {
+      if (!res.writableEnded) ctrl.abort();
     };
-    const timer = setTimeout(() => {
-      fail(504, '本机逆合成超时，可减少步数后重试。');
-      terminate();
-    }, 55000);
-    res.once('close', () => {
-      if (!res.writableEnded) terminate();
-    });
-    const failure = () => fail(503, '本机模型启动或校验失败，请检查 npm run retro:verify。');
-    child.once('error', failure);
-    child.stdin.once('error', failure);
-    child.stdout.setEncoding('utf8');
-    let output = '';
-    child.stdout.on('data', (chunk) => {
-      output += chunk;
-      if (output.length > 4 * 1024 * 1024) {
-        fail(502, '模型响应超出上限。');
-        terminate();
-      }
-    });
-    child.once('close', (code) => {
-      clearTimeout(timer);
-      workers.delete(child);
+    res.once('close', onClose);
+    try {
+      const data = await pool.run(
+        { input: payload.input, options: payload.options },
+        { signal: ctrl.signal, timeout: 55_000 },
+      );
       if (res.writableEnded || res.destroyed) return;
-      if (code !== 0) return failure();
-      try {
-        const data = JSON.parse(output);
-        if (data.result) return reply(200, data.result);
-        return fail(data.status === 422 ? 422 : 500, data.error);
-      } catch {
-        return failure();
+      if (data?.result) return reply(200, data.result);
+      return fail(data?.status === 422 ? 422 : 500, data?.error || '模型未能完成本次搜索，请检查分子结构或重试。');
+    } catch (err) {
+      if (res.writableEnded || res.destroyed) return;
+      if (err instanceof PoolError) {
+        if (err.code === 'BUSY') return fail(429, '本机逆合成任务繁忙，请稍后重试。');
+        if (err.code === 'TIMEOUT') return fail(504, '本机逆合成超时，可减少步数后重试。');
+        if (err.code === 'OVERFLOW') return fail(502, '模型响应超出上限。');
+        if (err.code === 'ABORTED') return;
       }
-    });
-    child.stdin.end(JSON.stringify({ input: payload.input, options: payload.options }) + '\n');
+      return fail(503, '本机模型启动或校验失败，请检查 npm run retro:verify。');
+    } finally {
+      res.off('close', onClose);
+    }
   });
 }
 export default function retro() {

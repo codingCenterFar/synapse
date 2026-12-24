@@ -29,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { currentView, type View } from '../components/StudioHeader';
+import { copyText } from '../lib/http-compat';
 import { useWorkspace } from '../store/useWorkspace';
 import { modelId, names, scopeFor, useAssistant, type Scope } from './bridge';
 import { dispatchAction, type OpenScenario } from './actions';
@@ -797,7 +798,7 @@ export default function AssistantDock({ view, navigate, explore }: Props) {
   }
   async function copy(t: Turn) {
     try {
-      await navigator.clipboard.writeText(textOf(t.answer!));
+      await copyText(textOf(t.answer!));
       setCopied(t.id);
       setTimeout(() => setCopied((prev) => (prev === t.id ? '' : prev)), 1700);
     } catch {

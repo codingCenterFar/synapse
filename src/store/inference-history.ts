@@ -32,7 +32,7 @@ export interface ResearchBranch {
     decision?: string;
     recommended?: boolean;
     limit?: number;
-    constraint?: { name: string; mode: 'buy' | 'exclude' };
+    constraint?: { name: string; mode: 'buy' | 'exclude' | 'stock' };
   };
 }
 export interface RouteAdoption { routeId: string; at: string }
@@ -169,7 +169,7 @@ function readOrigin(
     if (
       isRecord(constraint) &&
       typeof constraint.name === 'string' &&
-      (constraint.mode === 'buy' || constraint.mode === 'exclude')
+      (constraint.mode === 'buy' || constraint.mode === 'exclude' || constraint.mode === 'stock')
     )
       parallel.constraint = { name: constraint.name, mode: constraint.mode };
   }

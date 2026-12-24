@@ -31,7 +31,7 @@ import {
 import { Modal } from '../components/ui/Modal';
 import { openLens, type LensTools } from '../research-lens/launch';
 import { useAssistant } from '../assistant/bridge';
-import { station, stationInfo, StationFailure } from '../parallel/station-client';
+import { station, stationInfo, StationFailure, subscribeStation } from '../parallel/station-client';
 import type { StationInfo } from '../parallel/station-types';
 import type { Program } from '../parallel/program-types';
 import { loadBook } from '../frontier/book';
@@ -184,6 +184,32 @@ export default function SeminarDesk({ initial, design }: Props) {
       epoch.current++;
     };
   }, []);
+  const [streamLive, setStreamLive] = useState(false);
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  const clearRef = useRef(clear);
+  clearRef.current = clear;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  useEffect(() => {
+    if (!account) {
+      setStreamLive(false);
+      return;
+    }
+    return subscribeStation({
+      onUpdate: (ev) => {
+        if (
+          !document.hidden &&
+          !busyRef.current &&
+          ['seminar', 'campaign', 'station'].includes(ev.scope)
+        ) {
+          void refreshRef.current();
+        }
+      },
+      onAuthExpired: () => clearRef.current(),
+      onStatus: setStreamLive,
+    });
+  }, [account]);
   useEffect(() => {
     if (!account || busy) return;
     let dead = false;
@@ -195,7 +221,7 @@ export default function SeminarDesk({ initial, design }: Props) {
             if (!document.hidden) await refresh();
             next();
           },
-          offline ? 7000 : !seminar || ended || paused ? 4500 : 1150,
+          offline ? 7000 : streamLive ? 15000 : !seminar || ended || paused ? 4500 : 1150,
         );
     };
     next();
@@ -208,7 +234,7 @@ export default function SeminarDesk({ initial, design }: Props) {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onShow);
     };
-  }, [account, busy, offline, !!seminar, ended, paused, cursor]);
+  }, [account, busy, offline, streamLive, !!seminar, ended, paused, cursor]);
   async function act(task: () => Promise<void>) {
     if (submitting.current) return;
     submitting.current = true;

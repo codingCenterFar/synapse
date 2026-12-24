@@ -57,6 +57,14 @@ def canonical(text: str) -> str:
 def fingerprint(text):
     return FP.GetFingerprintAsNumPy(Chem.MolFromSmiles(text)).astype('float32')
 
+def tanimoto(fp_a, fp_b) -> float:
+    a = fp_a > 0
+    b = fp_b > 0
+    union = int(np.sum(a | b))
+    if union == 0:
+        return 0.0
+    return float(int(np.sum(a & b)) / union)
+
 def session(path):
     opts=ort.SessionOptions()
     opts.intra_op_num_threads=2
@@ -221,6 +229,171 @@ class Predictor:
         return dict(id='retro-'+str(uuid.uuid4()),routes=routes,source='api',createdAt=now,notice=tip,
                     model=dict(name=NAME,version=VERSION,dataset='USPTO',stock=STOCK,elapsedMs=round(1000*(time.monotonic()-start))))
 
+    def bridge(self, data):
+        """F3.1: Targeted 1-3 step local bridge search with blacklist filtering and Tanimoto Top-3 fallback."""
+        start = time.monotonic()
+        raw_down = data.get('downstream', '')
+        if not isinstance(raw_down, str) or not raw_down.strip() or '>' in raw_down:
+            raise InvalidInput('断链下游产物 SMILES 无效。')
+        downstream = canonical(raw_down)
+
+        upstreams = []
+        for raw in (data.get('upstreams') or []):
+            if isinstance(raw, str) and raw.strip() and '>' not in raw:
+                try:
+                    c = canonical(raw)
+                    if c != downstream and c not in upstreams:
+                        upstreams.append(c)
+                except InvalidInput:
+                    continue
+        upstream_set = set(upstreams)
+
+        exclude_set = set()
+        for raw in (data.get('exclude') or []):
+            if isinstance(raw, str) and raw.strip() and '>' not in raw:
+                try:
+                    exclude_set.add(canonical(raw))
+                except InvalidInput:
+                    continue
+
+        max_depth = max(1, min(3, int(data.get('maxDepth', 2))))
+        budget_sec = min(6.0, max(0.8, float(data.get('budgetSec', 4.5))))
+        deadline = time.monotonic() + budget_sec
+
+        goal_set = upstream_set | self.stock
+        cache = {}
+        beam = [()]
+        seen_sigs = set()
+        exact_paths = []
+        fallback_map = {}  # precursor_smiles -> (path_from_downstream, support)
+        limited = False
+
+        def expand_filtered(smiles):
+            if smiles not in cache:
+                raw_steps = self.expand(smiles, deadline)
+                cache[smiles] = [
+                    step for step in raw_steps
+                    if not any(inp in exclude_set for inp in step.inputs)
+                ]
+            return cache[smiles]
+
+        def path_support(path):
+            if not path:
+                return 0.0
+            return math.exp(sum(math.log(max(1e-12, s.prior * s.filtered)) for s in path) / len(path))
+
+        for depth in range(max_depth):
+            pending = []
+            for path in beam:
+                if time.monotonic() > deadline or len(cache) >= 24:
+                    limited = True
+                    break
+                open_leaves = [s for s in self.leaves(path) if s not in goal_set] if path else [downstream]
+                if not open_leaves:
+                    continue
+                # Expand the open leaf most distant from upstream / largest heavy atom count
+                leaf = max(open_leaves, key=lambda x: Chem.MolFromSmiles(x).GetNumHeavyAtoms())
+                for step in expand_filtered(leaf):
+                    if any(x.output in step.inputs for x in path):
+                        continue
+                    trial = path + (step,)
+                    sig = tuple(sorted((x.output, x.inputs) for x in trial))
+                    if sig in seen_sigs:
+                        continue
+                    seen_sigs.add(sig)
+                    trial_leaves = self.leaves(trial)
+                    sup = path_support(trial)
+
+                    # Record 1-2 step precursors for Tanimoto fallback
+                    if len(trial) <= 2:
+                        for cand in trial_leaves:
+                            if cand == downstream or cand in exclude_set:
+                                continue
+                            prev = fallback_map.get(cand)
+                            if prev is None or len(trial) < len(prev[0]) or (len(trial) == len(prev[0]) and sup > prev[1]):
+                                fallback_map[cand] = (trial, sup)
+
+                    hit_upstreams = [u for u in trial_leaves if u in upstream_set]
+                    all_resolved = all(l in goal_set for l in trial_leaves)
+                    if all_resolved and (hit_upstreams or not upstream_set):
+                        exact_paths.append((len(hit_upstreams), -len(trial), sup, trial, hit_upstreams, trial_leaves))
+                    elif depth + 1 < max_depth:
+                        pending.append((len(hit_upstreams), sup, trial))
+            if limited or not pending or len(exact_paths) >= 6:
+                break
+            pending.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            beam = [item[2] for item in pending[:5]]
+
+        def serialize_steps(path):
+            # Return in forward synthesis order (upstream -> downstream)
+            return [
+                dict(
+                    output=s.output,
+                    inputs=list(s.inputs),
+                    template=s.template,
+                    prior=round(s.prior, 4),
+                    filtered=round(s.filtered, 4),
+                )
+                for s in reversed(path)
+            ]
+
+        elapsed_ms = max(1, round((time.monotonic() - start) * 1000))
+        if exact_paths:
+            exact_paths.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+            out_paths = []
+            for idx, (hits, _, sup, path, matched, leaves) in enumerate(exact_paths[:3], 1):
+                out_paths.append(dict(
+                    id=f'bridge-{idx}',
+                    steps=serialize_steps(path),
+                    matchedUpstreams=matched,
+                    leaves=leaves,
+                    score=round(100 * math.sqrt(max(0.0, sup)), 1),
+                ))
+            return dict(
+                ok=True,
+                mode='exact',
+                paths=out_paths,
+                fallbackPrecursors=[],
+                elapsedMs=elapsed_ms,
+                limited=limited,
+            )
+
+        # Fallback: Top-3 1-2 step precursors by Tanimoto similarity to upstream molecules
+        ref_list = upstreams if upstreams else [downstream]
+        ref_fps = [(s, fingerprint(s)) for s in ref_list]
+        scored = []
+        for cand_smiles, (path, sup) in fallback_map.items():
+            cand_fp = fingerprint(cand_smiles)
+            best_sim = -1.0
+            best_up = ref_list[0]
+            for up_s, up_fp in ref_fps:
+                sim = tanimoto(cand_fp, up_fp)
+                if sim > best_sim:
+                    best_sim = sim
+                    best_up = up_s
+            formula = rdMolDescriptors.CalcMolFormula(Chem.MolFromSmiles(cand_smiles))
+            scored.append((best_sim, -len(path), sup, cand_smiles, formula, best_up, path))
+
+        scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        fallback_precursors = [
+            dict(
+                smiles=cand_s,
+                formula=formula,
+                tanimoto=round(sim, 3),
+                bestUpstream=best_up,
+                stepsFromDownstream=serialize_steps(path),
+            )
+            for sim, _, _, cand_s, formula, best_up, path in scored[:3]
+        ]
+        return dict(
+            ok=True,
+            mode='fallback' if fallback_precursors else 'empty',
+            paths=[],
+            fallbackPrecursors=fallback_precursors,
+            elapsedMs=elapsed_ms,
+            limited=limited,
+        )
+
 def emit(data):
     print(json.dumps(data,ensure_ascii=False,allow_nan=False),flush=True)
 
@@ -229,7 +402,10 @@ if __name__=='__main__':
     for line in sys.stdin:
         try:
             request=json.loads(line)
-            emit(dict(result=runner.predict(request)))
+            if request.get('action')=='bridge':
+                emit(dict(result=runner.bridge(request)))
+            else:
+                emit(dict(result=runner.predict(request)))
         except InvalidInput as err:
             emit(dict(error=str(err),status=422))
         except Exception as err:

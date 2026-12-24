@@ -1,8 +1,8 @@
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { allowRequest } from './access.mjs';
+import { clampWorkers, createPythonPool, PoolError } from './python-pool.mjs';
 import { papersFor, validateCatalog } from './scholar.mjs';
 
 const endpoint = '/__synapse/evidence';
@@ -36,10 +36,26 @@ function valid(q) {
   );
 }
 function mount(server) {
-  const workers = new Set();
-  server.httpServer?.once('close', () => {
-    for (const worker of workers) worker.kill('SIGKILL');
+  const pool = createPythonPool({
+    command: python,
+    args: ['-B', '-X', 'utf8', '-u', resolve(dir, 'retro/evidence.py'), '--daemon'],
+    cwd: dir,
+    env: {
+      SystemRoot: process.env.SystemRoot,
+      TEMP: process.env.TEMP,
+      TMP: process.env.TMP,
+      PATH: process.env.PATH,
+      PYTHONUTF8: '1',
+      OPENBLAS_NUM_THREADS: '1',
+      OMP_NUM_THREADS: '1',
+    },
+    maxWorkers: clampWorkers(process.env.SYNAPSE_EVIDENCE_WORKERS, 2, 1, 4),
+    maxRequestsPerWorker: 64,
+    idleMs: 240_000,
+    timeoutMs: 24_000,
+    maxOutputBytes: 1024 * 1024,
   });
+  server.httpServer?.once('close', () => pool.close());
   server.middlewares.use(async (req, res, next) => {
     if (req.url !== endpoint) return next();
     res.setHeader('Cache-Control', 'no-store');
@@ -97,76 +113,46 @@ function mount(server) {
     }
     if (!valid(data)) return fail(400, '该路线未提供完整的输入和输出结构。');
     if (res.destroyed) return;
-    if (workers.size >= 2) return fail(429, '本机条件模型正忙。');
+
     const ctrl = new AbortController();
-    const worker = spawn(python, ['-B', '-X', 'utf8', '-u', resolve(dir, 'retro/evidence.py')], {
-      cwd: dir,
-      env: {
-        SystemRoot: process.env.SystemRoot,
-        TEMP: process.env.TEMP,
-        TMP: process.env.TMP,
-        PATH: process.env.PATH,
-        PYTHONUTF8: '1',
-        OPENBLAS_NUM_THREADS: '1',
-        OMP_NUM_THREADS: '1',
-      },
-      stdio: ['pipe', 'pipe', 'ignore'],
-    });
-    workers.add(worker);
-    const stop = () => {
-      ctrl.abort();
-      if (worker.exitCode === null && !worker.killed) worker.kill('SIGKILL');
+    const onClose = () => {
+      if (!res.writableEnded) ctrl.abort();
     };
-    const timeout = setTimeout(() => {
-      fail(504, '离线检索超时，请重试。');
-      stop();
-    }, 24000);
-    res.once('close', () => {
-      clearTimeout(timeout);
-      if (!res.writableEnded) stop();
-    });
-    const failure = () => fail(503, '离线条件索引不可用，请核查数据包。');
-    worker.once('error', failure);
-    worker.stdin.once('error', failure);
-    let output = '';
-    worker.stdout.setEncoding('utf8');
-    worker.stdout.on('data', (chunk) => {
-      output += chunk;
-      if (output.length > 1024 * 1024) {
-        fail(502, '检索结果过长。');
-        stop();
-      }
-    });
-    worker.once('close', async (code) => {
-      workers.delete(worker);
+    res.once('close', onClose);
+    try {
+      const response = await pool.run({ steps: data.steps }, { signal: ctrl.signal, timeout: 24_000 });
       if (ctrl.signal.aborted || res.writableEnded) return;
-      if (code !== 0) return failure();
-      try {
-        const results = output
-          .trim()
-          .split('\n')
-          .map((row) => JSON.parse(row));
-        if (
-          results.length !== data.steps.length ||
-          results.some((v, i) => v.reactionId !== data.steps[i].reactionId)
-        )
-          return failure();
-        const steps = await Promise.all(
-          results.map(async ({ terms, ...result }) => {
-            try {
-              const { status, papers } = await papersFor(result.topic, ctrl.signal, terms);
-              return { ...result, literature: status, papers };
-            } catch {
-              return result;
-            }
-          }),
-        );
-        reply(200, { version: 1, resultId: data.resultId, routeId: data.routeId, steps });
-      } catch {
-        failure();
+      const results = response?.steps;
+      if (
+        !Array.isArray(results) ||
+        results.length !== data.steps.length ||
+        results.some((v, i) => v?.reactionId !== data.steps[i].reactionId)
+      )
+        return fail(503, '离线条件索引不可用，请核查数据包。');
+      const steps = await Promise.all(
+        results.map(async ({ terms, ...result }) => {
+          try {
+            const { status, papers } = await papersFor(result.topic, ctrl.signal, terms);
+            return { ...result, literature: status, papers };
+          } catch {
+            return result;
+          }
+        }),
+      );
+      if (ctrl.signal.aborted || res.writableEnded) return;
+      reply(200, { version: 1, resultId: data.resultId, routeId: data.routeId, steps });
+    } catch (err) {
+      if (ctrl.signal.aborted || res.writableEnded) return;
+      if (err instanceof PoolError) {
+        if (err.code === 'BUSY') return fail(429, '本机条件模型正忙。');
+        if (err.code === 'TIMEOUT') return fail(504, '离线检索超时，请重试。');
+        if (err.code === 'OVERFLOW') return fail(502, '检索结果过长。');
+        if (err.code === 'ABORTED') return;
       }
-    });
-    worker.stdin.end(JSON.stringify({ steps: data.steps }) + '\n');
+      fail(503, '离线条件索引不可用，请核查数据包。');
+    } finally {
+      res.off('close', onClose);
+    }
   });
 }
 export default function evidence() {

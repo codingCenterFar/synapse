@@ -201,14 +201,32 @@ class Index:
                     model=VERSION)
 
 
-if __name__ == "__main__":
-    index = Index()
-    request = json.loads(sys.stdin.readline())
-    for step in request["steps"]:
+def run_steps(index, steps):
+    out = []
+    for step in steps:
         try:
             result = index.step(step)
         except (ValueError, RuntimeError, IndexError, KeyError):
             result = dict(reactionId=step["reactionId"], topic="organic reaction conditions",
                           retrievedAt=datetime.now(timezone.utc).isoformat(timespec="seconds"), patents=[], papers=[],
                           literature="offline", neighbors=0, predictions=[], state="unavailable", model=VERSION)
-        print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
+        out.append(result)
+    return out
+
+
+if __name__ == "__main__":
+    index = Index()
+    if "--daemon" in sys.argv:
+        for line in sys.stdin:
+            if not line.strip():
+                continue
+            try:
+                request = json.loads(line)
+                results = run_steps(index, request["steps"])
+                print(json.dumps({"steps": results}, ensure_ascii=False, allow_nan=False), flush=True)
+            except Exception:
+                print(json.dumps({"error": "invalid request"}, ensure_ascii=False), flush=True)
+    else:
+        request = json.loads(sys.stdin.readline())
+        for result in run_steps(index, request["steps"]):
+            print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)

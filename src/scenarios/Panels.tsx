@@ -25,7 +25,12 @@ import {
   type Rules,
 } from './engine';
 import { sourceNames, chooseTargets } from './sources';
-import { deleteSnapshot, exportReport, signature, type Snapshot } from './records';
+import {
+  deletePersistedScenarioSnapshot,
+  exportReport,
+  signature,
+  type Snapshot,
+} from './records';
 
 interface Close {
   onClose: () => void;
@@ -37,13 +42,11 @@ export function TargetsPanel({
   onApply,
   onClose,
 }: Close & { library: Target[]; initial: string[]; onApply: (ids: string[]) => void }) {
-  const [origin, setOrigin] = useState<Origin>(
-    () => library.find((t) => t.id === initial[0])?.origin ?? 'examples',
-  );
+  const [origin, setOrigin] = useState<Origin | 'all'>('all');
   const [ids, setIds] = useState(initial);
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
-  const available = library.filter((t) => t.origin === origin);
+  const available = origin === 'all' ? library : library.filter((t) => t.origin === origin);
   const shown = available.filter((t) =>
     [t.name, t.smiles, t.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -72,11 +75,22 @@ export function TargetsPanel({
       title="选择研究目标"
       onClose={onClose}
       className="scenario-dialog"
-      description="选择 1 至 4 个不同结构。内置演示、演示历史和模型历史分开计算。"
+      description="选择 1 至 4 个不同结构。支持将本机 AI 模型推理批次与内置参照目标混选组合推演。"
     >
       <div className="sim-segment">
+        <button
+          type="button"
+          aria-pressed={origin === 'all'}
+          onClick={() => {
+            setOrigin('all');
+            setQuery('');
+          }}
+        >
+          全部来源 <small>{library.length}</small>
+        </button>
         {(Object.keys(sourceNames) as Origin[]).map((o) => (
           <button
+            type="button"
             key={o}
             aria-pressed={origin === o}
             onClick={() => {
@@ -84,7 +98,6 @@ export function TargetsPanel({
                 setOrigin(o);
                 setQuery('');
                 setMessage('');
-                setIds([]);
               }
             }}
           >
@@ -113,7 +126,9 @@ export function TargetsPanel({
           <button key={t.id} aria-pressed={ids.includes(t.id)} onClick={() => toggle(t)}>
             <i>{ids.includes(t.id) && <Check size={15} />}</i>
             <span>
-              <strong>{t.name}</strong>
+              <strong>
+                {t.name} <em className={`sim-origin-tag origin-${t.origin}`}>{sourceNames[t.origin]}</em>
+              </strong>
               <code>{t.smiles}</code>
               {t.at && (
                 <small>
@@ -240,7 +255,7 @@ export function SavePanel({
         <div className="record-summary">
           <Library size={18} />
           <div>
-            <strong>保存到此浏览器</strong>
+            <strong>保存至 SQLite 服务端与本机</strong>
             <p>保留条件、来源批次、候选结果和判断，不改变已采用路线。</p>
           </div>
         </div>
@@ -338,12 +353,9 @@ export function RecordsPanel({
                   <button
                     className="button danger"
                     onClick={() => {
-                      try {
-                        deleteSnapshot(r.id);
-                        refresh();
-                      } catch {
-                        setError('无法删除，请检查浏览器存储权限。');
-                      }
+                      void deletePersistedScenarioSnapshot(r.id)
+                        .then(() => refresh())
+                        .catch(() => setError('无法删除，请检查存储权限。'));
                     }}
                   >
                     确认删除

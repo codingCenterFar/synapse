@@ -1,29 +1,19 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowUp,
-  BookOpen,
   ChartNoAxesColumn,
-  Download,
   GitFork,
   Layers,
   Orbit,
   Radar,
   Radio,
   Network,
-  Pause,
-  Play,
-  Plus,
-  Save,
   Sparkles,
-  Square,
 } from 'lucide-react';
 import type { View } from '../components/StudioHeader';
 import { Modal } from '../components/ui/Modal';
 import { useAssistant, useSpaceTarget } from '../assistant/bridge';
 import { progress } from '../assistant/mission/engine';
-import { report } from '../assistant/mission/insights';
-import { researchSource, routeLabel, sourcePreference, type ResearchSource } from '../assistant/providers';
+import { researchSource, sourcePreference, type ResearchSource } from '../assistant/providers';
 import type { Answer } from '../assistant/logic';
 import { useWorkspace } from '../store/useWorkspace';
 import { useWorkflow } from '../workflow/store';
@@ -33,105 +23,55 @@ import { useParallel } from './engine';
 import { useStudyWarning } from './session';
 import { retainedBranches, retainStudy } from './archive';
 import { comparison, compareText, finished, coverage } from './metrics';
-import { reply, instruction } from './conversation';
+import { reply } from './conversation';
 import type { ParallelProject, Revision } from './types';
-import { multiRequest, type BranchLaunch, type StudyCommand } from './entry';
+import type { BranchLaunch, StudyCommand } from './entry';
 import { BranchSpace } from './BranchSpace';
 import { Inspector, type Panel } from './Inspector';
 import { Advantages, PairedRoutes } from './Compare';
 import { GoalForm, previewGoal, readGoal } from './GoalForm';
 import './parallel.css';
 import { DecisionDesk, BranchActions } from './DecisionDesk';
-import { manual, explain, phaseName, providerName } from './guidance';
+import { explain, phaseName } from './guidance';
 import type { Intervention } from './governance';
 import { active } from './decisions';
 
-import { CouncilDesk, TeamComposer, discussionText } from './CouncilDesk';
+import { CouncilDesk } from './CouncilDesk';
 import { ReviewRequest } from './ReviewRequest';
-import { reviewable, reviewThreads } from './objections';
+import { reviewThreads } from './objections';
 import { speakerName, transcript } from './council';
 import { PoolSettings } from './PoolSettings';
 import { PoolTeam, PoolNotice, poolReport } from './PoolTeam';
 import { loadPool, rememberPool, poolPreferred } from './pool-registry';
-import { activeCount, type PoolControl } from './pool-review';
 import type { PoolEntry, PoolSkill } from './pool-types';
 import { ModelFleet } from './ModelFleet';
-import { Arbitration, ballotText, verdictLabels } from './Arbitration';
+import { Arbitration, ballotText } from './Arbitration';
 import { containsCredential, loadAssignments, rememberAssignments } from './seat-ref';
 import type { Statement, Ballot, SeatRef } from './council-types';
 import { AbilitySpace } from './AbilitySpace';
 import { PortraitInspector } from './ModelPortrait';
 import { useProfiles, profileFor } from './pool-learning';
-import { profileLabel } from './ability-routing';
 import { EvolutionSpace } from './EvolutionSpace';
 import { EvolutionDesk, EvolutionStart, TrialBadge, useTeamFrames, type EvolutionTab } from './EvolutionDesk';
 
 import { stopTrial, useTrial } from './evolution-runner';
 import { LoopDesk, visualFor, stageFor, explainWatch, type BindingIntent } from './LoopDesk';
 import { LoopSpace } from './LoopSpace';
-import { stateLabel } from './loop-policy';
 import { useLoops } from './loop-store';
 import type { LoopStage } from './loop-types';
-type Mode = 'space' | 'pair' | 'summary' | 'ability' | 'evolution' | 'loop';
+import { StudioHeaderBar } from './studio/StudioHeaderBar';
+import { StudioCommandBar } from './studio/StudioCommandBar';
+import { RetainBranchesModal } from './studio/RetainBranchesModal';
+import { studioCaptionText, studioCountLabel, type StudioMode } from './studio/studio-status';
+import { runStudioCommand } from './studio/studio-commands';
+
+type Mode = StudioMode;
 interface Props {
   launch: BranchLaunch;
   onClose: () => void;
   navigate: (v: View) => void;
 }
 const reason = (e: unknown) => (e instanceof Error ? e.message : '未能完成操作，请核对当前分支。');
-function download(p: ParallelProject) {
-  const content = [
-    '# ' + p.goal.target.name + ' · 多分支研究',
-    ...(p.director
-      ? [
-          '## 模型决策 · ' + providerName(p),
-          p.director.recommendation
-            ? '建议优先评审 ' +
-              p.director.recommendation.id +
-              '。' +
-              p.director.recommendation.reason +
-              ' ' +
-              p.director.recommendation.caveat
-            : phaseName[p.director.phase],
-          ...p.director.history.map(
-            (h) =>
-              h.at +
-              ' · ' +
-              (h.actor === 'model' ? '模型' : h.actor === 'user' ? '人工' : '系统') +
-              ' · ' +
-              h.title +
-              ' · ' +
-              h.reason.replace(/[\\`*_{}\[\]()<>!|#]/g, '\\$&'),
-          ),
-        ]
-      : []),
-    ...(p.council ? discussionText(p.council) : []),
-    ...(p.council?.pool ? ['## 模型池组队与独立复核', poolReport(p.council)] : []),
-    ...(p.council?.ballot
-      ? ['## 成员表决', ballotText(p.council).replace(/[\\`*_{}\[\]()<>!|]/g, '\\$&')]
-      : []),
-    compareText(p).replace(/[\\`*_{}\[\]()<>!|]/g, '\\$&'),
-    ...p.branches
-      .filter(finished)
-      .map(
-        ({ id, name, run }) =>
-          '## 分支 ' +
-          id +
-          ' · ' +
-          name +
-          ' · R' +
-          run.revision +
-          '\n\n' +
-          report({ ...run, progress: progress(run) }),
-      ),
-  ].join('\n\n');
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = p.goal.target.name + '-多分支研究.md';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
 export default function ParallelStudio({ launch, onClose, navigate }: Props) {
   const project = useParallel((s) => s.project);
   const warning = useStudyWarning((s) => s.text);
@@ -600,273 +540,46 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
     );
   }
   function submit(q: string): Answer | null {
-    const actionText = q
-      .trim()
-      .normalize('NFKC')
-      .replace(/\s+/g, '')
-      .replace(/[。!]+$/, '');
-    if (
-      watch &&
-      /^(?:请|帮我)?(?:实验进展如何|有偏差吗|为什么有偏差|实测和预测差多少|实验结果怎么样|为什么要复盘|下一轮怎么调整|实验进行到哪了|复盘依据是什么)\??$/.test(
-        actionText,
-      )
-    ) {
-      setMode('loop');
-      pickLoop(
-        /进度|进展|进行/.test(actionText)
-          ? 'experiment'
-          : /下一轮/.test(actionText)
-            ? 'proposal'
-            : /复盘/.test(actionText)
-              ? 'review'
-              : 'evidence',
-      );
-      return { title: '实验闭环', text: explainWatch(watch) };
-    }
-    const monitor =
-      /^(?:开始|打开|查看|进入)?(?:实验闭环|科研闭环|实验进度|跟踪实验|绑定实验|跟踪ACCS|绑定ACCS)(?:实验)?(?:#?([1-9]\d{0,15}))?$/i.exec(
-        actionText,
-      );
-    if (monitor) {
-      setMode('loop');
-      const id = monitor[1] ? Number(monitor[1]) : undefined;
-      const previous = id && loop.items.find((w) => w.latest.experimentId === id);
-      if (previous) loop.choose(previous.id);
-      else if (id || /绑定|跟踪/i.test(actionText)) bindLoop({ experiment: id });
-      return {
-        title: '实验闭环',
-        text: previous
-          ? explainWatch(previous)
-          : id
-            ? '请核对实验与本地研究分支后确认绑定。'
-            : watch
-              ? explainWatch(watch)
-              : '选择一个已完成真实推理的分支，绑定 ACCS 实验。',
-      };
-    }
-    if (
-      watch &&
-      /^(暂停跟踪|继续跟踪|恢复跟踪|立即同步|查看偏差|为什么复盘|查看复盘|查看下一轮草稿|查看实测依据)$/.test(
-        actionText,
-      )
-    ) {
-      setMode('loop');
-      if (actionText === '暂停跟踪') loop.pause(watch.id);
-      else if (/^(继续|恢复)/.test(actionText)) loop.resume(watch.id);
-      else if (actionText === '立即同步') void loop.refresh(watch.id);
-      else
-        pickLoop(
-          actionText.includes('复盘') ? 'review' : actionText.includes('草稿') ? 'proposal' : 'evidence',
-        );
-      return {
-        title: '实验闭环',
-        text: explainWatch(useLoops.getState().items.find((x) => x.id === watch.id) ?? watch),
-      };
-    }
-    if (
-      /^(?:打开|查看|进入)?(?:团队进化|协作网络|研究挑战|动态题库|实验结果|回填实验结果)$/.test(actionText)
-    ) {
-      evolve(/挑战|题库/.test(actionText) ? 'tasks' : /实验结果/.test(actionText) ? 'results' : 'team');
-      if (actionText === '回填实验结果' && frames.length) setLabRef('');
-      return {
-        title: '团队进化',
-        text: frames.length ? '已打开团队协作、挑战和实验记录。' : '请先在模型池中启用模型。',
-      };
-    }
-    const ability =
-      /^(?:查看|打开|进入)?(P[1-8])?(?:的)?(?:能力空间|能力画像|模型画像|成长记录|模型成长)$/.exec(
-        actionText.toUpperCase(),
-      );
-    if (ability) {
-      const id = ability[1];
-      if (id && !portraitEntries.some((e) => e.id === id))
-        return { title: '能力画像', text: '模型池中没有这个编号。' };
-      viewAbility(id);
-      const entry = portraitEntries.find((e) => e.id === id) ?? portrait;
-      return {
-        title: '能力画像',
-        text: entry
-          ? entry.id + ' · ' + entry.model + ' · ' + (profileFor(entry) ? profileLabel(entry) : '尚未评测')
-          : '请在模型池中连接并评测模型。',
-      };
-    }
-    if (/^(?:打开|设置|配置|查看)模型池$/.test(actionText)) {
-      if (project && c?.pool && actionText === '查看模型池') openTeam();
-      else configurePool(project && c?.pool ? 'project' : 'goal');
-      return { title: '模型池', text: '可在模型池中管理模型、专长与加密保存。' };
-    }
-    if (c?.pool) {
-      if (/^(?:为什么|为何|如何|怎么).*(?:组队|分工|选人|邀请|增减成员|选择模型)/.test(actionText)) {
-        openTeam();
-        return { title: '组队与复核依据', text: poolReport(c) };
-      }
-      if (/^(?:打开|查看)?(?:研究团队|组队依据|复核团队|待命模型|组队记录)$/.test(actionText)) {
-        openTeam();
-        return { title: '研究团队', text: c.pool.events.at(-1) ?? '正在匹配模型。' };
-      }
-      const match = /^(邀请|常驻|撤回|停用|恢复)(P[1-8])(?:复核|加入复核|加入)?$/i.exec(actionText);
-      if (match || /^(开启|关闭|暂停)自动邀请$/.test(actionText)) {
-        try {
-          const actions: Record<string, Exclude<PoolControl['kind'], 'auto'>> = {
-            邀请: 'invite',
-            常驻: 'pin',
-            撤回: 'release',
-            停用: 'exclude',
-            恢复: 'allow',
-          };
-          const command: PoolControl = match
-            ? { kind: actions[match[1]], id: match[2].toUpperCase() }
-            : { kind: 'auto', value: actionText.startsWith('开启') };
-          useParallel.getState().managePool(command);
-          openTeam(match?.[2].toUpperCase());
-          return { title: '研究团队', text: useParallel.getState().project!.council!.pool!.events.at(-1)! };
-        } catch (e) {
-          return { title: '研究团队', text: reason(e) };
-        }
-      }
-    }
-    if (/^(?:打开|设置|配置|查看)成员模型$/.test(actionText) && (!project || c)) {
-      configure(project ? 'project' : 'goal');
-      return { title: '成员模型', text: '请在设置面板中管理连接，不要在讨论区发送密钥。' };
-    }
-    if (c?.seats) {
-      if (
-        ballot &&
-        /^(?:为什么有分歧|分歧在哪里|谁投了哪一票|谁支持哪条路线|怎么裁决|分歧原因)[？?]?$/.test(actionText)
-      ) {
-        if (ballot.phase !== 'voting') arbitrate();
-        return { title: '成员投票与依据', text: ballotText(c) };
-      }
-      const call =
-        /^(?:打开裁决|参与裁决|查看分歧|查看投票|(?:我选|裁决|裁决为|选择)(?:分支)?([A-H]))$/i.exec(
-          actionText,
-        );
-      if (call) {
-        if (!ballot || ballot.phase === 'voting')
-          return { title: '成员投票', text: '请等待全部成员完成评审。' };
-        if (c.pool?.pending) {
-          openTeam(c.pool.pending.id);
-          return { title: '研究团队', text: '请等待复核完成，或在团队中撤回邀请。' };
-        }
-        arbitrate(call[1]?.toUpperCase());
-        return {
-          title: '成员表决',
-          text:
-            ballot.phase === 'split'
-              ? '已打开裁决面板。核对证据、填写理由并确认后生效。'
-              : '已打开表决记录。',
-        };
-      }
-    }
-    if (project && c) {
-      const exact = q
-        .trim()
-        .normalize('NFKC')
-        .replace(/\s+/g, '')
-        .replace(/[。!]+$/, '');
-      if (/^(?:查看|打开|返回)(?:指定)?复核记录$/.test(exact)) {
-        viewReviews();
-        return { title: '指定复核', text: '已打开本轮复核记录。' };
-      }
-      const claim =
-        /^(?:请|帮我)?(?:指定复核|复核|重新核对|重新复核)(?:分支)?([A-H])?(?:的)?(?:推荐|建议|这条发言|这条记录|依据)?$/i.exec(
-          exact,
-        );
-      if (claim) {
-        const id = claim[1]?.toUpperCase() ?? (/推荐|建议/.test(exact) ? d?.recommendation?.id : undefined);
-        const cited = c.messages
-          .slice()
-          .reverse()
-          .find((m) => reviewable(project, m) && (!id || m.branch === id));
-        if (cited) reviewClaim(cited.id);
-        return {
-          title: '指定复核',
-          text: cited ? '请核对原发言并选择另一位成员。' : '当前没有可复核的有效发言。',
-        };
-      }
-    }
-    if (
-      (/^(?:请|请帮我|帮我|开始|自动|自主|我想|我要)*(?:研究(?!助理|分支|报告|进度|历史|方向|结果|方案|目标是什么)|目标分子[：:]|以.+为目标|新目标[：:]|(?:启动|开始|创建)多分支研究)/.test(
-        q,
-      ) &&
-        !/[?？]|怎么|如何|什么|为什么|假设|如果|不要|暂停|停止/.test(q)) ||
-      (!project && multiRequest(q))
-    ) {
-      edit(q);
-      if (project) setNewGoal(true);
-      else start(q);
-      return {
-        title: '多分支研究',
-        text: project
-          ? '请核对新目标。启动后将替换当前任务。'
-          : useParallel.getState().project
-            ? '已提交研究目标。'
-            : '请核对目标与来源。',
-      };
-    }
-    if (!project) return null;
-    if (c && /^(?:加入讨论|向研究组提问|参与讨论|在讨论中说)[：:]/.test(q)) {
-      try {
-        useParallel.getState().post(q.replace(/^[^：:]+[：:]/, ''));
-        showForum(true);
-        setDesk(true);
-        return { title: '已加入讨论', text: '发言已提交，成员将在讨论区回应。' };
-      } catch (e) {
-        return { title: '发言未提交', text: reason(e) };
-      }
-    }
-    if (d) {
-      const simple = q.trim().replace(/\s+/g, '');
-      try {
-        if (/^(暂停|继续|停止)(全部|所有分支)[。！!]*$/.test(simple)) {
-          const op = simple.startsWith('暂停') ? 'pause' : simple.startsWith('继续') ? 'resume' : 'stop';
-          if (
-            (op === 'pause' && !running) ||
-            (op === 'resume' && !paused) ||
-            (op === 'stop' && !running && !paused)
-          )
-            throw Error('当前没有对应的任务。');
-          useParallel.getState()[op]();
-          return { title: '模型决策', text: '已' + simple.slice(0, 2) + '全部。' };
-        }
-        if (/^(查看|打开|回到)(模型决策|决策记录|推荐结果)$/.test(simple)) {
-          showForum(false);
-          setDesk(true);
-          return { title: '研究决策', text: '已定位本轮决策。' };
-        }
-        const request = manual(q, selected);
-        if (request) return { title: '已更新研究', text: applyCommand(request) };
-        if (!project.branches.length) return null;
-      } catch (e) {
-        return { title: '核对指令', text: reason(e) };
-      }
-    }
-    const cmd = instruction(project, selected, q.replace(/[，,]让?其[余他]分支继续[。！!]?$/, ''));
-    if (!cmd) return null;
-    try {
-      if (cmd.type === 'problem') throw Error(cmd.text);
-      if (cmd.type === 'revise') return { title: cmd.reason, text: revise(cmd.id, cmd.patch) };
-      if (cmd.type === 'study')
-        return { title: cmd.op === 'compare' ? '分支对照' : '研究助理', text: control(cmd) };
-      if (cmd.type === 'retry' && cmd.id) {
-        useParallel.getState().retry(cmd.id);
-        setDesk(false);
-        setSelected(cmd.id);
-        setMode('space');
-        setPanel('progress');
-        return { title: '重新推理', text: '仅重跑分支 ' + cmd.id + '，按现有策略重新选择候选。' };
-      }
-      if (
-        !project.branches.some(
-          (b) => (!cmd.id || b.id === cmd.id) && ['paused', 'running'].includes(b.run.status),
-        )
-      )
-        throw Error('没有可以停止的分支。');
-      useParallel.getState().stop(cmd.id);
-      return { title: '停止研究', text: '已停止' + (cmd.id ? '分支 ' + cmd.id : '所有未完成分支') + '。' };
-    } catch (e) {
-      return { title: '核对指令', text: reason(e) };
-    }
+    return runStudioCommand(q, {
+      project,
+      council: c,
+      director: d,
+      ballot,
+      selected,
+      running,
+      paused,
+      watch,
+      loopItems: loop.items,
+      chooseLoop: loop.choose,
+      pauseLoop: loop.pause,
+      resumeLoop: loop.resume,
+      refreshLoop: loop.refresh,
+      pickLoop,
+      bindLoop,
+      framesCount: frames.length,
+      portraitEntries,
+      portrait,
+      setMode,
+      setDesk,
+      showForum,
+      setSelected,
+      setPanel,
+      setNewGoal,
+      setLabRef,
+      evolve,
+      viewAbility,
+      openTeam,
+      configurePool,
+      configureModels: configure,
+      arbitrate,
+      viewReviews,
+      reviewClaim,
+      editGoal: edit,
+      startGoal: start,
+      applyCommand,
+      revise,
+      control,
+    });
   }
   function pickMember(id?: string) {
     if (mode === 'ability' || mode === 'evolution' || mode === 'loop') setMode('space');
@@ -1130,145 +843,39 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
         data-ballot={ballot?.phase}
         data-council-stage={c?.stage}
       >
-        <header className="ps-header">
-          <button
-            className="ps-button ps-back"
-            title="返回原工作区，任务继续运行"
-            aria-label="收起多分支研究"
-            onClick={onClose}
-          >
-            <ArrowLeft size={17} />
-          </button>
-          <div className="ps-title">
-            <h1>{c?.pool ? '自主研究组' : c?.seats ? '多模型研究' : c ? '多角色研究' : '多分支研究'}</h1>
-            {d && (
-              <button
-                className="gd-chip"
-                onClick={() => {
-                  setMode('space');
-                  setDesk(true);
-                  showForum(false);
-                }}
-              >
-                <Sparkles size={14} />
-                {c?.pool?.pending
-                  ? d.phase === 'reviewing'
-                    ? '独立复核中'
-                    : phaseName[d.phase]
-                  : ballot && ballot.phase !== 'voting'
-                    ? verdictLabels[ballot.phase]
-                    : c?.speaking
-                      ? '成员发言中'
-                      : c?.stage === 'design' && d.phase === 'planning'
-                        ? '设计研究组'
-                        : phaseName[d.phase]}
-              </button>
-            )}
-            <span>
-              {project
-                ? c?.seats
-                  ? routeLabel(researchSource(project.goal)).replace('模型', '逆合成')
-                  : routeLabel(researchSource(project.goal))
-                : '设定目标'}
-            </span>
-          </div>
-          <button type="button" className="ps-button" onClick={() => openLens({ station: true })}>
-            <Radio size={14} />
-            服务器值守
-          </button>
-          {project && (
-            <div className="ps-actions">
-              {c?.pool ? (
-                <button
-                  type="button"
-                  className="ps-button pt-open"
-                  aria-label="研究团队"
-                  aria-pressed={poolPanel !== undefined}
-                  onClick={() =>
-                    activeMode === 'loop' ||
-                    activeMode === 'ability' ||
-                    activeMode === 'evolution' ||
-                    poolPanel === undefined
-                      ? openTeam()
-                      : showPool(undefined)
-                  }
-                >
-                  <GitFork size={14} />
-                  研究团队 · {activeCount(c.pool) || '组建中'}
-                </button>
-              ) : (
-                c && (
-                  <button
-                    className="ps-button mv-config"
-                    type="button"
-                    aria-label="成员模型"
-                    title={running ? '打开设置将暂停当前研究' : '配置各成员使用的模型'}
-                    onClick={() => configure('project')}
-                  >
-                    <GitFork size={14} />
-                    成员模型{c.seats ? ' · ' + c.seats.length : ''}
-                  </button>
-                )
-              )}
-              {running && (
-                <button className="ps-button" onClick={() => send('暂停全部')}>
-                  <Pause size={14} />
-                  暂停全部
-                </button>
-              )}
-              {paused && (
-                <button className="ps-button" onClick={() => send('继续全部')}>
-                  <Play size={14} />
-                  继续全部
-                </button>
-              )}
-              {(paused || running) && (
-                <button
-                  className="ps-button"
-                  aria-label="停止全部"
-                  title="停止全部"
-                  onClick={() => send('停止全部')}
-                >
-                  <Square size={13} />
-                </button>
-              )}
-              <button
-                className="ps-button"
-                onClick={() => {
-                  setError('');
-                  setNewGoal(true);
-                }}
-              >
-                <Plus size={15} />
-                新目标
-              </button>
-              {done.length > 0 && (
-                <button
-                  className="ps-button"
-                  aria-label="下载对比报告"
-                  title={c ? '报告包含本轮讨论与个人发言' : '下载对比报告'}
-                  onClick={() => download(project)}
-                >
-                  <Download size={15} />
-                </button>
-              )}
-              {remaining.length ? (
-                <button className="ps-button ps-primary" onClick={() => archive()}>
-                  <Save size={15} />
-                  保留到工作台
-                </button>
-              ) : receipts.length > 0 ? (
-                <button
-                  className="ps-button ps-primary"
-                  onClick={() => openLens({ timeline: true, nodeId: (receipt ?? receipts[0]).nodeId })}
-                >
-                  <GitFork size={15} />
-                  科研时间轴
-                </button>
-              ) : null}
-            </div>
-          )}
-        </header>
+        <StudioHeaderBar
+          project={project}
+          activeMode={activeMode}
+          ballot={ballot}
+          poolPanel={poolPanel}
+          running={running}
+          paused={paused}
+          done={done}
+          remaining={remaining}
+          receipt={receipt}
+          receipts={receipts}
+          onClose={onClose}
+          onFocusDecision={() => {
+            setMode('space');
+            setDesk(true);
+            showForum(false);
+          }}
+          onToggleTeam={() =>
+            activeMode === 'loop' ||
+            activeMode === 'ability' ||
+            activeMode === 'evolution' ||
+            poolPanel === undefined
+              ? openTeam()
+              : showPool(undefined)
+          }
+          onConfigureModels={() => configure('project')}
+          onCommand={(cmd) => send(cmd)}
+          onNewGoal={() => {
+            setError('');
+            setNewGoal(true);
+          }}
+          onArchive={() => archive()}
+        />
         {warning && (
           <div className="ps-error" role="alert">
             {warning}
@@ -1321,39 +928,22 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
                 className="ps-count"
                 data-live={activeMode === 'loop' ? !!watch && !watch.paused && !watch.problem : running}
               >
-                {activeMode === 'loop'
-                  ? watch
-                    ? watch.paused
-                      ? '已暂停'
-                      : watch.problem
-                        ? '连接待核对'
-                        : stateLabel[watch.phase]
-                    : '等待绑定'
-                  : activeMode === 'evolution'
-                    ? trial.busy
-                      ? '测评中'
-                      : frames.length
-                        ? frames.length + ' 帧历史'
-                        : '待连接'
-                    : activeMode === 'ability'
-                      ? measuredEntries.length + ' / ' + portraitEntries.length + ' 已评测'
-                      : project
-                        ? d
-                          ? !project.branches.length
-                            ? phaseName[d.phase]
-                            : project.branches.some((b) => b.disposition)
-                              ? '累计 ' +
-                                project.branches.length +
-                                ' 条 · ' +
-                                project.branches.filter(active).length +
-                                ' 条参与对比'
-                              : done.length + ' / ' + project.branches.filter(active).length + ' 已完成'
-                          : done.length + ' / ' + project.branches.length + ' 已完成'
-                        : view.goal.text
-                          ? adaptive
-                            ? '目标预览'
-                            : '策略预览'
-                          : '示例预览'}
+                {studioCountLabel({
+                  activeMode,
+                  watch,
+                  trialBusy: trial.busy,
+                  frameCount: frames.length,
+                  measuredCount: measuredEntries.length,
+                  portraitCount: portraitEntries.length,
+                  project,
+                  view,
+                  done,
+                  adaptive,
+                  running,
+                  selected,
+                  ballot,
+                  summaryText: summary.text,
+                })}
               </span>
             </div>
             <div className="ps-stage" key={activeMode}>
@@ -1416,59 +1006,22 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
             <div className="ps-caption" aria-live="polite">
               <Sparkles size={15} />
               <span>
-                {activeMode === 'loop'
-                  ? watch
-                    ? (watch.problem ??
-                      watch.reason ??
-                      watch.progress ??
-                      watch.events.at(-1)?.message ??
-                      '等待企业状态')
-                    : '点击设备、实测仪表、复盘成员和方案台查看阶段。绑定后按企业记录更新。'
-                  : activeMode === 'evolution'
-                    ? '点选成员或连线查看协作依据，拖动时间轴回看历次研究、测评和实验更正。'
-                    : activeMode === 'ability'
-                      ? '六轴显示组队调度分。测评、意见检查与人工偏好分开计量，原始答题成绩可逐题回看。'
-                      : c?.pool?.pending
-                        ? c.pool.pending.id +
-                          ' · ' +
-                          c.pool.pending.reason +
-                          '。复核意见将与主研选票分开显示。'
-                        : c?.pool?.phase === 'forming'
-                          ? '主持模型正在比较目标与可用专长，确定主研人数。'
-                          : ballot?.phase === 'split'
-                            ? '成员意见不一致，暂不自动推荐。请查看选票和证据，或先指定成员复核。'
-                            : ballot?.phase === 'ruled'
-                              ? '你已裁决优先评审 ' + ballot.winner + '。' + summary.text
-                              : ballot?.phase === 'unanimous'
-                                ? '全员选择 ' + ballot.winner + '。' + summary.text
-                                : c && !d?.recommendation
-                                  ? (d?.message ??
-                                    (c.stage === 'design'
-                                      ? '模型正在设计研究角色和指标权重。'
-                                      : c.stage === 'research'
-                                        ? '各成员独立评价候选。点击角色查看分工，点击分支核对原始依据。'
-                                        : c.seats
-                                          ? '每位成员使用自己的模型连接，最终投票相互隔离。'
-                                          : '角色观点来自同一模型的独立调用。核对来源一致性不能替代实验验证。'))
-                                  : d
-                                    ? d.recommendation
-                                      ? '建议优先评审 ' + d.recommendation.id + ' · ' + summary.text
-                                      : (d.message ??
-                                        d.history.at(-1)?.reason ??
-                                        '模型正在确定研究方向和分支数量。')
-                                    : !project && adaptive
-                                      ? '目标分子确认后，模型按研究目标选择策略，并在每轮结束时复核路线和依据。'
-                                      : !project
-                                        ? [
-                                            'A 优先综合评分，保留不同候选供复核。',
-                                            'B 优先选择反应步骤更少的路线，同步比较评分。',
-                                            'C 优先原料可得性，库存需另行核对。',
-                                          ]['ABC'.indexOf(selected)]
-                                        : done.length
-                                          ? summary.text
-                                          : running
-                                            ? '分支分别推进。模型和索引各处理一个请求，等待中的分支会自动继续。'
-                                            : '可继续暂停中的分支，或单独重跑。'}
+                {studioCaptionText({
+                  activeMode,
+                  watch,
+                  trialBusy: trial.busy,
+                  frameCount: frames.length,
+                  measuredCount: measuredEntries.length,
+                  portraitCount: portraitEntries.length,
+                  project,
+                  view,
+                  done,
+                  adaptive,
+                  running,
+                  selected,
+                  ballot,
+                  summaryText: summary.text,
+                })}
               </span>
               {activeMode !== 'loop' &&
                 activeMode !== 'ability' &&
@@ -1652,64 +1205,21 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
           </aside>
         </div>
         {project && (
-          <form
-            className="ps-command"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(question, true);
-            }}
-          >
-            <button className="ps-button ps-ask" type="button" onClick={() => useAssistant.getState().show()}>
-              <Sparkles size={17} />
-              研究助理
-            </button>
-            {c && (
-              <TeamComposer
-                c={c}
-                selected={selectedMember}
-                reply={quote}
-                changeMember={pickMember}
-                onCancel={() => setQuote(undefined)}
-              />
-            )}
-            <input
-              ref={composer}
-              aria-label="分支指令或问题"
-              autoComplete="off"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              maxLength={c ? 500 : 2000}
-              placeholder={
-                c
-                  ? selectedMember
-                    ? '向' + speakerName(c, selectedMember) + '提问…'
-                    : '加入讨论，或输入“暂停 B”“锁定 A”'
-                  : d
-                    ? '试试“锁定 ' + selected + '”“从 ' + selected + ' 衍生文献分支”或“为什么推荐这条路线？”'
-                    : '告诉助理想法，例如“' + selected + ' 最多两步”或“比较 A 和 C”'
-              }
-            />
-            <button
-              type="button"
-              className="ps-button ps-discuss"
-              onClick={() => {
-                setFeedback('');
-                useAssistant
-                  .getState()
-                  .ask(
-                    d?.recommendation && desk
-                      ? '为什么推荐这个分支？'
-                      : '分支 ' + selected + ' 有哪些文献依据？',
-                  );
-              }}
-            >
-              <BookOpen size={14} />
-              {d?.recommendation && desk ? '问推荐' : '问依据'}
-            </button>
-            <button className="ps-button ps-primary" aria-label="发送分支指令" disabled={!question.trim()}>
-              <ArrowUp size={17} />
-            </button>
-          </form>
+          <StudioCommandBar
+            composerRef={composer}
+            council={c}
+            director={d}
+            desk={desk}
+            selected={selected}
+            selectedMember={selectedMember}
+            quote={quote}
+            question={question}
+            onQuestionChange={setQuestion}
+            onPickMember={pickMember}
+            onCancelQuote={() => setQuote(undefined)}
+            onSubmit={(q) => send(q, true)}
+            onClearFeedback={() => setFeedback('')}
+          />
         )}
         {feedback && (
           <div className="ps-feedback" role="status" aria-live="polite">
@@ -1785,46 +1295,15 @@ export default function ParallelStudio({ launch, onClose, navigate }: Props) {
       <Modal open={newGoal} title="新研究目标" className="ps-dialog" onClose={() => setNewGoal(false)}>
         {form}
       </Modal>
-      <Modal
-        open={!!choices}
-        title="保留研究分支"
-        description="每个版本将保存为独立推理记录、时间轴节点和实验草稿。当前工作台的采用路线与草稿保持不变。"
+      <RetainBranchesModal
+        choices={choices}
+        remaining={remaining}
+        selectionAtOpen={selectionAtOpen.current}
+        saveError={saveError}
+        onChangeChoices={setChoices}
         onClose={() => setChoices(undefined)}
-        className="ps-dialog"
-      >
-        {remaining
-          .filter((b) => selectionAtOpen.current.get(b.id) === b.run.revision)
-          .map((b) => (
-            <label key={b.id} data-id={b.id} className="ps-check">
-              <input
-                type="checkbox"
-                checked={choices?.includes(b.id) ?? false}
-                onChange={(e) =>
-                  setChoices(e.target.checked ? [...choices!, b.id] : choices!.filter((x) => x !== b.id))
-                }
-              />
-              <strong>
-                {b.id} · {b.name} · R{b.run.revision}
-              </strong>
-              <small>
-                {b.disposition === 'merged'
-                  ? '已并入 ' + b.mergedInto + ' · '
-                  : b.disposition === 'retired'
-                    ? '已淘汰 · '
-                    : ''}
-                {b.run.ranking!.chosen!.name}
-              </small>
-            </label>
-          ))}
-        {saveError && (
-          <div role="alert" className="ps-error">
-            {saveError}
-          </div>
-        )}
-        <button className="ps-button ps-primary" onClick={save} disabled={!choices?.length}>
-          确认保留 {choices?.length} 个分支
-        </button>
-      </Modal>
+        onSave={save}
+      />
     </main>
   );
 }

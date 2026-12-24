@@ -2,7 +2,9 @@ import { request } from 'node:http';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { routeProviderConfigured } from './route-provider.mjs';
 import { allowRequest } from './access.mjs';
+import { isSecureOrigin } from './origin.mjs';
 import { accsConfigured } from './accs.mjs';
+import { createStationEvents } from './station-events.mjs';
 
 const prefix = '/__synapse/station/';
 const digest = (value) => createHash('sha256').update(value).digest();
@@ -101,6 +103,7 @@ export async function mountStation({ httpServer: server, trustedOrigin, middlewa
     throw Error('请为审核人配置独立口令。');
   const { createScheduler, StationError } = await import('./station-service.mjs');
   const service = createScheduler({ bound: localBridge(server, trustedOrigin) });
+  const events = createStationEvents();
   const store = service.store;
   // Changing the approval policy invalidates sessions issued with different privileges.
   const key = (t, privileged = false) =>
@@ -114,12 +117,15 @@ export async function mountStation({ httpServer: server, trustedOrigin, middlewa
     v +
     '; HttpOnly; SameSite=Strict; Path=' +
     prefix +
-    (trustedOrigin ? '; Secure' : '') +
+    (isSecureOrigin(trustedOrigin) ? '; Secure' : '') +
     (max === undefined ? '' : '; Max-Age=' + max);
   let denied = 0,
     resetAt = 0;
   server.once('listening', () => service.start());
-  server.once('close', () => service.close());
+  server.once('close', () => {
+    events.close();
+    service.close();
+  });
   const info = (privileged) => ({
     canApprove: !reviewer || privileged,
     enabled: true,
@@ -148,6 +154,10 @@ export async function mountStation({ httpServer: server, trustedOrigin, middlewa
       if (path === 'health' && req.method === 'GET')
         return send(auth ? info(privileged) : { enabled: true, authenticated: false });
       if (!auth && path !== 'login') return fail('请重新登录服务器值守台。', 401);
+      if (path === 'events' && req.method === 'GET') {
+        events.handle(req, res, { service, isSessionValid: () => !!store.valid(sessionKey) });
+        return;
+      }
       const seminarPath = path === 'seminars' || /^seminars\/[a-f0-9-]{36}$/.test(path);
       if (seminarPath && req.method === 'GET') {
         if (path === 'seminars')

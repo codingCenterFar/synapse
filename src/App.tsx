@@ -3,10 +3,10 @@ import { GitBranch, LoaderCircle } from 'lucide-react';
 import { useLens, lensHash } from './research-lens/launch';
 import { travel } from './components/workspaceTravel';
 import { InferenceProgress } from './components/InferenceProgress';
-import { MoleculeDesigner } from './components/MoleculeDesigner';
 import { currentView, StudioHeader, type View } from './components/StudioHeader';
 import { useWorkspace } from './store/useWorkspace';
 import { routeLinkFor } from './workflow/route-link';
+import type { WorkflowRouteLink } from './workflow/types';
 import type { SpaceEntry } from './research-space/context';
 import type { MoleculeInput } from './types';
 import type { Session } from './scenarios/sources';
@@ -19,6 +19,9 @@ import { useMission } from './assistant/mission/launch';
 import { LoopSignal } from './parallel/LoopSignal';
 import { useLibrary, hideLibrary } from './enterprise/launch';
 
+const MoleculeDesigner = lazy(() =>
+  import('./components/MoleculeDesigner').then((m) => ({ default: m.MoleculeDesigner })),
+);
 const SeminarDesk=lazy(()=>import('./seminar/SeminarDesk'));
 const Frontier = lazy(() => import('./frontier/Frontier'));
 const Station = lazy(() => import('./parallel/Station'));
@@ -304,6 +307,15 @@ export default function App() {
     research.current = { ids: ['batch:' + id], rules, focus };
     navigate('strategy');
   };
+  const adoptScenarioBranch = useCallback(
+    async (routeLink: WorkflowRouteLink): Promise<string | null> => {
+      const { useWorkflow } = await import('./workflow/store');
+      const err = useWorkflow.getState().createDraft(routeLink);
+      if (!err) navigate('workflow');
+      return err;
+    },
+    [navigate],
+  );
   const previewCandidate = (target: Target, routeId: string) => {
     const store = useWorkspace.getState();
     if (target.origin === 'examples') store.openExample(target.id.slice('preset:'.length));
@@ -336,8 +348,8 @@ export default function App() {
             {historyMessage}
           </p>
         )}
-        {editorOpened && <MoleculeDesigner transfer={transfer} active={view === 'editor'} onInfer={infer} />}
         <Suspense fallback={<PanelLoading />}>
+          {editorOpened && <MoleculeDesigner transfer={transfer} active={view === 'editor'} onInfer={infer} />}
           {view === 'space' && (
             <ResearchSpace
               design={(smiles) => {
@@ -359,7 +371,13 @@ export default function App() {
               returnToSpace={origin.current === 'space' ? () => navigate('space') : undefined}
             />
           )}
-          {view === 'strategy' && <ScenarioStudio session={research} onPreview={previewCandidate} />}
+          {view === 'strategy' && (
+            <ScenarioStudio
+              session={research}
+              onPreview={previewCandidate}
+              onAdoptToWorkflow={adoptScenarioBranch}
+            />
+          )}
         </Suspense>
       </main>
       {request && (

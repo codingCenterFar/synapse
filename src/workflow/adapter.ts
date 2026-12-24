@@ -1,6 +1,6 @@
 import type { PropertySchema, WorkflowDocument, WorkflowNode, WorkflowOperation } from './types';
 import userWorkflow from '../data/user-workflow.json';
-import { readRouteProvenance } from './route-link';
+import { readRouteProvenance, readScenarioBranch } from './route-link';
 import { MAX_FIELDS_PER_GROUP, withEditableMaterialFields } from './material-fields';
 import { cleanAccs, nativeGraph, readAccsInfo, readEdgeOrigin, readNodeOrigin } from './accs-graph';
 
@@ -137,6 +137,7 @@ export function importWorkflow(value: unknown): WorkflowDocument {
       route = {
         routeId: raw.routeId, routeName: raw.routeName, target: { name: raw.target.name, smiles: raw.target.smiles }, reactions,
         ...(raw.provenance === undefined ? {} : { provenance: readRouteProvenance(raw.provenance, raw.target.smiles) }),
+        ...(raw.scenarioBranch === undefined ? {} : { scenarioBranch: readScenarioBranch(raw.scenarioBranch) }),
       };
     }
     const accs = readAccsInfo(value.accs);

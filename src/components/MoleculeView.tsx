@@ -6,12 +6,13 @@ interface MoleculeViewProps {
   width?: number;
   height?: number;
   className?: string;
+  suppressChiralText?: boolean;
   selectedAtoms?: (number | null)[];
   onAtomClick?: (index: number) => void;
 }
 
 /** All markup comes from OpenChemLib, never from a model-supplied SVG. */
-export const MoleculeView = memo(function MoleculeView({ smiles, width = 240, height = 140, className = '', selectedAtoms, onAtomClick }: MoleculeViewProps) {
+export const MoleculeView = memo(function MoleculeView({ smiles, width = 240, height = 140, className = '', suppressChiralText, selectedAtoms, onAtomClick }: MoleculeViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const depiction = useMemo(() => {
@@ -19,11 +20,13 @@ export const MoleculeView = memo(function MoleculeView({ smiles, width = 240, he
       if (!smiles.trim()) return null;
       const molecule = Molecule.fromSmiles(smiles);
       if (molecule.getAllAtoms() === 0) return null;
-      return molecule.toSVG(width, height, `molecule-${id}`, {suppressChiralText: width <= 114});
+      return molecule.toSVG(width, height, `molecule-${id}`, {
+        suppressChiralText: suppressChiralText ?? width <= 114,
+      });
     } catch {
       return null;
     }
-  }, [smiles, width, height, id]);
+  }, [smiles, width, height, id, suppressChiralText]);
 
   useLayoutEffect(() => {
     if (!selectedAtoms) return;

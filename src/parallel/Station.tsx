@@ -2,39 +2,27 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Bell,
-  Check,
-  ChevronRight,
   CircleAlert,
   GitBranch,
   History,
   Layers,
-  LockKeyhole,
   LogOut,
   MessageCircle,
   Orbit,
-  Pause,
-  Play,
   Plus,
   Radio,
-  RefreshCw,
   Server,
   ShieldCheck,
-  Workflow,
 } from 'lucide-react';
 import type { View } from '../components/StudioHeader';
-import { Modal } from '../components/ui/Modal';
 import { useLens, openLens, type LensTools } from '../research-lens/launch';
 import { useAssistant } from '../assistant/bridge';
 import { retain } from '../assistant/mission/handoff';
 import { AutonomyReport } from './AutonomyReport';
-import { AutonomyPanel, AutonomyDialog } from './AutonomyPanel';
-import type { AutonomyCommand, AutonomySettings } from './station-types';
+import { AutonomyDialog } from './AutonomyPanel';
+import type { AutonomyCommand, AutonomySettings, StationReviewData } from './station-types';
 import { StationReview } from './StationReview';
-import { DispatchPanel } from './DispatchPanel';
-import type { StationReviewData } from './station-types';
-import { dispatchInfo } from './spatial-station-dispatch';
 import { CampaignDesk, campaignBrief, type CampaignAction } from './CampaignDesk';
 import { ProgramLaunch } from './ProgramLaunch';
 import { ProgramDesk, programBrief, type ProgramAction } from './ProgramDesk';
@@ -43,374 +31,28 @@ import { CampaignLaunch } from './CampaignLaunch';
 import type { CampaignInput } from './campaign-types';
 import { StationSpace } from './StationSpace';
 import { WatchDialog } from './WatchDialog';
-import { stateText, timestamp, metrics, stationPage } from './spatial-station';
-import { station, stationInfo, StationFailure } from './station-client';
+import { stateText, metrics, stationPage } from './spatial-station';
+import { station, stationInfo, StationFailure, subscribeStation } from './station-client';
 import type { StationData, StationInfo, StationJob, StationFrame, StationNode } from './station-types';
 import { useLoops } from './loop-store';
 import { useEvolution } from './evolution-book';
 import { useParallel } from './engine';
 import { directions, type Direction, type LoopSeed, type WatchRequest } from './loop-types';
-import { seedsFor, policy } from './loop-research';
-import { resultLabel, signed } from './loop-policy';
+import { seedsFor } from './loop-research';
 import { restorePlan, type compact } from './loop-archive';
+import { StationJobPanel, type StationActionRequest } from './station/StationJobPanel';
+import { StationGate } from './station/StationGate';
+import { StationInboxPanel } from './station/StationInboxPanel';
+import { StationHistoryPanel } from './station/StationHistoryPanel';
+import { StationConfirmModal } from './station/StationConfirmModal';
 import './session';
 import './parallel.css';
 import './station.css';
 
 const problem = (e: unknown) => (e instanceof StationFailure ? e.message : '无法连接值守服务器，正在重试。');
-const transport = {
-  local: '站内',
-  pending: '等待推送',
-  failed: '推送失败',
-  sent: '网关已接收',
-  superseded: '已撤回',
-};
 const branches = () => openLens({ parallel: {} });
 type Intent = { parent?: StationJob; transfer?: string };
-type Request = { j: StationJob; action: 'direct' | 'review' | 'archive' | 'plan'; direction?: Direction };
-const commandTitle = {
-  archive: '结束值守并归档',
-  direct: '裁决下一轮方向',
-  review: '重新组队复盘',
-  plan: '打开评审草稿',
-};
-function Reading({ n }: { n: StationNode }) {
-  const value = (v?: number) => (v === undefined ? '—' : v + n.unit);
-  return (
-    <section className="sv-reading" aria-label="实测对照">
-      <div>
-        <small>事前预测</small>
-        <b>{value(n.expected)}</b>
-      </div>
-      <div>
-        <small>实测{metrics[n.metric]}</small>
-        <b>{value(n.actual)}</b>
-      </div>
-      <div data-warn={n.delta !== undefined && Math.abs(n.delta) > (n.tolerance ?? 0)}>
-        <small>偏差{n.unit === '%' ? ' · 百分点' : ''}</small>
-        <b>{n.delta === undefined ? '—' : signed(n.delta)}</b>
-      </div>
-    </section>
-  );
-}
-function Job({
-  job: j,
-  info,
-  manage,
-  disabled,
-  onAct,
-  onBind,
-  onInspect,
-  openChild,
-  onRequest,
-}: {
-  job: StationJob;
-  info: StationInfo;
-  manage: (cmd: AutonomyCommand) => void;
-  disabled: boolean;
-  onAct: (a: string) => void;
-  onBind: () => void;
-  onInspect: () => void;
-  openChild: (id: string) => void;
-  onRequest: (a: Request) => void;
-}) {
-  const p = j.proposal;
-  const autonomous = j.autonomy && j.autonomy.state !== 'revoked';
-  const intervene =
-    !autonomous ||
-    (j.autonomy?.currentId === j.id && ['attention', 'active'].includes(j.autonomy.state) && info.canApprove);
-
-  const awaiting = ['approved', 'sending', 'uncertain', 'verifying'].includes(j.dispatch ?? '');
-  const blocked = disabled || !!j.problem || j.paused;
-  const [dir, choose] = useState<Direction>(j.direction ?? 'Evidence');
-  useEffect(() => {
-    const choices = j.autonomy?.directions;
-    if (autonomous && choices?.length) choose(choices.find((k) => k === j.direction) ?? choices[0]);
-    else if (j.direction) choose(j.direction);
-  }, [j.direction, j.autonomy?.version, autonomous]);
-  return (
-    <>
-      <div className="sv-line">
-        <b className="sv-led">{j.dispatch && !j.paused ? dispatchInfo[j.dispatch].title : stateText(j)}</b>
-        <small>
-          第 {j.round} 轮 · 分支 {j.branch}
-        </small>
-      </div>
-      <h2>
-        #{j.experimentId}　{j.name}
-      </h2>
-      <p>
-        {j.code} · V{j.version} · 批次 {j.batchId || '待分配'} · {j.status}
-      </p>
-      <Reading n={j} />
-      <AutonomyPanel
-        job={j}
-        info={info}
-        disabled={disabled}
-        onOpen={() => manage(j.autonomy ? 'amend' : 'authorize')}
-        onControl={manage}
-        onFocus={openChild}
-      />
-      <p className="sv-summary" data-warn={!!j.problem}>
-        {j.problem ||
-          (j.phase === 'watching'
-            ? resultLabel[j.resultState]
-            : (p || (autonomous && j.reading)) && !j.paused
-              ? j.description
-              : j.last)}
-      </p>
-      {j.phase !== 'archived' && (
-        <div className="sv-row">
-          <button
-            className="ps-button"
-            disabled={disabled}
-            onClick={() => onAct(j.paused ? 'resume' : 'pause')}
-          >
-            {j.paused ? <Play size={14} /> : <Pause size={14} />}
-            {j.paused ? '继续跟踪' : '暂停跟踪'}
-          </button>
-          <button className="ps-button" disabled={disabled || j.paused} onClick={() => onAct('refresh')}>
-            <RefreshCw size={14} />
-            立即同步
-          </button>
-          <small>{j.interval} 秒 / 次</small>
-        </div>
-      )}
-      {j.dispatch && j.phase !== 'archived' && (
-        <DispatchPanel
-          job={j}
-          disabled={blocked}
-          inspect={onInspect}
-          check={() => onAct('reconcile')}
-          openChild={openChild}
-        />
-      )}
-      {p && j.phase === 'draft' && (
-        <section className="sv-draft">
-          <div className="sv-line">
-            <b>
-              <Workflow size={16} />
-              下一轮评审草稿
-            </b>
-            <small>{p.steps} 步</small>
-          </div>
-          <strong>{directions[p.direction]}</strong>
-          <p>
-            {p.same
-              ? '与原路线反应结构相同，仍需复核。'
-              : p.same === false
-                ? '与原路线反应结构不同。'
-                : '尚未完成结构对照。'}
-            结构匹配 {p.exact}/{p.total} 步，{p.warnings} 项提醒。{p.offline ? '检索不完整。' : ''}
-          </p>
-          <div className="sv-row">
-            <button
-              className={j.dispatch ? 'ps-button' : 'ps-button ps-primary'}
-              disabled={blocked}
-              onClick={() => onRequest({ j, action: 'plan' })}
-            >
-              打开草稿
-              <ArrowUpRight size={14} />
-            </button>
-            {!autonomous && (!j.dispatch || j.dispatch === 'pending') && (
-              <button className="ps-button" disabled={blocked} onClick={onBind}>
-                <GitBranch size={14} />
-                {j.dispatch ? '关联已有实验' : '接续下一轮'}
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-      {!!j.team.length && (
-        <section className="sv-members">
-          <div className="sv-line">
-            <b>
-              <Layers size={15} />
-              复盘意见
-            </b>
-            <small>{j.summary || j.team.length + ' 名成员'}</small>
-          </div>
-          {j.team.map((m) => (
-            <details key={m.id}>
-              <summary>
-                <span>{m.id}</span>
-                {m.role}
-                <b>
-                  {m.choice
-                    ? directions[m.choice]
-                    : m.state === 'active'
-                      ? '核对中'
-                      : m.state === 'error'
-                        ? '未完成'
-                        : '等待中'}
-                </b>
-              </summary>
-              <p>
-                {m.model} · {m.text || '尚未取得意见'}
-              </p>
-            </details>
-          ))}
-        </section>
-      )}
-      {intervene && j.reading && !awaiting && j.dispatch !== 'linked' && j.phase !== 'archived' && (
-        <details className="sv-intervene" open={j.phase === 'decision' || undefined}>
-          <summary>介入复盘与调整方向</summary>
-          <select aria-label="下一轮方向" value={dir} onChange={(e) => choose(e.target.value as Direction)}>
-            {(Object.keys(directions) as Direction[])
-              .filter(
-                (k) =>
-                  (!autonomous || j.autonomy?.directions.includes(k)) && (k !== 'Alternate' || j.canCompare),
-              )
-              .map((k) => (
-                <option key={k} value={k}>
-                  {directions[k]}
-                </option>
-              ))}
-          </select>
-          <p>{policy[dir]}</p>
-          <div className="sv-row">
-            <button
-              className="ps-button ps-primary"
-              disabled={blocked}
-              onClick={() => onRequest({ j, action: 'direct', direction: dir })}
-            >
-              指定方向
-            </button>
-            <button
-              className="ps-button"
-              disabled={blocked}
-              onClick={() => onRequest({ j, action: 'review' })}
-            >
-              重新组队
-            </button>
-          </div>
-        </details>
-      )}
-      <details>
-        <summary>实测来源与步骤记录</summary>
-        <p>
-          {resultLabel[j.resultState]} · {j.auto ? '自动复盘' : '人工裁决'}
-        </p>
-        <p>{j.description}</p>
-        {j.goal && (
-          <p>
-            目标 {j.goal.operator === 'gte' ? '≥' : '≤'} {j.goal.value}
-            {j.unit}
-          </p>
-        )}
-        {j.forecast && (
-          <p>
-            预测 {j.forecast.value} ± {j.tolerance} {j.unit} · {j.forecast.source} ·{' '}
-            {timestamp(j.forecast.forecastAt)}
-          </p>
-        )}
-        {j.reading && (
-          <p>
-            观测于 {timestamp(j.reading.observedAt)} · {j.reading.recordId} / {j.reading.updateId}
-          </p>
-        )}
-        {j.records.map((s) => (
-          <div key={s.id} className="sv-line">
-            <span>{s.name}</span>
-            <small>{s.status}</small>
-          </div>
-        ))}
-        {(j.steps ?? 0) > j.records.length && <p>仅展示前 {j.records.length} 条</p>}
-      </details>
-      <div className="sv-line">
-        <small>
-          核对于 {j.checkedAt ? timestamp(j.checkedAt) : '—'} · {j.id.slice(0, 8).toUpperCase()}
-        </small>
-        {j.phase !== 'archived' && (
-          <button
-            className="sv-link"
-            disabled={disabled || awaiting}
-            onClick={() => onRequest({ j, action: 'archive' })}
-          >
-            归档
-          </button>
-        )}
-      </div>
-    </>
-  );
-}
-
-function Gate({
-  info,
-  disabled,
-  login,
-}: {
-  info?: StationInfo;
-  disabled: boolean;
-  login: (t: string, keep: boolean) => void;
-}) {
-  return (
-    <div className="sv-gate">
-      <div className="sv-symbol">
-        <Server size={28} />
-      </div>
-      <small> SYNAPSE　/　24 H </small>
-      <h2>{!info ? '连接值守服务' : info.enabled ? '进入团队值守台' : '值守服务尚未启用'}</h2>
-      <p>
-        让服务器持续核对 ACCS 进度和实测。发生偏差时，常驻模型复盘并准备下一轮草稿。意见不一致时由你裁决。
-      </p>
-      {info?.enabled ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            login(String(data.get('token')), !!data.get('keep'));
-            e.currentTarget.reset();
-          }}
-        >
-          <label>
-            值守口令
-            <input
-              aria-label="值守口令"
-              name="token"
-              type="password"
-              required
-              maxLength={256}
-              autoComplete="current-password"
-              placeholder="输入值守口令或专属审核口令"
-            />
-          </label>
-          <label>
-            <input aria-label="在此设备保持登录" name="keep" type="checkbox" />
-            在此设备保持登录<small>7 天</small>
-          </label>
-          <button className="ps-button ps-primary" disabled={disabled}>
-            进入值守台 <ArrowRight size={14} />
-          </button>
-          <p>
-            <LockKeyhole size={12} /> 仅在可信设备勾选。此服务器的授权成员可查看和管理同一组实验。
-          </p>
-        </form>
-      ) : (
-        info && (
-          <>
-            <div className="sv-step">
-              <b>01</b>
-              <p>在内网服务器配置专用数据目录、值守口令与 ACCS 只读接口。</p>
-            </div>
-            <div className="sv-step">
-              <b>02</b>
-              <p>按安装包内的 server/STATION.md 启动常驻服务，从该服务器地址登录。</p>
-            </div>
-            <div className="sv-step">
-              <b>03</b>
-              <p>用「一句话研究」从目标和预算发起新项目，也可跟踪已有企业实验。</p>
-            </div>
-            <button className="ps-button" onClick={branches}>
-              <GitBranch size={15} />
-              准备研究分支
-            </button>
-          </>
-        )
-      )}
-    </div>
-  );
-}
+type Request = StationActionRequest;
 
 export default function Station({ onClose, navigate }: { onClose: () => void; navigate: (v: View) => void }) {
   const project = useParallel((s) => s.project),
@@ -632,20 +274,41 @@ export default function Station({ onClose, navigate }: { onClose: () => void; na
       session.current++;
     };
   }, []);
+  const [streamLive, setStreamLive] = useState(false);
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  const clearRef = useRef(clear);
+  clearRef.current = clear;
+  useEffect(() => {
+    if (!authorized) {
+      setStreamLive(false);
+      return;
+    }
+    return subscribeStation({
+      onUpdate: (ev) => {
+        if (ev.version !== version.current) void refreshRef.current();
+      },
+      onAuthExpired: () => clearRef.current(),
+      onStatus: setStreamLive,
+    });
+  }, [authorized]);
   useEffect(() => {
     let running = true,
       timer = 0;
     async function cycle() {
       await refresh();
       if (running)
-        timer = window.setTimeout(cycle, authorized ? (liveDispatch || liveResearch ? 360 : 1800) : 20000);
+        timer = window.setTimeout(
+          cycle,
+          authorized ? (streamLive ? 15000 : liveDispatch || liveResearch ? 360 : 1800) : 20000,
+        );
     }
     void cycle();
     return () => {
       running = false;
       clearTimeout(timer);
     };
-  }, [authorized, liveDispatch, liveResearch]);
+  }, [authorized, streamLive, liveDispatch, liveResearch]);
   async function act(task: () => Promise<void>) {
     if (busy) return;
     const seq = session.current;
@@ -1287,9 +950,10 @@ export default function Station({ onClose, navigate }: { onClose: () => void; na
                 </p>
               )}
               {!authorized ? (
-                <Gate
+                <StationGate
                   info={info}
                   disabled={busy}
+                  onBranches={branches}
                   login={(token, keep) =>
                     act(async () => {
                       const next = await station<StationInfo>('login', { token, keep });
@@ -1301,201 +965,44 @@ export default function Station({ onClose, navigate }: { onClose: () => void; na
               ) : !data ? (
                 <p>正在读取值守记录…</p>
               ) : inbox ? (
-                <>
-                  <div className="sv-line">
-                    <h2>通知中心</h2>
-                    <button className="sv-link" onClick={() => showInbox(false)}>
-                      返回实验
-                      <ChevronRight size={14} />
-                    </button>
-                  </div>
-                  <p>
-                    {info.webhook ? '站内留存 · 已配置内网推送' : '仅站内通知 · 未配置网关'} · {data.unread}{' '}
-                    条未读
-                  </p>
-                  {!data.notices.length && <p>偏差、裁决和新草稿会出现在这里。</p>}
-                  {data.notices.map((n) => (
-                    <section className="sv-notice" data-new={!n.seen} key={n.id}>
-                      <button
-                        onClick={() => {
-                          if (
-                            !cursor &&
-                            n.kind === 'approval' &&
-                            data.jobs.some(
-                              (j) =>
-                                j.id === n.watchId &&
-                                j.dispatch === 'pending' &&
-                                j.offerId === n.id &&
-                                !j.paused,
-                            ) &&
-                            !disabled
-                          ) {
-                            inspect(n.watchId);
-                            return;
-                          }
-                          if (data.seminars?.some((s) => s.id === n.watchId)) {
-                            openLens({ seminar: true, seminarId: n.watchId });
-                            return;
-                          }
-                          if (
-                            projects.some((p) => p.id === n.watchId) ||
-                            programs.some((g) => g.id === n.watchId)
-                          ) {
-                            setCampaignId(n.watchId);
-                            showInbox(false);
-                          } else {
-                            setCampaignId('');
-                            home(n.watchId);
-                          }
-                          if (!n.seen)
-                            void act(async () => {
-                              await station('notices', { action: 'ack', id: n.id });
-                            });
-                        }}
-                      >
-                        <div className="sv-line">
-                          <b>
-                            {data.seminars?.find((s) => s.id === n.watchId)?.goal ??
-                              programs.find((g) => g.id === n.watchId)?.topic ??
-                              projects.find((p) => p.id === n.watchId)?.target.name ??
-                              '#' + data.jobs.find((j) => j.id === n.watchId)?.experimentId}
-                          </b>
-                          <small>{timestamp(n.at)}</small>
-                        </div>
-                        {n.title}
-                        {n.kind === 'approval' &&
-                          data.jobs.some(
-                            (j) => j.offerId === n.id && j.dispatch === 'pending' && !j.paused,
-                          ) && (
-                            <strong className="sv-go-review">
-                              查看审核单 <ArrowRight size={13} />
-                            </strong>
-                          )}
-                      </button>
-                      <div className="sv-line">
-                        <small>
-                          {transport[n.delivery]}
-                          {n.delivery === 'pending' && n.attempts ? ' · 等待重试' : ''}
-                        </small>
-                        {n.delivery === 'failed' && (
-                          <button
-                            className="sv-link"
-                            disabled={disabled || !info.webhook}
-                            onClick={() =>
-                              act(async () => {
-                                await station('notices', { action: 'retry', id: n.id });
-                              })
-                            }
-                          >
-                            重新推送
-                          </button>
-                        )}
-                        {!n.seen && (
-                          <button
-                            className="sv-link"
-                            disabled={disabled}
-                            onClick={() =>
-                              act(async () => {
-                                await station('notices', { action: 'ack', id: n.id });
-                              })
-                            }
-                          >
-                            <Check size={13} />
-                            标为已读
-                          </button>
-                        )}
-                      </div>
-                    </section>
-                  ))}
-                </>
+                <StationInboxPanel
+                  data={data}
+                  info={info}
+                  projects={projects}
+                  programs={programs}
+                  cursor={cursor}
+                  disabled={disabled}
+                  onClose={() => showInbox(false)}
+                  onInspect={inspect}
+                  onSelectCampaign={setCampaignId}
+                  onFocusJob={home}
+                  onAck={(noticeId) =>
+                    void act(async () => {
+                      await station('notices', { action: 'ack', id: noticeId });
+                    })
+                  }
+                  onRetry={(noticeId) =>
+                    void act(async () => {
+                      await station('notices', { action: 'retry', id: noticeId });
+                    })
+                  }
+                />
               ) : cursor ? (
-                <>
-                  <div className="sv-line">
-                    <b>
-                      <History size={16} />
-                      历史快照
-                    </b>
-                    <button className="sv-link" onClick={() => home(id)}>
-                      回到实时
-                    </button>
-                  </div>
-                  {current && (
-                    <>
-                      <h2>
-                        #{current.experimentId}　{current.name}
-                      </h2>
-                      <p>
-                        第 {current.round} 轮 · {stateText(current)} · {current.status}
-                      </p>
-                      <Reading n={current} />
-                    </>
-                  )}
-                  <section className="sv-draft">
-                    <small>{frames[index] && timestamp(frames[index].at)} · 当时的事件</small>
-                    <strong>
-                      {frames[index]
-                        ? '#' +
-                          frames[index].nodes.find((n) => n.id === frames[index].watchId)?.experimentId +
-                          ' · ' +
-                          frames[index].title
-                        : '请加载更早记录'}
-                    </strong>
-                  </section>
-                  {current?.autonomy && (
-                    <section className="sv-draft">
-                      <b>
-                        授权快照 · {current.autonomy.usedRounds} / {current.autonomy.maxRounds} 轮
-                      </b>
-                      <p>{current.autonomy.message}</p>
-                      <p>
-                        已用 ¥{current.autonomy.committedCents / 100} · 预留 ¥
-                        {current.autonomy.reservedCents / 100} · 总额 ¥{current.autonomy.budgetCents / 100}
-                      </p>
-                    </section>
-                  )}
-                  {current?.audit?.key && (
-                    <details>
-                      <summary>本次提交记录</summary>
-                      <p>请求号 {current.audit.key}</p>
-                      {current.audit.approvedAt && (
-                        <p>
-                          {current.audit.mandate ? '授权内决策' : '人工确认'}{' '}
-                          {timestamp(current.audit.approvedAt)}
-                        </p>
-                      )}
-                      {current.audit.receipt && (
-                        <p>
-                          ACCS #{current.audit.receipt.experimentId} · {current.audit.receipt.code} · V
-                          {current.audit.receipt.version}
-                        </p>
-                      )}
-                      <p>{current.audit.reason}</p>
-                    </details>
-                  )}
-                  <p>回放期间后台继续跟踪。回到实时状态后可介入。</p>
-                  {frames
-                    .slice(Math.max(0, index - 5), index + 1)
-                    .reverse()
-                    .map((f) => (
-                      <button
-                        key={f.id}
-                        className="sv-event"
-                        onClick={() => {
-                          seek(f.id);
-                          select(f.watchId);
-                        }}
-                      >
-                        <small>
-                          {timestamp(f.at)} · #{f.nodes.find((n) => n.id === f.watchId)?.experimentId}
-                        </small>
-                        {f.title}
-                      </button>
-                    ))}
-                </>
+                <StationHistoryPanel
+                  current={current}
+                  frames={frames}
+                  index={index}
+                  selectedId={id}
+                  onReturnLive={home}
+                  onSelectFrame={(frameId, watchId) => {
+                    seek(frameId);
+                    select(watchId);
+                  }}
+                />
               ) : (
                 <>
                   {job ? (
-                    <Job
+                    <StationJobPanel
                       key={job.id}
                       job={job}
                       info={info}
@@ -1639,48 +1146,15 @@ export default function Station({ onClose, navigate }: { onClose: () => void; na
           onSave={add}
           onClose={() => setup(undefined)}
         />
-        <Modal
-          open={!!request}
-          title={request ? commandTitle[request.action] : ''}
+        <StationConfirmModal
+          request={request}
+          disabled={disabled}
           onClose={() => ask(undefined)}
-          className="ps-dialog sv-confirm"
-        >
-          {request && (
-            <>
-              <h3>
-                #{request.j.experimentId} · {request.j.name}
-              </h3>
-              <p>
-                {request.action === 'archive'
-                  ? '停止后台跟踪，保留记录用于回放。归档后若需继续，请重新绑定。'
-                  : request.action === 'plan'
-                    ? '将重新核对实测，并把独立草稿保存到本机实验编排。草稿尚未实验验证，不会提交至 ACCS。'
-                    : (request.j.autonomy && request.j.autonomy.state !== 'revoked'
-                        ? '本次介入仍按授权核对限额、方向、证据与评审人数。' +
-                          (request.direction ? '你的裁决将解决本轮意见分歧。' : '') +
-                          '通过检查将自动提交草稿。'
-                        : '') +
-                      (request.direction ? policy[request.direction] : '由常驻模型重新独立评审。') +
-                      '将终止当前推演并替换本轮服务器草稿。'}
-              </p>
-              <div className="sv-row">
-                <button className="ps-button" onClick={() => ask(undefined)}>
-                  取消
-                </button>
-                <button
-                  className="ps-button ps-primary"
-                  disabled={disabled}
-                  onClick={() => {
-                    ask(undefined);
-                    void send(request.j, request.action, request.direction);
-                  }}
-                >
-                  {request.action === 'plan' ? '确认打开' : '确认' + commandTitle[request.action]}
-                </button>
-              </div>
-            </>
-          )}
-        </Modal>
+          onConfirm={(req) => {
+            ask(undefined);
+            void send(req.j, req.action, req.direction);
+          }}
+        />
       </div>
     </main>
   );

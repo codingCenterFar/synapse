@@ -111,7 +111,7 @@ $env:SYNAPSE_STATION_SUBMIT_TIMEOUT_MS = '15000'
 3. 若网关暂无查询接口，应保留待核实状态，由企业管理员按原请求号核对。以后可以在相同来源补开查询路径，不需要重新创建。
 4. 日志应避免记录认证头、提交正文和上游原始错误。回执 URL 中含请求编号，应按组织要求限制访问和留存。
 
-源码环境可运行 `node --test server/station-submit.test.mjs`。测试使用临时回环 HTTP 服务和受控网络替身，不需要生产凭据。正式上线前还需在隔离网关验证授权范围、幂等落库、断连后的可查询性和草稿禁止执行的业务约束。
+源码环境可运行 `node --test server/station-submit.test.mjs`。测试使用临时回环 HTTP 服务和受控网络替身，不需要生产凭据。正式上线前还需在隔离网关验证授权范围、幂等落库、断连后的可查询性和草稿禁止执行的业务约束。也可运行 `npm run accs:probe -- --config /path/to/station.json --sample-receipt receipt.json` 在不发送写入请求的前提下静态校验路径规范、凭据独立性与回执 JSON 闭集格式。
 
 
 ## 首代草稿扩展

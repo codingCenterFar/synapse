@@ -86,3 +86,18 @@ $env:SYNAPSE_ACCS_FORECAST_FIELDS = '{"rows":"plans.data","source":"plan_id"}'
 
 在源码目录可执行 `node --test server/accs.test.mjs`。其中的回环 HTTP 测试不需要企业凭据。对接验证应至少包含未完成实验不拉取实测、空列表保留空态、版本或批次不一致不入分、记录更正更换更新标识、错误单位和晚于观测的预测不进入判断。生产接入前仍需核实哪些接口返回权威观测、是否完整返回同批更正历史，以及账号能否访问目标实验。
 
+## 管理员联调自检工具（只读脱敏）
+
+可在上线联调前使用内置诊断命令核对环境变量、离线脱敏 JSON 样本或执行只读实机探测（永不打印凭据、永不发送写请求）：
+
+```sh
+# 1. 仅检查环境变量 / station.json 契约与凭据隔离
+npm run accs:probe -- --config /path/to/station.json
+
+# 2. 用企业导出的脱敏样本验证结果字段映射与 mismatch 精准归因
+npm run accs:probe -- --sample-detail detail.json --sample-steps steps.json --sample-results results.json
+
+# 3. 执行只读 GET 连通性与字段映射探测
+npm run accs:probe -- --config /path/to/station.json --live --id 7301
+```
+

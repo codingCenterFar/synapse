@@ -24,6 +24,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
+import { copyText } from '../lib/http-compat';
 import { useWorkflow } from '../workflow/store';
 import { entryStep, useWorkflowPosition, workspacePosition } from '../workflow/session';
 import { useContinuity } from '../assistant/continuity';
@@ -230,7 +231,7 @@ export function ExperimentWizard({
 
   async function copySummary() {
     try {
-      await navigator.clipboard.writeText(serializeExperimentPackage(useWorkflow.getState()));
+      await copyText(serializeExperimentPackage(useWorkflow.getState()));
       setToast('实验草稿 JSON 已复制');
     } catch {
       setToast('无法复制实验草稿，请使用导出按钮');
